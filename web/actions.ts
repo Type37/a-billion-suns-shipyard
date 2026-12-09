@@ -56,6 +56,7 @@ import { JUNKSPACE_JOBS, BLIP_COUNT } from "../src/data/junkspace-solo.ts";
 import { EXAMPLE_FACTIONS, EXAMPLE_FACTION_IDS } from "./example-factions.ts";
 import { renderMarkdown } from "./richtext.ts";
 import { LIB_PAGE, libraryIcon, randomIconId } from "./emblems.ts";
+import { factionMark } from "./faction-marks.ts";
 import { EMBLEM_IDS } from "./icons.ts";
 import { randomCorpName } from "../src/corp-names.ts";
 import { creditsText } from "./format.ts";
@@ -2092,18 +2093,24 @@ export function dispatchAction(target: HTMLElement): void {
       if (m.noLimit) list.unlimitedShipyards = true;
       // A new fleet inherits its faction's emblem, if that faction has one set
       // (custom factions can carry an uploaded image or a library icon).
+      // A built-in faction has no emblem fields of its own; its starting mark
+      // lives in faction-marks.ts. Without it every new fleet was the generic
+      // delta triangle.
       const chosen = findFaction(m.factionId, state.customFactions);
       if (chosen?.emblemImage) list.emblemImage = chosen.emblemImage;
       else if (chosen?.emblemLib) list.emblemLib = chosen.emblemLib;
-      // Hypergrowth fleets start with a random mark from across the whole
-      // library rather than the faction's own, so each new shipyard reads
-      // distinctly at a glance.
+      else {
+        const mark = factionMark(m.factionId);
+        if (mark) list.emblemLib = mark;
+      }
+      // Hypergrowth fleets whose faction has no mark (Galactic Credit, and any
+      // custom Hypergrowth faction left blank) start with a random mark from
+      // across the whole library, so each new shipyard reads distinctly at a
+      // glance. A faction with a mark of its own keeps it: Megamart's logo was
+      // supplied to be Megamart's.
       if (mode === "hypergrowth") {
-        const mark = randomIconId();
-        if (mark) {
-          list.emblemLib = mark;
-          list.emblemImage = undefined;
-        }
+        const mark = list.emblemLib || list.emblemImage ? undefined : randomIconId();
+        if (mark) list.emblemLib = mark;
         // A Hypergrowth fleet is a corporation: if the player named nothing,
         // roll one from the corp-name generator so it never opens "Untitled".
         if (!list.fleet.name) list.fleet.name = randomCorpName(m.factionId);

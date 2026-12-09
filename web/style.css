@@ -888,12 +888,9 @@ button { font-family: inherit; }
   @media (hover: hover) {   .index-row:hover { transform: none; filter: none; } }
   .index-row::before, .index-row::after { display: none; }
   @media (hover: hover) {   .index-row:hover { background: var(--blue); color: #fff; } }
-  @media (hover: hover) {   .index-row:hover .index-desc { color: #cfe0fb; } }
 }
 .index-main { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .index-name { font-family: var(--display); font-weight: 800; font-size: clamp(22px, 3vw, 28px); letter-spacing: -0.01em; line-height: 1.02; text-transform: uppercase; }
-.index-desc { font-size: 13px; color: var(--ink-2); transition: color 0.16s; }
-@media (hover: hover) { .index-row:hover .index-desc { color: #cfe0fb; } }
 .index-go { color: var(--ink-3); transition: transform 0.18s ease, color 0.16s; }
 @media (hover: hover) { .index-row:hover .index-go { color: #fff; transform: translateX(6px); } }
 
@@ -2265,7 +2262,6 @@ button { font-family: inherit; }
 }
 .comp-filters select, .comp-search { min-width: 130px; }
 .comp-search { min-width: 200px; }
-.comp-count { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); margin: 0; }
 /* Compendium Table/Compare toggle. */
 .comp-viewbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 12px 0 8px; }
 .comp-view-toggle { display: inline-flex; border: 1px solid var(--hair); }
@@ -2352,8 +2348,10 @@ button { font-family: inherit; }
 .comp-group .cg-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .comp-group .cg-name { font-family: var(--display); font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: 0.01em; }
 .comp-group .cg-era { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #9fb2d6; }
-.comp-group .cg-count { margin-left: auto; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #9fb2d6; }
 .comp-group .cg-build {
+  /* margin-left: auto holds it at the right end now the ship count that used
+     to push it there is gone. */
+  margin-left: auto;
   display: inline-flex; align-items: center; gap: 4px;
   font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
   color: #fff; background: none; border: 1px solid rgba(255,255,255,0.5); padding: 4px 8px; cursor: pointer;
@@ -4695,7 +4693,7 @@ cds-modal-body[data-modal-primary-focus]:focus { outline: none; }
     border-bottom: 1px solid var(--ink-3) !important;
     box-shadow: none !important; position: static !important;
   }
-  .comp-table thead th .stat-ico, .comp-group .cg-era, .comp-group .cg-count,
+  .comp-table thead th .stat-ico, .comp-group .cg-era,
   .comp-table thead th.comp-stat .comp-hlabel { color: var(--ink-2) !important; }
   /* The blue rule bar and the red HVP bar are how those blocks are told apart
      from body text on paper, and the tactical diagrams are meaningless in

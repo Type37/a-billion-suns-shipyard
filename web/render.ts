@@ -586,11 +586,12 @@ function hint(state: AppState, id: string): string {
 function homeView(state: AppState): string {
   // Rows are links, except when an action is given (Learn to Play launches a
   // guided tutorial battle rather than routing to a dead page).
-  const row = (href: string, name: string, desc: string, action?: string, extra = "") => {
+  // Name only. Each row used to carry a line under it ("Compare all ships and
+  // stats.") that restated the name above it; the names say where they go.
+  const row = (href: string, name: string, action?: string, extra = "") => {
     const inner = `
       <span class="index-main">
         <span class="index-name">${name}</span>
-        <span class="index-desc">${desc}</span>
       </span>
       <span class="index-go">${icon("chevronRight", 20)}</span>`;
     return action
@@ -602,17 +603,17 @@ function homeView(state: AppState): string {
   <main class="index-wrap">
     <div class="index-col">
       <nav class="index">
-        ${coachmark(state, "fleet-sync", row("#/fleets", "Fleets", "Build, save, print, and share fleets."))}
-        ${row("#/solo", "Solo Play", "Play the Junkspace in solo/campaign mode.")}
-        ${row("#/ships", "Ship Compendium", "Compare all ships and stats.")}
-        ${row("#/learn", "Learn to Play", "If you&rsquo;re new, come here to learn how the game works.")}
+        ${coachmark(state, "fleet-sync", row("#/fleets", "Fleets"))}
+        ${row("#/solo", "Solo Play")}
+        ${row("#/ships", "Ship Compendium")}
+        ${row("#/learn", "Learn to Play")}
         ${/* No row for #/rules. The route still exists and its four phase pages
               are on the rail inside Learn to Play, but the home menu has one
               door to the walkthrough, not two: this row was added unprompted
               alongside the route split and read as a second, separate feature
               when it is the back half of the one above it. */ ""}
         ${/* Above its row, not below: the home footer is pinned and covered
-              anything under the last row on a phone. */ ""}${hint(state, "example-factions")}${row("#/foundry", "Custom Rules", "Customize your own factions. Make &rsquo;em Your Guys!")}
+              anything under the last row on a phone. */ ""}${hint(state, "example-factions")}${row("#/foundry", "Custom Rules")}
       </nav>
     </div>
     <aside class="index-book">
@@ -1147,20 +1148,14 @@ function hvpAssignPanel(list: SavedList, faction: Faction | undefined, customs: 
     })
     .join("");
 
-  const unassigned = list.fleet.hvp.filter((h) => !h.assignedUnitId).length;
+  // No note beside the heading. It used to count who was still unplaced and
+  // explain which units can carry personnel; each carrier picker below already
+  // shows its own state, and a unit too light to carry is marked there with
+  // the reason.
   return `
   <div class="hvp-assign">
     <div class="hvp-assign-head">
       <h3 class="roster-section">Assign carriers</h3>
-      <p class="hvp-assign-note">${
-        unassigned === 0
-          ? `All ${list.fleet.hvp.length} are aboard.`
-          : `${unassigned} still to place. ${
-              minMass === 0
-                ? "Aces and Heroes: yours can ride any unit, squadrons included."
-                : "Personnel ride units of Mass 1 or higher."
-            }`
-      }</p>
     </div>
     ${rows}
   </div>`;
@@ -4069,7 +4064,7 @@ function shipsView(state: AppState): string {
     bodyHtml = groups
       .map(
         (g) => `
-        <tr class="comp-group"><td colspan="8"><div class="cg-bar"><span class="cg-name">${escapeHtml(g.name)}</span><span class="cg-era">${escapeHtml(g.era)}</span><span class="cg-count">${g.rows.length} ${g.rows.length === 1 ? "ship" : "ships"}</span>${buildLink(g)}</div></td></tr>
+        <tr class="comp-group"><td colspan="8"><div class="cg-bar"><span class="cg-name">${escapeHtml(g.name)}</span><span class="cg-era">${escapeHtml(g.era)}</span>${buildLink(g)}</div></td></tr>
         ${g.rows.map((r) => `<tr><td class="comp-name">${escapeHtml(r.name)}</td>${shipCells(r)}</tr>`).join("")}`,
       )
       .join("");
@@ -4092,7 +4087,6 @@ function shipsView(state: AppState): string {
   <main class="compendium">
     <header class="comp-head">
       <h1 class="page-title">Ship Compendium</h1>
-      <p class="panel-note">Every ship in the game.</p>
     </header>
 
     <div class="comp-filters">
@@ -4118,7 +4112,6 @@ function shipsView(state: AppState): string {
         <button class="comp-view-btn ${!chartMode ? "on" : ""}" data-action="set-catalog-view" data-view="list">${icon("grid", 13)} Table</button>
         <button class="comp-view-btn ${chartMode ? "on" : ""}" data-action="set-catalog-view" data-view="chart">${icon("shuffle", 13)} Compare</button>
       </div>
-      <p class="comp-count">${shown.length} of ${f.showCustom ? rows.length : rows.length - customCount} ships</p>
     </div>
     ${
       chartMode

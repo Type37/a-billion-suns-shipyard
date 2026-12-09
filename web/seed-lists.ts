@@ -1,5 +1,6 @@
 import type { SavedList } from "./storage.ts";
 import { PREMADE_LISTS } from "../src/data/premade-lists.ts";
+import { markFields } from "./faction-marks.ts";
 
 // Seed fleets: eight ready-built lists, shipped so every new browser has a set
 // of worked examples on the Fleets page rather than an empty state. Seeded once
@@ -14,6 +15,10 @@ import { PREMADE_LISTS } from "../src/data/premade-lists.ts";
 // Book order (see catalog.ts BOOK_ORDER): Megamart (Hypergrowth), The Unity
 // and Golem Mega-Systems (Age of Unity), Aegis and Gen Omega (Armageddon),
 // plus the three per-era starters mapped in at the bottom of this file.
+//
+// Each one carries its faction's mark from faction-marks.ts as emblemLib. The
+// `emblem: "delta"` beside it is only the fallback a missing library file
+// drops to; on its own it made every seed the same black triangle.
 
 const CREATED = "2026-01-01T00:00:00.000Z";
 
@@ -31,6 +36,7 @@ const MEGAMART_LIST: SavedList = {
   mode: "hypergrowth",
   freePlay: false,
   emblem: "delta",
+  ...markFields("megamart"),
   fleet: {
     name: "Megamart Starter Shipyard",
     factionId: "megamart",
@@ -62,6 +68,7 @@ const THE_UNITY_LIST: SavedList = {
   mode: "age-of-unity",
   freePlay: false,
   emblem: "delta",
+  ...markFields("the-unity"),
   fleet: {
     name: "The Unity Starter Fleet",
     factionId: "the-unity",
@@ -102,6 +109,7 @@ const GOLEM_LIST: SavedList = {
   mode: "age-of-unity",
   freePlay: false,
   emblem: "delta",
+  ...markFields("golem-mega-systems"),
   fleet: {
     name: "Golem Mega-Systems Starter Fleet",
     factionId: "golem-mega-systems",
@@ -135,6 +143,7 @@ const AEGIS_LIST: SavedList = {
   mode: "armageddon",
   freePlay: false,
   emblem: "delta",
+  ...markFields("aegis"),
   fleet: {
     name: "Aegis Starter Fleet",
     factionId: "aegis",
@@ -174,6 +183,7 @@ const GEN_OMEGA_LIST: SavedList = {
   mode: "armageddon",
   freePlay: false,
   emblem: "delta",
+  ...markFields("gen-omega"),
   fleet: {
     name: "Gen Ω Starter Fleet",
     factionId: "gen-omega",
@@ -222,6 +232,7 @@ const PREMADE_SEEDS: SavedList[] = PREMADE_LISTS.map((p) => ({
   mode: p.mode,
   freePlay: false,
   emblem: "delta",
+  ...markFields(p.factionId),
   fleet: {
     name: p.name,
     factionId: p.factionId,

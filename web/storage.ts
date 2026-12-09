@@ -300,6 +300,7 @@ function sweepOrphanImages(): void {
 // browser, same rule as applySeeds below: added at most once, tracked by id
 // so a deleted seed never reappears on the next visit.
 function applyListSeeds(stored: SavedList[]): SavedList[] {
+  stored = refreshSeedMarks(stored);
   const applied = new Set(read<string[]>(LIST_SEEDS_APPLIED_KEY, []));
   const additions = SEED_LISTS.filter((seed) => !applied.has(seed.id) && !stored.some((l) => l.id === seed.id));
   if (additions.length === 0) return stored;
@@ -309,6 +310,24 @@ function applyListSeeds(stored: SavedList[]): SavedList[] {
   for (const seed of SEED_LISTS) applied.add(seed.id);
   write(LIST_SEEDS_APPLIED_KEY, [...applied]);
   return merged;
+}
+
+// Seeds were copied into every browser while they all carried the generic
+// "delta" triangle (see faction-marks.ts). A seed nobody has touched since
+// (same updatedAt as the shipped seed, no mark of its own) takes its faction's
+// mark now. One that was edited, or given a mark, is the player's and stays.
+function refreshSeedMarks(stored: SavedList[]): SavedList[] {
+  const seeds = new Map(SEED_LISTS.map((s) => [s.id, s]));
+  let changed = false;
+  const out = stored.map((l) => {
+    const seed = seeds.get(l.id);
+    if (!seed?.emblemLib || l.emblemLib || l.emblemImage) return l;
+    if (l.emblem !== "delta" || l.updatedAt !== seed.updatedAt) return l;
+    changed = true;
+    return { ...l, emblemLib: seed.emblemLib };
+  });
+  if (changed) write(LISTS_KEY, out);
+  return out;
 }
 
 export function loadCustomFactions(): Faction[] {

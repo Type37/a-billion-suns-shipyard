@@ -4082,6 +4082,10 @@ function shipsView(state: AppState): string {
     : `<tr>${textH("name", "Ship")}<th>Faction</th>${statHeaders}<th>Primary</th><th>Auxiliary</th>${textH("cost", "Cost")}</tr>`;
   const colspan = grouped ? 8 : 9;
 
+  // No visible labels over the filters (Jet, 9 December 2026: "reduce vertical
+  // height by removing those eyebrows/labels"). Each control already says what it
+  // is: the search placeholder, and options that read "All eras" or "Mass 2". The
+  // label text stays, visually hidden, so screen readers still name each control.
   return `
   ${topbar()}
   <main class="compendium">
@@ -4090,13 +4094,13 @@ function shipsView(state: AppState): string {
     </header>
 
     <div class="comp-filters">
-      <label class="control-group"><span class="control-label">Search</span>
+      <label class="control-group"><span class="visually-hidden">Search</span>
         <input id="ship-search" class="limit-input comp-search" type="text" value="${escapeHtml(f.q)}" placeholder="Ship or faction" data-action="ship-search" /></label>
-      <label class="control-group"><span class="control-label">Era</span>
+      <label class="control-group"><span class="visually-hidden">Era</span>
         <select data-action="ship-filter" data-field="era"><option value="">All eras</option>${eraOptions}</select></label>
-      <label class="control-group"><span class="control-label">Faction</span>
+      <label class="control-group"><span class="visually-hidden">Faction</span>
         <select data-action="ship-filter" data-field="faction"><option value="">All factions</option>${facOptions}</select></label>
-      <label class="control-group"><span class="control-label">Mass</span>
+      <label class="control-group"><span class="visually-hidden">Mass</span>
         <select data-action="ship-filter" data-field="mass"><option value="">All masses</option>${massOptions}</select></label>
       <cds-checkbox id="cb-group-faction" class="comp-check" data-action="ship-group-faction" ${grouped ? "checked" : ""}>Sort by faction</cds-checkbox>
       ${

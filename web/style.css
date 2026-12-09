@@ -141,8 +141,12 @@
      at 700 - ask for 800 here and the browser fakes it. */
   --narrow: "Archivo Narrow", "Roboto Condensed", "Liberation Sans Narrow", "Arial Narrow", var(--sans);
   --serif: "Spectral", Georgia, "Times New Roman", serif;
-  /* Easy, common, friendly: the fleet-name field only, not the whole app's type system. */
-  --ios: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  /* There was a fourth face here, --ios, the device's own system font (SF, Roboto,
+     Segoe UI), given to the fleet-name field in July and copied onto the unit-name
+     field. It made the one name you type look different on every device and
+     different from the same name printed everywhere else in the app (fleet cards,
+     ship cards, the print sheet are all --display). Removed December 2026 (Jet:
+     "drop the device font on both fields"); both fields use --display now. */
   /* The NASA/Swiss redesign dropped mono everywhere it was decorative (see
      abs-nasa-redesign notes), but Markdown source (richtext.ts) and a Sync
      Token are literal machine-readable text, not prose, where a fixed-width
@@ -3428,7 +3432,7 @@ button { font-family: inherit; }
 .mf-emblem .emblem-caret { display: none; }
 .mf-name {
   flex: 0 1 auto; min-width: 120px; max-width: 42ch; border: none; background: none; padding: 2px 0;
-  font-family: var(--ios); font-weight: 700; font-size: clamp(18px, 2.2vw, 26px);
+  font-family: var(--display); font-weight: 700; font-size: clamp(18px, 2.2vw, 26px);
   letter-spacing: -0.01em; text-transform: none; line-height: 1.15; color: var(--ink);
 }
 .mf-name::placeholder { color: var(--placeholder); font-weight: 400; }
@@ -3792,7 +3796,7 @@ button { font-family: inherit; }
 
 .sy-unit .sy-ship-head { gap: 8px; }
 .sy-unit-id { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; }
-.sy-unit-name { flex: 1 1 auto; min-width: 0; border: none; background: none; padding: 2px 0; font-family: var(--ios); font-weight: 700; font-size: 16px; color: var(--ink); }
+.sy-unit-name { flex: 1 1 auto; min-width: 0; border: none; background: none; padding: 2px 0; font-family: var(--display); font-weight: 700; font-size: 16px; color: var(--ink); }
 .sy-unit-name::placeholder { color: var(--placeholder); font-weight: 400; }
 .sy-unit .sy-ship-cost { margin-left: auto; }
 .sy-unit-remove { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 40px; border: 1px solid var(--hair-soft); background: var(--paper); color: var(--ink-3); cursor: pointer; }

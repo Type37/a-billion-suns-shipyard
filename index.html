@@ -54,8 +54,8 @@
     <meta name="twitter:description" content="Assemble and print your fleet in this unofficial fleet builder for A Billion Suns, published by Osprey Games. This web app was designed by WarLore" />
     <meta name="twitter:image" content="https://type37.github.io/a-billion-suns-shipyard/og-image.png?v=2" />
 
-    <script type="module" crossorigin src="./assets/index-C-M0n9Zs.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BK6Ay7jl.css">
+    <script type="module" crossorigin src="./assets/index-DPAioe-x.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DoNs3orH.css">
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -69,6 +69,10 @@
     <div id="sr-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
     <!-- Shared WarLore footer. Hidden on work views (see style.css). -->
     <script src="https://type37.github.io/warlore-footer/footer.js" data-current="abs" defer></script>
-  <script>(function(){try{if(navigator.webdriver)return;navigator.sendBeacon("https://stats.discord-sync.workers.dev/e",JSON.stringify({u:location.href,r:document.referrer,w:screen.width}))}catch(e){}})()</script>
-</body>
+    <!-- Visitor stats beacon, same as every WarLore page. It was added straight
+         to the deployed index.html on gh-pages (661ee34) and never to this
+         source, so the next build would have dropped it. Skipped under
+         automation (navigator.webdriver), so test runs never count. -->
+    <script>(function(){try{if(navigator.webdriver)return;navigator.sendBeacon("https://stats.discord-sync.workers.dev/e",JSON.stringify({u:location.href,r:document.referrer,w:screen.width}))}catch(e){}})()</script>
+  </body>
 </html>

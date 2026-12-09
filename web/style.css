@@ -8963,3 +8963,31 @@ cds-overflow-menu.glr-menu { border: none; }
 @media (max-width: 671px) { .solo-head .solo-name { grid-column: 2 / -1; } }
 /* The compact Add keeps a 44px touch target with an invisible hit area. */
 .solo-outfit .ship-row .add-cue::after { content: ""; position: absolute; inset: -6px; }
+
+/* The builder's top block on a phone, 15% tighter (Jet, 9 December 2026: "on
+   mobile let's reduce the spacing/padding/margins by 15%", for the name row,
+   the faction and era selects and the credits band). Every gap, padding and
+   margin here is the value it replaces times 0.85, so these sit off the 2-96
+   spacing steps on purpose. The controls shrink with their padding: 48px to
+   40.8px, through --tap (the app's own min-height for tap targets) and Carbon's
+   own height token for the selects and Add unit, since their boxes are inside
+   Carbon's shadow DOM. Carbon's 16px text inset inside the selects is fixed in
+   that shadow DOM and stays. Measured on iPhone 13: the first ship moved from
+   235px to 218px. The emblem keeps its 48px picture, so the name row is still
+   set by it. */
+@media (max-width: 760px) {
+  .shipyard > .sy-head, .shipyard > .sy-budget { --tap: 40.8px; }
+  /* Carbon sets its height tokens on each component's own host, so they are
+     set here on the hosts rather than inherited from the block. */
+  .shipyard > .sy-head cds-select.hdr-select,
+  .shipyard > .sy-budget cds-button.sy-add-unit { --cds-layout-size-height-lg: 40.8px; --cds-layout-size-height: 40.8px; }
+  .shipyard > .sy-head { padding: 3.4px 0 1.7px; gap: 3.4px; }
+  .shipyard > .sy-head > .sy-id { gap: 1.7px; }
+  .shipyard > .sy-head > .sy-fac { gap: 6.8px; }
+  .shipyard > .sy-head .sy-name { padding: 0.85px 6.8px; min-height: var(--tap); }
+  .shipyard > .sy-head cds-overflow-menu.hdr-menu { width: var(--tap); height: var(--tap); }
+  .shipyard > .sy-budget { padding-top: 6.8px; }
+  .shipyard > .sy-budget .sy-budget-row { gap: 6.8px; }
+  .shipyard > .sy-budget > .sy-meter { margin-top: 6.8px; }
+  .shipyard > .sy-budget cds-button.sy-add-unit::part(button) { padding-inline: 13.6px; gap: 6.8px; min-block-size: var(--tap); }
+}

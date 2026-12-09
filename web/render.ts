@@ -2831,9 +2831,9 @@ function weaponEditor(shipIndex: number, slot: "primary" | "auxiliary", weapons:
         <label class="we-f"><span class="we-l">Dice</span>
           <input class="we-num" type="number" min="1" value="${w.count}" ${cell(wi, "count", "")} /></label>
         <label class="we-f"><span class="we-l">Die</span>
-          <select class="we-die" ${cell(wi, "die", "")}>
-            ${["D6", "D8", "D10", "D12"].map((d) => `<option ${w.die === d ? "selected" : ""}>${d}</option>`).join("")}
-          </select></label>
+          <cds-select class="we-die" hide-label label-text="Die" size="lg" value="${w.die}" data-key="we-die-${shipIndex}-${slot}-${wi}" ${cell(wi, "die", "")}>
+            ${["D6", "D8", "D10", "D12"].map((d) => `<cds-select-item value="${d}">${d}</cds-select-item>`).join("")}
+          </cds-select></label>
         <label class="we-f"><span class="we-l">Min range</span>
           <input class="we-num" type="number" min="0" value="${w.rangeMin}" ${cell(wi, "rangeMin", "")} /></label>
         <label class="we-f"><span class="we-l">Max range</span>
@@ -2872,9 +2872,9 @@ function shipEditForm(s: ShipClass, si: number): string {
           <label class="cf-f cf-stat cf-ship-cost"><span class="cf-l">¢ Cost</span>
             <input type="number" min="1" value="${s.cost}" data-action="cf-ship" data-ship="${si}" data-field="cost" /></label>
           <label class="cf-f cf-stat"><span class="cf-l">${icon("stat-mass", 16, "stat-ico stat-ico-mass")}Mass</span>
-            <select data-action="cf-ship" data-ship="${si}" data-field="mass">
-              ${[0, 1, 2, 3].map((m) => `<option value="${m}" ${s.mass === m ? "selected" : ""}>${m}</option>`).join("")}
-            </select></label>
+            <cds-select hide-label label-text="Mass" size="lg" value="${s.mass}" data-key="cf-mass-${si}" data-action="cf-ship" data-ship="${si}" data-field="mass">
+              ${[0, 1, 2, 3].map((m) => `<cds-select-item value="${m}">${m}</cds-select-item>`).join("")}
+            </cds-select></label>
           <label class="cf-f cf-stat"><span class="cf-l">${icon("stat-thrust", 16, "stat-ico stat-ico-thrust")}Thrust</span>
             <input type="number" min="0" value="${s.thrust}" data-action="cf-ship" data-ship="${si}" data-field="thrust" /></label>
           <label class="cf-f cf-stat"><span class="cf-l">${icon("stat-silhouette", 16, "stat-ico stat-ico-silhouette")}Sil</span>
@@ -2991,9 +2991,9 @@ function foundryEditView(state: AppState, factionId: string): string {
           </button>
         </div>
         <label class="field-block">Era
-          <select data-action="cf-field" data-field="era">
-            ${ERA_ORDER.map((e) => `<option ${f.era === e ? "selected" : ""}>${e}</option>`).join("")}
-          </select></label>
+          <cds-select hide-label label-text="Era" size="lg" value="${escapeHtml(f.era)}" data-key="cf-era" data-action="cf-field" data-field="era">
+            ${ERA_ORDER.map((e) => `<cds-select-item value="${escapeHtml(e)}">${e}</cds-select-item>`).join("")}
+          </cds-select></label>
         <label class="field-block">Initiative, for example 3D6
           <input type="text" value="${escapeHtml(f.initiative)}" data-action="cf-field" data-field="initiative" /></label>
         <label class="field-block">Command tokens each round
@@ -4010,14 +4010,14 @@ function shipsView(state: AppState): string {
   });
 
   const facOptions = [
-    ...allFactions(customs).map((x) => `<option value="${x.id}" ${f.faction === x.id ? "selected" : ""}>${escapeHtml(x.name)}</option>`),
-    `<option value="__junkspace__" ${f.faction === "__junkspace__" ? "selected" : ""}>Junkspace (solo)</option>`,
+    ...allFactions(customs).map((x) => `<cds-select-item value="${escapeHtml(x.id)}">${escapeHtml(x.name)}</cds-select-item>`),
+    `<cds-select-item value="__junkspace__">Junkspace (solo)</cds-select-item>`,
   ].join("");
   const eraOptions = ["Hypergrowth", "Age of Unity", "Armageddon", "Junkspace"]
-    .map((e) => `<option value="${e}" ${f.era === e ? "selected" : ""}>${e}</option>`)
+    .map((e) => `<cds-select-item value="${e}">${e}</cds-select-item>`)
     .join("");
   const massOptions = [0, 1, 2, 3]
-    .map((m) => `<option value="${m}" ${f.mass === String(m) ? "selected" : ""}>Mass ${m}</option>`)
+    .map((m) => `<cds-select-item value="${m}">Mass ${m}</cds-select-item>`)
     .join("");
   const grouped = f.sort === "faction";
   // Clickable sort headers, each showing icon AND text. Click a column to sort
@@ -4086,6 +4086,11 @@ function shipsView(state: AppState): string {
   // height by removing those eyebrows/labels"). Each control already says what it
   // is: the search placeholder, and options that read "All eras" or "Mass 2". The
   // label text stays, visually hidden, so screen readers still name each control.
+  // The three filters are Carbon selects (December 2026), the same control as the
+  // builder's faction and era; they were the browser's own <select>, in Arial.
+  // "All" is the value "all", not "": Carbon shows an empty value as a blank
+  // field rather than selecting the item whose value is empty. The ship-filter
+  // action turns "all" back into no filter.
   return `
   ${topbar()}
   <main class="compendium">
@@ -4096,12 +4101,9 @@ function shipsView(state: AppState): string {
     <div class="comp-filters">
       <label class="control-group"><span class="visually-hidden">Search</span>
         <input id="ship-search" class="limit-input comp-search" type="text" value="${escapeHtml(f.q)}" placeholder="Ship or faction" data-action="ship-search" /></label>
-      <label class="control-group"><span class="visually-hidden">Era</span>
-        <select data-action="ship-filter" data-field="era"><option value="">All eras</option>${eraOptions}</select></label>
-      <label class="control-group"><span class="visually-hidden">Faction</span>
-        <select data-action="ship-filter" data-field="faction"><option value="">All factions</option>${facOptions}</select></label>
-      <label class="control-group"><span class="visually-hidden">Mass</span>
-        <select data-action="ship-filter" data-field="mass"><option value="">All masses</option>${massOptions}</select></label>
+      <div class="control-group"><cds-select class="comp-select" hide-label label-text="Era" size="lg" value="${escapeHtml(f.era || "all")}" data-action="ship-filter" data-field="era" data-key="comp-era"><cds-select-item value="all">All eras</cds-select-item>${eraOptions}</cds-select></div>
+      <div class="control-group"><cds-select class="comp-select" hide-label label-text="Faction" size="lg" value="${escapeHtml(f.faction || "all")}" data-action="ship-filter" data-field="faction" data-key="comp-faction"><cds-select-item value="all">All factions</cds-select-item>${facOptions}</cds-select></div>
+      <div class="control-group"><cds-select class="comp-select" hide-label label-text="Mass" size="lg" value="${escapeHtml(f.mass || "all")}" data-action="ship-filter" data-field="mass" data-key="comp-mass"><cds-select-item value="all">All masses</cds-select-item>${massOptions}</cds-select></div>
       <cds-checkbox id="cb-group-faction" class="comp-check" data-action="ship-group-faction" ${grouped ? "checked" : ""}>Sort by faction</cds-checkbox>
       ${
         customCount > 0

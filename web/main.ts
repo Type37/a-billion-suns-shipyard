@@ -1316,6 +1316,15 @@ document.addEventListener("cds-select-selected", (e) => {
   if (value === undefined) return;
   const item = Array.from(host.querySelectorAll<HTMLElement>("cds-select-item")).find((i) => i.getAttribute("value") === value);
   if (item?.dataset["action"]) dispatchAction(item);
+  // A select whose host carries the data-action (the Compendium filters, the
+  // Custom Rules die, mass and era) is a value field, not a menu of actions:
+  // it is handed on as a change event from the host, which is what its native
+  // <select> predecessor fired, so handleChange reads the host's dataset and
+  // .value exactly as it read the old element's.
+  else if (host.dataset["action"]) {
+    host.value = value;
+    host.dispatchEvent(new Event("change", { bubbles: true }));
+  }
   requestAnimationFrame(() => {
     const shown = host.getAttribute("value");
     if (shown !== null && host.value !== shown) host.value = shown;

@@ -2765,7 +2765,9 @@ function handleChange(e: Event): void {
       const field = (action === "ship-search" ? "q" : target.dataset["field"]) as keyof ShipFilter;
       store.setState((s) => {
         const current = s.ui.shipFilter ?? { ...EMPTY_SHIP_FILTER };
-        return { ...s, ui: { ...s.ui, shipFilter: { ...current, [field]: inputValue } } };
+        // "all" is the Carbon filter select's "All eras" / "All factions" / "All masses".
+        const value = action === "ship-filter" && inputValue === "all" ? "" : inputValue;
+        return { ...s, ui: { ...s.ui, shipFilter: { ...current, [field]: value } } };
       });
       break;
     }

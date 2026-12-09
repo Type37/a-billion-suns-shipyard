@@ -8991,3 +8991,33 @@ cds-overflow-menu.glr-menu { border: none; }
   .shipyard > .sy-budget > .sy-meter { margin-top: 6.8px; }
   .shipyard > .sy-budget cds-button.sy-add-unit::part(button) { padding-inline: 13.6px; gap: 6.8px; min-block-size: var(--tap); }
 }
+
+/* The last six native <select>s are Carbon selects now (Jet, 9 December 2026:
+   "move them all into the carbon dropdowns"): the Compendium's Era, Faction and
+   Mass filters, and in Custom Rules the weapon die, ship mass and faction era.
+   They were the browser's own control, in Arial, a white outlined box 27px tall
+   on desktop beside a 32px search field. Carbon's lg select is 48px, so the
+   Compendium search comes up to 48px too and the filter row lines up. */
+.comp-filters cds-select { display: block; min-width: 10rem; }
+.comp-filters .comp-search { min-height: 48px; }
+@media (max-width: 760px) {
+  .comp-filters cds-select { min-width: 0; width: 100%; }
+}
+.weapon-edit-row cds-select.we-die, .cf-ship .cf-f cds-select, .field-block cds-select { display: block; width: 100%; }
+/* Carbon draws select text at 14px (its body-compact-01 token), off the type
+   scale and under the 16px at which iPhone Safari stops zooming the page when
+   a field is tapped (see the 16px rule for native fields above). On a phone
+   every Carbon select takes 16px. */
+@media (max-width: 760px), (pointer: coarse) {
+  cds-select { --cds-body-compact-01-font-size: 16px; }
+}
+/* Carbon's select keeps 16px before the value and 48px after it for its chevron,
+   inside its shadow DOM where the app cannot reach. In the Custom Rules ship
+   editor the Mass and Die cells were narrower than that (62px and 74px on a
+   phone) and cut "2" and "D10" off, so those two columns get a floor: 80px
+   holds a one-digit mass, 100px holds "D12". */
+.cf-ship .weapon-edit-row,
+.weapon-edit-row { grid-template-columns: minmax(0, 1fr) minmax(100px, 1fr) minmax(0, 1fr) minmax(0, 1fr) var(--tap); }
+@media (max-width: 671px) {
+  .cf-ship .cf-ship-stats { grid-template-columns: minmax(0, 1fr) 80px repeat(3, minmax(0, 1fr)); }
+}

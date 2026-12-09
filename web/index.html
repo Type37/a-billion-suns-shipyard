@@ -69,5 +69,10 @@
     <script type="module" src="./main.ts"></script>
     <!-- Shared WarLore footer. Hidden on work views (see style.css). -->
     <script src="https://type37.github.io/warlore-footer/footer.js" data-current="abs" defer></script>
+    <!-- Visitor stats beacon, same as every WarLore page. It was added straight
+         to the deployed index.html on gh-pages (661ee34) and never to this
+         source, so the next build would have dropped it. Skipped under
+         automation (navigator.webdriver), so test runs never count. -->
+    <script>(function(){try{if(navigator.webdriver)return;navigator.sendBeacon("https://stats.discord-sync.workers.dev/e",JSON.stringify({u:location.href,r:document.referrer,w:screen.width}))}catch(e){}})()</script>
   </body>
 </html>

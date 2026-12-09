@@ -915,7 +915,7 @@ function cardWeapons(ship: ShipClass): string {
  */
 export function statGuns(ship: ShipClass, compact = true): string {
   const [mass, thrust, sil, shields] = statChipList(ship, compact);
-  return `<div class="sg">${mass}${thrust}<span class="sg-gun">${gunArc(ship, "primary")}</span>${sil}${shields}<span class="sg-gun">${gunArc(ship, "aux")}</span></div>`;
+  return `<div class="sg">${mass}${thrust}<span class="sg-gun">${gunArc(ship, "primary", true)}</span>${sil}${shields}<span class="sg-gun">${gunArc(ship, "aux", true)}</span></div>`;
 }
 
 
@@ -1822,16 +1822,22 @@ export function gunLines(ship: ShipClass): string {
 }
 
 /** One arc's guns: the Primary row or the Auxiliary row of gunLines. */
-export function gunArc(ship: ShipClass, kind: "primary" | "aux"): string {
+// `slotTag` prefixes each name with PRI: or AUX: in the name's own type (Jet,
+// 9 December 2026: "PRI: MANDIBLES, all same font and stuff"). Only the ship
+// cards ask for it (statGuns); the Compendium table and the print roster name
+// the slot in their column headers. The arc glyph already tells a screen reader
+// which slot it is, so the tag is hidden from one.
+export function gunArc(ship: ShipClass, kind: "primary" | "aux", slotTag = false): string {
   const weapons = kind === "primary" ? ship.primary : ship.auxiliary;
   const utility = !!ship.utilityBays && weapons.length === 0;
   const label = kind === "primary" ? "Primary" : "Auxiliary";
+  const tag = slotTag ? `<span class="gun-slot" aria-hidden="true">${kind === "primary" ? "PRI" : "AUX"}:</span> ` : "";
   const glyph = `<span class="gun-arc" role="img" aria-label="${label}" title="${label}">${icon(kind === "primary" ? "arc-primary" : "arc-aux", 16)}</span>`;
   if (weapons.length)
     return weapons
-      .map((w) => `<span class="gun">${glyph}<span class="gun-txt"><span class="gun-name">${escapeHtml(w.name)}</span> <span class="gun-fig"><span class="gun-dice">${w.count}${w.die}</span> <span class="gun-range">${w.rangeMin}&ndash;${w.rangeMax}"</span></span></span></span>`)
+      .map((w) => `<span class="gun">${glyph}<span class="gun-txt"><span class="gun-name">${tag}${escapeHtml(w.name)}</span> <span class="gun-fig"><span class="gun-dice">${w.count}${w.die}</span> <span class="gun-range">${w.rangeMin}&ndash;${w.rangeMax}"</span></span></span></span>`)
       .join("");
-  if (utility) return `<span class="gun">${glyph}<span class="gun-txt"><span class="gun-name">${icon("utility", 12, "util-ico")}Utility Bays</span></span></span>`;
+  if (utility) return `<span class="gun">${glyph}<span class="gun-txt"><span class="gun-name">${tag}${icon("utility", 12, "util-ico")}Utility Bays</span></span></span>`;
   // An empty arc draws nothing. It used to draw the arc glyph and "None", a row
   // that said there was nothing to say (Jet, October 2026). Where the arcs sit
   // in fixed rows (Add unit) the empty one leaves its row blank, so a lone

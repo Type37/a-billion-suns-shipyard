@@ -3669,17 +3669,9 @@ button { font-family: inherit; }
 /* The workings, not the answer: lighter and a size down, so the total still
    reads as the figure on the line and "3x (10) =" is the note beside it. */
 .sy-ship-cost .cost-mult { font-family: var(--sans); font-weight: 600; font-size: 11px; color: var(--ink-3); }
-/* Under the row's one-line breakpoint the workings go above the total instead
-   of beside it. Inline, they take the cost cell from 25px to 83px, and the name
-   column pays for it: measured at 360, "Delivery Drone Wing" wrapped to two
-   lines the moment a second ship was added. Nothing was clipped and nothing
-   below moved - the head row has the slack - but a ship name breaking in half
-   because you pressed plus is not a trade worth making on the viewport this app
-   is used at. Stacked, the cell is 55px and the name holds one line. */
-@media (max-width: 699px) {
-  .sy-ship-cost { text-align: right; line-height: 1.15; }
-  .sy-ship-cost .cost-mult { display: block; }
-}
+/* Total over "¢10 each", right-aligned, at every width (see costBreakdown). */
+.sy-ship-cost { text-align: right; line-height: 1.15; }
+.cost-mult { display: block; }
 .sy-qty { flex-shrink: 0; }
 .sy-qty button { min-width: 32px; min-height: 32px; align-items: center; justify-content: center; transition: transform 0.08s var(--ease), background 0.1s ease; }
 .sy-qty button:not([aria-disabled="true"]):active { transform: scale(0.86); }

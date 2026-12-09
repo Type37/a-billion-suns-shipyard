@@ -74,7 +74,15 @@ export function creditsText(n: number): string {
 }
 
 /**
- * A cost that is a multiple, shown as the sum it is: 3× (¢10) = ¢30.
+ * A cost that is a multiple: the total, and under it the price of one ship
+ * ("¢30" over "¢10 each").
+ *
+ * It used to print the sum as an equation, 3× (¢10) = ¢30. The count in it
+ * repeated the stepper sitting right beside it, the brackets and equals sign
+ * did the work of the word "each" (Spectrum: no symbol in place of a word),
+ * and on a phone it wrapped into two cramped lines of punctuation. The total
+ * leads because it is what counts against the limit; the each line is the
+ * figure the reasoning below keeps.
  *
  * Every place a count meets a price used to print the product alone, which is
  * the one figure you can always work out and never the one you are checking.
@@ -91,7 +99,7 @@ export function creditsText(n: number): string {
  */
 export function costBreakdown(count: number, each: number, fmt: (n: number) => string = credits): string {
   if (count <= 1) return fmt(each);
-  return `<span class="cost-mult">${count}&times; (${fmt(each)}) =</span> ${fmt(each * count)}`;
+  return `${fmt(each * count)}<span class="cost-mult">${fmt(each)} each</span>`;
 }
 
 const ESCAPE_MAP: Record<string, string> = {

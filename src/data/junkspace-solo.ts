@@ -94,6 +94,17 @@ export const SOLO_PHASES: { name: string; text: string }[] = [
   },
 ];
 
+/**
+ * Ending the Game, p.206, verbatim. Missing from the Round tab until the
+ * December 2026 audit, which left the one rule that says when you stop playing
+ * out of the reference you play from. Its own entry, not an End Phase step:
+ * it is checked "at the end of any Round" (see the note on SOLO_PHASES).
+ */
+export const SOLO_ENDING = {
+  lead: "The game ends at the end of any Round if either of the following are true:",
+  items: ["The Alert Level is 10 (or higher).", "You have no ships in play."],
+};
+
 export const SOLO_SETUP_STEPS: { name: string; text: string }[] = [
   { name: "Generate Jobs", text: "Three Jobs are available each game. Shuffle all the cards of one suit from a standard deck and flip three cards to generate the Jobs for this game." },
   { name: "Set Up Play Area", text: "Play on a 3' by 3' board. Place an Entry Jump Point within 3\" of one corner; place the Exit Jump Point within 3\" of the opposite corner. Divide the table diagonally in half, so the Exit point is at the back of the Hostile half of the table." },

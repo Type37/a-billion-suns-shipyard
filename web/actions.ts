@@ -1954,8 +1954,11 @@ export function dispatchAction(target: HTMLElement): void {
           // this was hardcoded to 1, so it never did.
           alertLevel: startingAlertLevel(debtK),
           round: 1,
-          // Perks to grant after this game: one per ¢1k earned (p.212).
-          perkBudget: { game: o.gamesPlayed + 1, left: earnedK, given: [] },
+          // Perks to grant after this game (p.212): one per ¢1k earned, but
+          // "Each pilot can only gain a maximum of one Perk after each game",
+          // so never more than there are pilots. Uncapped, a ¢9k game with five
+          // ships said "9 perks to grant" (December 2026 audit).
+          perkBudget: { game: o.gamesPlayed + 1, left: Math.min(earnedK, o.ships.length), given: [] },
           // The markers belong to the game just finished; the next one gets a
           // fresh shuffle of the bag.
           blips: undefined,
@@ -1976,7 +1979,18 @@ export function dispatchAction(target: HTMLElement): void {
     }
     case "remove-perk": {
       const index = Number(target.dataset["index"]);
-      editOutfit((o) => ({ ...o, perks: o.perks.filter((_, i) => i !== index) }));
+      // Taking back a perk granted after the latest game gives it back to that
+      // game's budget, so a mis-tap can be redone. Older perks just go.
+      editOutfit((o) => {
+        const gone = o.perks[index];
+        const pb = o.perkBudget;
+        const refund = gone && pb && gone.game === pb.game && pb.given.includes(gone.shipId);
+        return {
+          ...o,
+          perks: o.perks.filter((_, i) => i !== index),
+          ...(refund ? { perkBudget: { ...pb, left: pb.left + 1, given: pb.given.filter((id) => id !== gone.shipId) } } : {}),
+        };
+      });
       break;
     }
 
@@ -2529,12 +2543,15 @@ export function dispatchAction(target: HTMLElement): void {
       editOutfit((o) => {
         if (o.perks.some((p) => p.shipId === shipId && p.perk === perk)) return o;
         const pb = o.perkBudget;
+        // One Perk per pilot per game (p.212). The select is only drawn for a
+        // pilot who has not taken this game's perk, so this guard is for a
+        // stale tap: before it, a second perk landed on the same pilot and the
+        // count did not move (December 2026 audit).
+        if (!pb || pb.left <= 0 || pb.given.includes(shipId)) return o;
         return {
           ...o,
-          perks: [...o.perks, { shipId, perk }],
-          ...(pb && !pb.given.includes(shipId)
-            ? { perkBudget: { ...pb, left: Math.max(0, pb.left - 1), given: [...pb.given, shipId] } }
-            : {}),
+          perks: [...o.perks, { shipId, perk, game: pb.game }],
+          perkBudget: { ...pb, left: pb.left - 1, given: [...pb.given, shipId] },
         };
       });
       break;

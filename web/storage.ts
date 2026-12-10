@@ -391,7 +391,8 @@ export interface SavedOutfit {
   /** Campaign notes. The one place to write down what the Junkspace did to you. */
   notes?: string;
   /** Freeform perk tracking: which perk each pilot has taken. */
-  perks: { shipId: string; perk: string }[];
+  /** `game` is the logged game a perk was granted after, so taking it back can return it to that game's budget. Older perks have none. */
+  perks: { shipId: string; perk: string; game?: number }[];
   /** Live game tracking. */
   alertLevel: number;
   round: number;
@@ -405,8 +406,9 @@ export interface SavedOutfit {
    */
   blips?: { n: number; revealed: boolean }[];
   /**
-   * After the last logged game: perks still to grant (one per ¢1k earned)
-   * and the pilots who have already taken one (p.212). Shown, not enforced.
+   * After the last logged game: perks still to grant and the pilots who have
+   * already taken one (p.212). `left` starts at the ¢k earned, capped at the
+   * number of ships, because each pilot can gain at most one Perk per game.
    */
   perkBudget?: { game: number; left: number; given: string[] };
   createdAt: string;

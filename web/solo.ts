@@ -1,5 +1,5 @@
-// Junkspace solo mode: outfit builder, live-game tracker, dice roller for the
-// automated enemy, and the debt campaign. Renders from AppState like the rest
+// Junkspace solo mode: outfit builder, the Blip bag and the rules you play the
+// automated enemy from, and the debt campaign. Renders from AppState like the rest
 // of the app; actions.ts owns the event handling.
 
 import { PILOT_CLASSES, type PilotClass, type ShipClass } from "../src/types.ts";
@@ -42,6 +42,7 @@ const BASE_PERK: Record<string, { perkName: string; text: string }> = Object.fro
 import {
   SOLO_PHASES,
   SOLO_ALERT_RULES,
+  SOLO_ENDING,
   PERKS_BY_CLASS,
   BLIP_TO_PIRATE,
   JUNKSPACE_PIRATES,
@@ -245,7 +246,7 @@ export function soloListView(state: AppState): string {
               <p class="solo-tagline">You are in hock to the wrong people for ${ck(STARTING_DEBT_K)}, flying salvage runs through the Junkspace to pay it off.</p>
               <ul class="solo-primer">
                 <li><strong>Build an outfit.</strong> Up to ${OUTFIT_MAX_SHIPS} ships for ${ck(OUTFIT_BUDGET_K)}, and a pilot whose class sets your starting perk.</li>
-                <li><strong>Fly the games.</strong> The Roller runs the Hostiles for you, so you play alone.</li>
+                <li><strong>Fly the games.</strong> The Hostiles follow their Behaviour rules, so you play alone.</li>
                 <li><strong>Clear the debt.</strong> You have ${DEBT_CLEAR_GAMES} games to pay back ${ck(STARTING_DEBT_K)}. What you earn pays down what you owe, and buys perks for the pilots who came home.</li>
               </ul>
             </div>`
@@ -305,8 +306,8 @@ function soloShipCatalog(): string {
  */
 function perkBlock(o: SavedOutfit, sh: SavedOutfit["ships"][number]): string {
   const list = PERKS_BY_CLASS[sh.pilotClass] ?? [];
-  // p.212: one Perk per surviving pilot per game, one per ¢1k earned. Shown
-  // as tags; nothing is blocked (house rules happen).
+  // p.212: one Perk per surviving pilot per game, one per ¢1k earned. A pilot
+  // who has taken this game's perk loses the select until the next game.
   const pb = o.perkBudget;
   const status = !pb
     ? ""
@@ -338,7 +339,7 @@ function perkBlock(o: SavedOutfit, sh: SavedOutfit["ships"][number]): string {
       ${/* Carbon select (a native one before). The items carry the action, so
             main.ts's cds-select bridge runs it; value stays empty, so the
             field reads "Grant a perk" again after each grant. */ ""}
-      ${pb && pb.left > 0 ? `<cds-select class="perk-select" label-text="Grant a perk to ${escapeHtml(who)}" hide-label placeholder="Grant a perk" value="" size="lg">${opts}</cds-select>` : ""}
+      ${pb && pb.left > 0 && !pb.given.includes(sh.id) ? `<cds-select class="perk-select" label-text="Grant a perk to ${escapeHtml(who)}" hide-label placeholder="Grant a perk" value="" size="lg">${opts}</cds-select>` : ""}
     </div>`;
 }
 
@@ -645,6 +646,9 @@ function soloRefTabs(state: AppState): string {
     body = `
       <h4 class="ref-h">The round</h4>
       <ul class="rule-list">${phases}</ul>
+      <h4 class="ref-h">Ending the Game</h4>
+      <p class="rule-entry">${ruleText(SOLO_ENDING.lead)}</p>
+      <ul class="rule-list">${SOLO_ENDING.items.map((r) => `<li>${ruleText(r)}</li>`).join("")}</ul>
       <h4 class="ref-h">Alert Level</h4>
       <ul class="rule-list">${SOLO_ALERT_RULES.map((r) => `<li>${ruleText(r)}</li>`).join("")}</ul>`;
   } else if (tab === "hostiles") {

@@ -538,7 +538,17 @@ interface MiniSource {
  * answers one question. The Discord moved to the site footer, where a link to
  * the community belongs on every page rather than on this one.
  */
+// Taiga Creative Studios makes the official A Billion Suns miniatures, so they
+// head the list in a group of their own (December 2026, Jet: "Link to that as
+// the official minis").
+const OFFICIAL_MINIS_URL = "https://taigacreativestudios.com/a-billion-suns-2/";
 const MINI_SOURCES: { group: string; items: MiniSource[] }[] = [
+  {
+    group: "Official miniatures",
+    items: [
+      { name: "Taiga Creative Studios", url: OFFICIAL_MINIS_URL },
+    ],
+  },
   {
     group: "From the publisher",
     items: [
@@ -820,6 +830,13 @@ function sectionPrepare(): string {
       // p.12, verbatim.
       `${p("A Billion Suns is designed to be played with spaceship miniatures of any scale, from any manufacturer, mounted on any shape or size of base. During play, ship bases are ignored for the purposes of measuring.")}`,
     )}
+    ${/* The official range, out in the open under the book's own line about
+          miniatures. It is also first in the "Where to get spaceships" list at
+          the bottom of the page, but that list is a closed accordion, and the
+          official minis should not need opening anything to find. */ ""}
+    <div class="ltp-cta">
+      <a class="ltp-btn ltp-btn-alt" href="${OFFICIAL_MINIS_URL}" target="_blank" rel="noopener">${icon("link", 17)} Official miniatures by Taiga Creative Studios</a>
+    </div>
 
     ${sectionSpaceships()}
 

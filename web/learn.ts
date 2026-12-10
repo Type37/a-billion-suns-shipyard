@@ -59,8 +59,28 @@ export interface LearnTab {
  * scope note at the top of the first page, once on the CTA at the end of the
  * last - and a dead link in one of the two places would be worse than a dead
  * link in both.
+ *
+ * Osprey's own product page for the second edition (December 2026, Jet: "that
+ * should be the link to buy the book"). It was Planet Smasher's game page,
+ * which is about the game and only links onward to shops. The home screen's
+ * "Get the rulebook" panel imports this so the two cannot drift apart.
  */
-const BUY_URL = "https://planetsmashergames.com/a-billion-suns/";
+export const BUY_URL = "https://www.ospreypublishing.com/uk/billion-suns-second-edition-9781472871756/";
+
+/**
+ * Mike Hutchinson's own learn-to-play video, embedded at the top of the first
+ * page. youtube-nocookie so watching the page sets no YouTube cookies until
+ * somebody presses play.
+ */
+const LEARN_VIDEO = `
+  <section class="ltp-video" aria-labelledby="ltp-video-h">
+    <h2 class="ltp-video-title" id="ltp-video-h">Watch a learn-to-play by game creator MIKE HUTCHINSON!</h2>
+    <div class="ltp-video-frame">
+      <iframe src="https://www.youtube-nocookie.com/embed/TLf5zdUK9w0" title="A Billion Suns learn to play by Mike Hutchinson"
+        loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </div>
+  </section>`;
 
 /** Ids are URL surface: see LEARN_TAB_IDS / RULES_TAB_IDS in state.ts. */
 export const LEARN_TABS: LearnTab[] = [
@@ -1673,7 +1693,7 @@ export function learnView(state: AppState): string {
     </header>
     <div class="ltp-body">
       <section class="ltp-sec" id="ltp-${tab.id}" aria-labelledby="ltp-h-${tab.id}">
-        ${at === 0 ? GAME_PITCH : ""}
+        ${at === 0 ? LEARN_VIDEO + GAME_PITCH : ""}
         <header class="ltp-sec-head">
           <h2 class="ltp-sec-title" id="ltp-h-${tab.id}">${escapeHtml(tab.label)}</h2>
         </header>

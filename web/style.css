@@ -849,8 +849,12 @@ button { font-family: inherit; }
 .index { border-top: 1px solid var(--hair); display: flex; flex-direction: column; gap: 8px; }
 /* The one bit of showmanship on the site: on hover the row slides right, a
    blue panel sweeps in from the left behind the content (skewed, so it reads
-   as motion not a fill), a red spine grows at the leading edge, and the whole
-   plate throws an offset drop-shadow.
+   as motion not a fill), and the whole plate throws an offset drop-shadow.
+
+   There used to be a red (pink, in this palette) spine growing 7px in from the
+   leading edge as well. Cut December 2026, Jet: "remove the weird left-aligned
+   pink stuff on main menu". It was the only thing on the hovered row that was
+   not part of the slide, and it read as a stray bar rather than motion.
    
    The corner used to be clipped - a 16px diagonal off the bottom right, on the
    theory that it stopped the row looking like a plain button. It just made five
@@ -870,10 +874,6 @@ button { font-family: inherit; }
   transform: translateX(-102%) skewX(-9deg);
   transition: transform 0.3s var(--ease);
 }
-.index-row::after {
-  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 0; z-index: -1;
-  background: var(--red); transition: width 0.16s ease;
-}
 @media (hover: hover) {
 .index-row:hover {
   text-decoration: none; color: #fff; border-color: var(--blue-deep);
@@ -881,16 +881,15 @@ button { font-family: inherit; }
   filter: drop-shadow(-9px 7px 0 rgba(11, 61, 145, 0.22));
 } }
 @media (hover: hover) { .index-row:hover::before { transform: translateX(0) skewX(-9deg); } }
-@media (hover: hover) { .index-row:hover::after { width: 7px; } }
 @media (prefers-reduced-motion: reduce) {
   /* Do NOT null the transform here. The ::before fill is parked off-screen BY a
      transform (translateX(-102%)), so "transform: none" slid it over every card
      at rest - blue panel, dark unmoved text, the whole home page unreadable for
      anyone with Reduce Motion turned on. Drop the sliding panel entirely in this
      mode and swap a flat background on hover instead. */
-  .index-row, .index-row::before, .index-row::after { transition: none; }
+  .index-row, .index-row::before { transition: none; }
   @media (hover: hover) {   .index-row:hover { transform: none; filter: none; } }
-  .index-row::before, .index-row::after { display: none; }
+  .index-row::before { display: none; }
   @media (hover: hover) {   .index-row:hover { background: var(--blue); color: #fff; } }
 }
 .index-main { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
@@ -7113,6 +7112,20 @@ main.play-body .roster-section::before { content: none; }
    scrolling on a 1265px desktop must not make a 375px screen harder to read. */
 .ltp-body { padding-top: 8px; }
 .ltp-sec { padding: 16px 0 8px; }
+/* The author's own video lesson, top of the first page (December 2026, Jet:
+   "Learn to play should feature this video, embedded", with the line above it
+   given word for word). It leads because a video from the man who wrote the
+   game teaches more than anything below it. The line is set as a
+   page title, the 32+ step, because Jet asked for it BIG; no text-transform, so
+   the capitals Jet typed are the capitals shown. The frame keeps 16:9 at every
+   width and never grows wider than the reading column. */
+.ltp-video { margin: 0 0 32px; max-width: 880px; }
+.ltp-video-title {
+  font-family: var(--display); font-weight: 800; font-size: clamp(32px, 4.4vw, 48px);
+  line-height: 1.05; letter-spacing: -0.01em; color: var(--ink); margin: 0 0 16px;
+}
+.ltp-video-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+.ltp-video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 /* The back-of-the-box pitch, first page only. Set a step above body copy and a
    step below the section title: it is the first thing read, but it is not the
    heading, and it should not compete with "Pick an era" sitting under it. */

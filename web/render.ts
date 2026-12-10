@@ -56,7 +56,7 @@ import type { PlayState, SavedList, UnitPosition } from "./storage.ts";
 import { storageBytes } from "./storage.ts";
 import { FleetSync } from "./fleet-sync.ts";
 import { soloListView, soloOutfitView, newOutfitModal, logGameModal } from "./solo.ts";
-import { learnView } from "./learn.ts";
+import { learnView, BUY_URL } from "./learn.ts";
 
 // The whole app renders from state into #app. Interactive elements carry
 // data-action attributes; actions.ts owns all event handling.
@@ -617,7 +617,7 @@ function homeView(state: AppState): string {
       </nav>
     </div>
     <aside class="index-book">
-      <a class="index-book-link" href="https://planetsmashergames.com/a-billion-suns/" target="_blank" rel="noopener">
+      <a class="index-book-link" href="${BUY_URL}" target="_blank" rel="noopener">
         <span class="index-book-cta">${icon("book", 20)} Get the rulebook</span>
       </a>
     </aside>

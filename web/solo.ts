@@ -46,8 +46,21 @@ import {
   PERKS_BY_CLASS,
   BLIP_TO_PIRATE,
   JUNKSPACE_PIRATES,
+  JUNKSPACE_JOBS,
+  DERELICT_FACILITY,
   PIRATE_RULE,
 } from "../src/data/junkspace-solo.ts";
+import {
+  jobPay,
+  totalPay,
+  gameOverReason,
+  campaignResult,
+  startingAlertFor,
+  FACILITY_HP,
+  nextHostiles,
+  type SoloGame,
+  type SoloShipState,
+} from "../src/solo-game.ts";
 import { escapeHtml, formatDate, ruleText } from "./format.ts";
 import { icon, statChips } from "./icons.ts";
 import { emblemView, statGuns } from "./render.ts";
@@ -93,7 +106,7 @@ function gameTicks(played: number, total: number): string {
     { length: total },
     (_, i) => `<span class="game-tick ${i < done ? "is-played" : ""}"></span>`,
   ).join("");
-  return `<div class="game-ticks" role="img" aria-label="${done} of ${total} games played">${ticks}<span class="game-ticks-label">${done}/${total} games</span></div>`;
+  return `<div class="game-ticks" role="img" aria-label="${done} of ${total} games played">${ticks}<span class="game-ticks-label">${played}/${total} games</span></div>`;
 }
 
 // The Start-a-new-outfit dialog. Rendered globally (see render.ts) so it floats
@@ -339,7 +352,15 @@ function perkBlock(o: SavedOutfit, sh: SavedOutfit["ships"][number]): string {
       ${/* Carbon select (a native one before). The items carry the action, so
             main.ts's cds-select bridge runs it; value stays empty, so the
             field reads "Grant a perk" again after each grant. */ ""}
-      ${pb && pb.left > 0 && !pb.given.includes(sh.id) ? `<cds-select class="perk-select" label-text="Grant a perk to ${escapeHtml(who)}" hide-label placeholder="Grant a perk" value="" size="lg">${opts}</cds-select>` : ""}
+      ${
+        pb && pb.left > 0 && !pb.given.includes(sh.id) && (!pb.eligible || pb.eligible.includes(sh.id))
+          ? `<div class="perk-grant">
+              <cds-button has-main-content kind="tertiary" size="lg" class="btn" data-action="perk-roll" data-ship="${sh.id}">Roll D12 for a perk</cds-button>
+              ${pb.rolled?.shipId === sh.id ? `<p class="perk-rolled">Rolled ${pb.rolled.n}, ${escapeHtml(list.find((x) => x.n === pb.rolled!.n)?.name ?? "")}, which ${escapeHtml(who)} already has. Choose another.</p>` : ""}
+              <cds-select class="perk-select" label-text="Grant a perk to ${escapeHtml(who)}" hide-label placeholder="Choose a perk" value="" size="lg">${opts}</cds-select>
+            </div>`
+          : ""
+      }
     </div>`;
 }
 
@@ -514,6 +535,7 @@ function outfitTab(o: SavedOutfit): string {
  */
 function blipsPanel(o: SavedOutfit): string {
   const blips = o.blips ?? [];
+  const g = o.game;
   if (!blips.length) {
     return `
     <section class="solo-card solo-blips">
@@ -523,50 +545,270 @@ function blipsPanel(o: SavedOutfit): string {
       <cds-button has-main-content kind="tertiary" size="lg" class="btn" data-action="solo-shuffle-blips">Shuffle the bag${icon("random", 15).replace("<svg ", '<svg slot="icon" ')}</cds-button>
     </section>`;
   }
-  // NOTHING MOVES WHEN A MARKER IS FLIPPED. Every tile carries both faces at
-  // once - the "?" and the pirate it turns out to be - stacked in the same grid
-  // cell, so the tile is already as tall as its tallest state before you touch
-  // it. Rendering only the current face meant "Pirate Starfighter" appearing
-  // where "face down" had been, the row growing a line, and every marker below
-  // it jumping down the page at the exact moment you were looking at one.
-  // What a marker turns out to be, in the app's own stat format rather than
-  // the book's table: the same four chips every ship in the app wears, then the
-  // weapon systems. p.211 prints these as a row in a table with the Blip
-  // numbers down the side, which is how you read it off a page and not how you
-  // want it when you have just flipped one marker over mid-turn.
-  const byName = new Map(JUNKSPACE_PIRATES.map((p) => [p.name, p]));
+  // NOTHING MOVES WHEN A MARKER IS FLIPPED. Each marker carries both faces in
+  // one grid cell, so it is as tall face up as face down.
+  //
+  // The bag is small now (December 2026 campaign walkthrough). Each marker used
+  // to hold the whole pirate - chips, weapons, and in a tracked game its HP and
+  // Activated token, reserved under every face-down marker so a flip could not
+  // grow the grid - which made eight markers 1,668px tall on a phone. The
+  // marker now says only what is on the table: its place, and once flipped,
+  // its Blip number and ship. The ship itself goes to the Hostiles list below,
+  // which is a list you add to, not a grid that reflows.
+  const short = (name: string) => name.replace(/^Pirate /, "");
   const markers = blips
     .map((b, i) => {
       const name = BLIP_TO_PIRATE[b.n] ?? "";
-      const p = byName.get(name);
-      const weapons = p
-        ? [
-            p.primary ? `<span class="blip-w"><b>Primary</b> ${escapeHtml(p.primary)}</span>` : "",
-            p.auxiliary ? `<span class="blip-w"><b>Auxiliary</b> ${escapeHtml(p.auxiliary)}</span>` : "",
-          ].join("")
-        : "";
       return `
-      <button class="blip ${b.revealed ? "is-revealed" : ""}" data-action="solo-blip-reveal" data-index="${i}"
-              aria-label="${b.revealed ? `Blip ${b.n}, ${escapeHtml(name)}. Turn it back over.` : "Face-down Blip marker. Turn it over."}">
+      <button class="blip bag-tile ${b.revealed ? "is-revealed" : ""} ${b.destroyed ? "is-destroyed" : ""}" data-action="solo-blip-reveal" data-index="${i}"
+              aria-label="${b.revealed ? `Marker ${i + 1}, Blip ${b.n}, ${escapeHtml(name)}. Turn it back over.` : `Marker ${i + 1}, face down. Turn it over.`}">
         ${/* A face-down marker is its place in the row, as one big number
-              (Jet: "replace blips with just big numbers"), so the tile matches
-              the marker on the table. The radar mark that was here is gone. */ ""}
+              (Jet: "replace blips with just big numbers"). */ ""}
         <span class="blip-face blip-back"><span class="blip-slot">${i + 1}</span></span>
-        <span class="blip-face blip-front">
-          <span class="blip-head"><span class="blip-n">${b.n}</span><span class="blip-what">${escapeHtml(name)}</span></span>
-          ${p ? statChips(p, true) : ""}
-          <span class="blip-weapons">${weapons}</span>
-        </span>
+        <span class="blip-face blip-front"><span class="blip-n">${b.n}</span><span class="bag-what">${escapeHtml(short(name))}</span></span>
       </button>`;
     })
     .join("");
   return `
     <section class="solo-card solo-blips">
-      <h3 class="roster-section">Blips
-        <cds-button has-main-content kind="tertiary" size="lg" class="btn" data-action="solo-shuffle-blips" title="Shuffle the eight blips into a random order">Reshuffle${icon("random", 10).replace("<svg ", '<svg slot="icon" ')}</cds-button>
-      </h3>
-      <div class="blip-grid">${markers}</div>
-    </section>`;
+      <h3 class="roster-section">Blips</h3>
+      <div class="bag-grid">${markers}</div>
+    </section>
+    ${g ? hostilesPanel(g, blips) : ""}`;
+}
+
+/**
+ * Every Hostile on the table: revealed Blips in marker order, then the
+ * Peacekeepers. Each card is the ship (p.211's stats, in the app's chips), its
+ * HP, its Activated token, and a tag on the one that activates next (p.205,
+ * largest Silhouette first). The tag's line is always there, empty when it is
+ * not this ship's turn, so it moving from card to card moves nothing else.
+ */
+function hostilesPanel(g: SoloGame, blips: SavedOutfit["blips"] & object): string {
+  const byName = new Map(JUNKSPACE_PIRATES.map((p) => [p.name, p]));
+  const next = nextHostiles(g, blips);
+  const card = (o: { key: string; name: string; where: string; hp: number; destroyed: boolean; acted: boolean; isNext: boolean; hpAttrs: string; actAttrs: string }) => {
+    const p = byName.get(o.name);
+    if (!p) return "";
+    const weapons = [
+      p.primary ? `<span class="blip-w"><b>Primary</b> ${escapeHtml(p.primary)}</span>` : "",
+      p.auxiliary ? `<span class="blip-w"><b>Auxiliary</b> ${escapeHtml(p.auxiliary)}</span>` : "",
+    ].join("");
+    return `
+    <article class="hostile ${o.destroyed ? "is-destroyed" : ""} ${o.isNext ? "is-next" : ""}">
+      <header class="hostile-head">
+        <h4 class="hostile-name">${escapeHtml(o.name)}</h4>
+        <span class="hostile-where">${escapeHtml(o.where)}</span>
+        <span class="hostile-next ${o.isNext ? "is-on" : ""}" ${o.isNext ? "" : 'aria-hidden="true"'}>Activates next</span>
+      </header>
+      <div class="hostile-body">${statChips(p, true)}<span class="blip-weapons">${weapons}</span></div>
+      <div class="sg-ship-row">
+        ${hpControl(o.hp, p.silhouette, o.hpAttrs, o.name)}
+        <button class="pf-acted ${o.acted ? "on" : ""}" ${o.actAttrs} aria-pressed="${o.acted}"${o.destroyed ? " disabled" : ""}>${o.acted ? icon("check", 13) : ""}Activated</button>
+      </div>
+    </article>`;
+  };
+  const cards = [
+    ...blips.map((b, i) =>
+      b.revealed
+        ? card({
+            key: `b${i}`,
+            name: BLIP_TO_PIRATE[b.n] ?? "",
+            where: `Marker ${i + 1}, Blip ${b.n}`,
+            hp: b.hp ?? byName.get(BLIP_TO_PIRATE[b.n] ?? "")?.silhouette ?? 0,
+            destroyed: !!b.destroyed,
+            acted: !!b.acted,
+            isNext: next.blips.includes(i),
+            hpAttrs: `data-action="solo-blip-hp" data-index="${i}"`,
+            actAttrs: `data-action="solo-blip-acted" data-index="${i}"`,
+          })
+        : "",
+    ),
+    ...g.extra.map((h, i) =>
+      card({
+        key: h.id,
+        name: h.name,
+        where: `Peacekeeper ${i + 1}`,
+        hp: h.hp,
+        destroyed: h.destroyed,
+        acted: !!h.acted,
+        isNext: next.extra.includes(h.id),
+        hpAttrs: `data-action="solo-extra-hp" data-id="${h.id}"`,
+        actAttrs: `data-action="solo-extra-acted" data-id="${h.id}"`,
+      }),
+    ),
+  ].join("");
+  if (!cards) return "";
+  return `<section class="solo-card hostiles"><h3 class="roster-section">Hostiles</h3><div class="hostile-list">${cards}</div></section>`;
+}
+
+/**
+ * HP as boxes with -/+ either side. One box per Hull Point, filled while it is
+ * still there, so damage reads as a row going empty, not as a number to compare
+ * with a Silhouette. At 0 the ship is destroyed.
+ */
+function hpControl(hp: number, max: number, attrs: string, who: string): string {
+  const boxes = Array.from({ length: max }, (_, i) => `<i class="sg-hp-box ${i < hp ? "is-on" : ""}"></i>`).join("");
+  return `<div class="sg-hp" role="group" aria-label="${escapeHtml(who)} HP">
+    <button class="stepper-btn" ${attrs} data-delta="-1" aria-label="Damage ${escapeHtml(who)}">${icon("minus", 15)}</button>
+    <span class="sg-hp-boxes" aria-hidden="true">${boxes}</span>
+    <span class="sg-hp-n">${hp === 0 ? "Destroyed" : `${hp} HP`}</span>
+    <button class="stepper-btn" ${attrs} data-delta="1" aria-label="Repair ${escapeHtml(who)}">${icon("plus", 15)}</button>
+  </div>`;
+}
+
+/** Deck order, so the picker reads like the suit you shuffled (p.203). */
+const DECK = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+const jobByKey = new Map(JUNKSPACE_JOBS.map((j) => [j.key, j]));
+
+/** Which Jobs hand out asset tokens to your ships, and what the book calls them. */
+const TOKEN_JOBS: Record<string, string> = {
+  "6": "Loot (Reclamation)",
+  "7": "Loot Cache Location Data",
+  "8": "Prisoner",
+  "10": "Loot (Shake Down)",
+};
+
+const SHIP_STATES: { key: SoloShipState; label: string }[] = [
+  { key: "reserve", label: "Reserve" },
+  { key: "play", label: "In play" },
+  { key: "exited", label: "Out via Exit" },
+  { key: "destroyed", label: "Destroyed" },
+];
+
+/** A small labelled -/+ counter for a number only the table knows. */
+function countControl(label: string, value: number, max: number, attrs: string): string {
+  return `<div class="sg-count"><span class="control-label">${escapeHtml(label)}</span>
+    <div class="sg-count-row">
+      <button class="stepper-btn" ${attrs} data-delta="-1" aria-label="${escapeHtml(label)}, one fewer"${value <= 0 ? " disabled" : ""}>${icon("minus", 15)}</button>
+      <span class="sg-count-n">${value}</span>
+      <button class="stepper-btn" ${attrs} data-delta="1" aria-label="${escapeHtml(label)}, one more"${value >= max ? " disabled" : ""}>${icon("plus", 15)}</button>
+    </div></div>`;
+}
+
+/**
+ * The game bar: Game, Round, Alert Level, CMD tokens, and the two buttons that
+ * move the game on. Pinned to the top of the screen while you scroll the
+ * roster, because these are the numbers you check every activation.
+ */
+function gameBar(o: SavedOutfit, g: SoloGame): string {
+  const over = gameOverReason(g);
+  const pips = Array.from({ length: g.cmdMax }, (_, i) => {
+    const spent = i >= g.cmd;
+    return `<button class="cmd-pip ${spent ? "is-spent" : ""}" data-action="solo-game-cmd-set" data-i="${i}" aria-pressed="${spent}" aria-label="${spent ? `Token ${i + 1} of ${g.cmdMax}, spent` : `Token ${i + 1} of ${g.cmdMax}, unspent`}">${icon("cmd-delta", 20)}</button>`;
+  }).join("");
+  const earned = totalPay(g, o.blips ?? []);
+  return `
+  <section class="sg-bar">
+    <div class="sg-bar-row">
+      ${/* Game over replaces the Round line in place. It was a notification
+            that appeared inside the pinned bar and pushed everything under it
+            down at the moment you were reading it. */ ""}
+      <p class="sg-title">Game ${g.n}<span class="sg-round ${over ? "is-over" : ""}">${over ? (over === "alert" ? `Over, Alert ${g.alert}` : "Over, no ships in play") : `Round ${g.round}`}</span></p>
+      <div class="sg-alert ${g.alert >= 8 ? "is-hot" : ""}">
+        <span class="control-label">Alert Level</span>
+        <div class="sg-count-row">
+          <button class="stepper-btn" data-action="solo-game-alert" data-delta="-1" aria-label="Lower the Alert Level">${icon("minus", 15)}</button>
+          <span class="sg-alert-n">${g.alert}</span>
+          <button class="stepper-btn" data-action="solo-game-alert" data-delta="1" aria-label="Raise the Alert Level">${icon("plus", 15)}</button>
+        </div>
+      </div>
+      <div class="sg-earned"><span class="control-label">Earned</span><span class="sg-earned-n">${ck(earned)}</span></div>
+    </div>
+    <div class="cmd-strip">
+      <div class="cmd-strip-head">
+        <span class="control-label">CMD tokens</span>
+        <span class="cmd-strip-count"><b>${g.cmd}</b> of ${g.cmdMax} left</span>
+        <span class="cmd-strip-adjust">
+          <button class="stepper-btn" data-action="solo-game-cmd" data-delta="-1" aria-label="One fewer CMD token this round">${icon("minus", 15)}</button>
+          <button class="stepper-btn" data-action="solo-game-cmd" data-delta="1" aria-label="One more CMD token this round">${icon("plus", 15)}</button>
+        </span>
+      </div>
+      <div class="cmd-pips" role="group" aria-label="CMD tokens">${pips}</div>
+    </div>
+    <div class="sg-bar-actions">
+      <cds-button has-main-content kind="tertiary" size="lg" class="btn" data-action="solo-game-round-end"${over ? " disabled" : ""}>End Round ${g.round}</cds-button>
+      <cds-button has-main-content kind="primary" size="lg" class="btn" data-action="log-game">End and log game</cds-button>
+    </div>
+  </section>`;
+}
+
+/** Your ships, as they stand in this game. */
+function gameRoster(o: SavedOutfit, g: SoloGame): string {
+  const tokenKeys = g.jobs.filter((k) => TOKEN_JOBS[k]);
+  const cards = o.ships
+    .map((sh) => {
+      const def = shipById.get(sh.shipClassId);
+      const st = g.ships[sh.id];
+      if (!def || !st) return "";
+      const title = sh.shipName || def.name;
+      const perks = [BASE_PERK[sh.pilotClass]?.perkName, ...o.perks.filter((p) => p.shipId === sh.id).map((p) => p.perk)].filter(Boolean) as string[];
+      const perkLines = perks
+        .map((name) => {
+          const text = name === BASE_PERK[sh.pilotClass]?.perkName ? BASE_PERK[sh.pilotClass]?.text : PERKS_BY_CLASS[sh.pilotClass]?.find((x) => x.name === name)?.text;
+          return `<li><b>${escapeHtml(name)}.</b> ${text ? ruleText(text) : ""}</li>`;
+        })
+        .join("");
+      const states = SHIP_STATES.map(
+        (x) => `<button class="sg-pos-opt ${st.state === x.key ? "on" : ""}" data-action="solo-game-ship-state" data-ship="${sh.id}" data-to="${x.key}" aria-pressed="${st.state === x.key}">${x.label}</button>`,
+      ).join("");
+      const tokens = tokenKeys
+        .map((k) => countControl(TOKEN_JOBS[k]!, st.tokens?.[k] ?? 0, 99, `data-action="solo-game-token" data-ship="${sh.id}" data-job="${k}"`))
+        .join("");
+      const acted = st.state === "play"
+        ? `<button class="pf-acted ${st.acted ? "on" : ""}" data-action="solo-game-acted" data-ship="${sh.id}" aria-pressed="${!!st.acted}">${st.acted ? icon("check", 13) : ""}Activated</button>`
+        : "";
+      return `
+      <article class="sg-ship is-${st.state}${st.acted ? " is-acted" : ""}">
+        <header class="sg-ship-head">
+          <h4 class="sg-ship-name">${escapeHtml(title)}</h4>
+          ${sh.shipName ? `<span class="sg-ship-class">${escapeHtml(def.name)}</span>` : ""}
+        </header>
+        <p class="sg-pilot">${sh.pilotName ? `<b>${escapeHtml(sh.pilotName)}</b>, ` : ""}${escapeHtml(sh.pilotClass)}, Initiative ${initiativeDice(o, sh.id)}D6</p>
+        <div class="sg-pos" role="group" aria-label="Where ${escapeHtml(title)} is">${states}</div>
+        <div class="sg-ship-row">${hpControl(st.hp, def.silhouette, `data-action="solo-game-ship-hp" data-ship="${sh.id}"`, title)}${acted}</div>
+        ${tokens ? `<div class="sg-tokens">${tokens}</div>` : ""}
+        <div class="pf-data">${statGuns(def)}</div>
+        <ul class="sg-perks">${perkLines}</ul>
+      </article>`;
+    })
+    .join("");
+  return `<section class="solo-card sg-roster"><h3 class="roster-section">Your outfit</h3><div class="sg-ships">${cards}</div></section>`;
+}
+
+/** The three Jobs: pick the cards you flipped, then each one's text, its pay and anything only the table can tell the app. */
+function gameJobs(o: SavedOutfit, g: SoloGame): string {
+  const pay = jobPay(g, o.blips ?? []);
+  const picker = DECK.map((k) => {
+    const on = g.jobs.includes(k);
+    const full = !on && g.jobs.length >= 3;
+    return `<button class="sg-card ${on ? "on" : ""}" data-action="solo-game-job" data-job="${k}" aria-pressed="${on}"${full ? " disabled" : ""} aria-label="${escapeHtml(jobByKey.get(k)?.name ?? k)}">${k}</button>`;
+  }).join("");
+  const chosen = g.jobs
+    .map((k) => {
+      const j = jobByKey.get(k);
+      if (!j) return "";
+      let extra = "";
+      if (k === "4") extra = countControl("Paid scans", g.scansK ?? 0, 3, `data-action="solo-game-count" data-field="scansK"`);
+      if (k === "Q") extra = countControl("ComSats scanned", g.comsats ?? 0, 3, `data-action="solo-game-count" data-field="comsats"`);
+      if (k === "J") extra = countControl("Asteroids destroyed", g.asteroids ?? 0, 5, `data-action="solo-game-count" data-field="asteroids"`);
+      if (k === "9")
+        extra = `<cds-checkbox id="sg-pk" data-action="solo-game-peacekeepers" ${g.peacekeepers ? "checked" : ""}>Peacekeepers called</cds-checkbox>`;
+      return `
+      <article class="sg-job">
+        <header class="sg-job-head"><h4 class="sg-job-name"><span class="sg-job-key">${k}</span> ${escapeHtml(j.name)}</h4><span class="sg-job-pay">${ck(pay[k] ?? 0)} of ${ck(j.capK)}</span></header>
+        ${j.paras.map((t) => `<p class="rule-entry">${ruleText(t)}</p>`).join("")}
+        ${extra}
+      </article>`;
+    })
+    .join("");
+  const facility =
+    g.facilityHp !== undefined && (g.jobs.includes("4") || g.jobs.includes("5"))
+      ? `<div class="sg-facility"><p class="sg-facility-name"><b>${DERELICT_FACILITY.name}</b> Mass ${DERELICT_FACILITY.mass}, Silhouette ${DERELICT_FACILITY.silhouette}, Shields ${DERELICT_FACILITY.shields}, ${escapeHtml(DERELICT_FACILITY.auxiliary)}</p>${hpControl(g.facilityHp, FACILITY_HP, `data-action="solo-facility-hp"`, DERELICT_FACILITY.name)}</div>`
+      : "";
+  return `<section class="solo-card sg-jobs"><h3 class="roster-section">Jobs</h3>
+    <div class="sg-deck" role="group" aria-label="Jobs this game">${picker}</div>
+    ${chosen}${facility}</section>`;
 }
 
 
@@ -585,6 +827,26 @@ function initiativeDice(o: SavedOutfit, shipId: string): number {
  * modal footer's has-three-buttons.
  */
 function playTab(state: AppState, o: SavedOutfit): string {
+  const g = o.game;
+  if (g) {
+    return `
+    ${gameBar(o, g)}
+    ${gameRoster(o, g)}
+    ${gameJobs(o, g)}
+    ${blipsPanel(o)}
+    ${soloRefTabs(state)}`;
+  }
+  // No game running: one button to start the next one, on the Alert Level the
+  // Debt gives it (p.195).
+  if (o.ships.length) {
+    return `
+    <section class="solo-card sg-start">
+      <h3 class="roster-section">Game ${o.gamesPlayed + 1}</h3>
+      <p class="sg-start-line">Starting Alert Level ${startingAlertFor(o.debtK)}</p>
+      <cds-button has-main-content kind="primary" size="lg" class="btn" data-action="solo-game-start">Start game ${o.gamesPlayed + 1}</cds-button>
+    </section>
+    ${soloRefTabs(state)}`;
+  }
   // What a player wants from a phone at the table, and nothing else (Jet,
   // 2 October 2026: "would a player want this with their phone?"): the Blip
   // bag, for anyone playing with blank markers, and the rules they would
@@ -706,7 +968,10 @@ function soloRefTabs(state: AppState): string {
 function campaignTab(o: SavedOutfit): string {
   const cleared = o.debtK <= 0;
   const paid = debtStart(o) - Math.max(0, o.debtK);
-  const outOfGames = o.gamesPlayed >= gamesLimit(o) && !cleared;
+  // p.201: won only if the Debt is cleared within the game limit. A ninth game
+  // that cleared an eight-game campaign's Debt used to read as a win.
+  const result = campaignResult(debtStart(o), gamesLimit(o), o.gameLog);
+  const outOfGames = result.lost;
 
   const log = o.gameLog
     .map((g) => `<tr><td>Game ${g.game}</td><td class="cell-num">${ck(g.earnedK)}</td><td>${escapeHtml(g.note ?? "")}</td></tr>`)
@@ -726,7 +991,7 @@ function campaignTab(o: SavedOutfit): string {
     .join("");
 
   return `
-  <section class="game-bar debt-band ${cleared ? "won" : ""}">
+  <section class="game-bar debt-band ${result.won ? "won" : ""}">
     <div class="gb-debt">
       <span class="control-label">Still owed</span>
       <p class="debt-figure">${ck(Math.max(0, o.debtK))}</p>
@@ -737,6 +1002,7 @@ function campaignTab(o: SavedOutfit): string {
       ${gameTicks(o.gamesPlayed, gamesLimit(o))}
       ${/* p.201, verbatim, with this campaign's game count in place of the
             standard 8 (it said "Eight" whatever the dial was set to). */ ""}
+      ${result.won ? `<cds-inline-notification kind="success" low-contrast hide-close-button class="gb-loss" title="Campaign won" subtitle="You cleared your Debt in game ${result.won} of ${gamesLimit(o)}."></cds-inline-notification>` : ""}
       ${outOfGames ? `<cds-inline-notification kind="error" low-contrast hide-close-button class="gb-loss" title="Campaign lost" subtitle="If, after ${gamesLimit(o)} games, you still have outstanding debt, some very unpleasant people pay a visit to your space dock and you lose the campaign (and your ships)."></cds-inline-notification>` : ""}
     </div>
     ${/* Logging stays available after the campaign is won or lost. A

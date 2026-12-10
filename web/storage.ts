@@ -1,3 +1,4 @@
+import type { Blip, SoloGame } from "../src/solo-game.ts";
 import type { Faction, Fleet, GameMode, OutfitShip } from "../src/types.ts";
 import { SEED_LISTS } from "./seed-lists.ts";
 import { clearImages, imageDataUrl, internDataUrl, isImageRef, sweepImages } from "./image-store.ts";
@@ -404,13 +405,21 @@ export interface SavedOutfit {
    * bag of markers, and the whole point of shuffling facedown is that the
    * number is decided before you get near it.
    */
-  blips?: { n: number; revealed: boolean }[];
+  blips?: Blip[];
+  /**
+   * The game being played right now, if one is (December 2026: Jet, "i want to
+   * use this as my tracker"). Started from the Play tab, cleared when the game
+   * is logged. Everything the rules ask you to count lives here so the table
+   * does not have to: the Round, the Alert Level, CMD tokens, every ship's HP
+   * and where it is, the tokens it carries, the three Jobs and what they pay.
+   */
+  game?: SoloGame;
   /**
    * After the last logged game: perks still to grant and the pilots who have
    * already taken one (p.212). `left` starts at the ¢k earned, capped at the
    * number of ships, because each pilot can gain at most one Perk per game.
    */
-  perkBudget?: { game: number; left: number; given: string[] };
+  perkBudget?: { game: number; left: number; given: string[]; eligible?: string[]; rolled?: { shipId: string; n: number } };
   createdAt: string;
   updatedAt: string;
 }

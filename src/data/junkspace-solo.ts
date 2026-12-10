@@ -12,7 +12,10 @@ export interface SoloJob {
   /** Playing-card rank. Three are drawn from one shuffled suit each game (p.203). */
   key: string;
   name: string;
-  text: string;
+  /** The Job's text, verbatim, one entry per printed paragraph. */
+  paras: string[];
+  /** Jobs 4 and 5 put the shared Derelict Facility on the table. */
+  facility?: boolean;
   /**
    * The most this Job can pay, in thousands of Juran credits.
    *
@@ -105,14 +108,6 @@ export const SOLO_ENDING = {
   items: ["The Alert Level is 10 (or higher).", "You have no ships in play."],
 };
 
-export const SOLO_SETUP_STEPS: { name: string; text: string }[] = [
-  { name: "Generate Jobs", text: "Three Jobs are available each game. Shuffle all the cards of one suit from a standard deck and flip three cards to generate the Jobs for this game." },
-  { name: "Set Up Play Area", text: "Play on a 3' by 3' board. Place an Entry Jump Point within 3\" of one corner; place the Exit Jump Point within 3\" of the opposite corner. Divide the table diagonally in half, so the Exit point is at the back of the Hostile half of the table." },
-  { name: "Set Up Blip Markers", text: "Shuffle the 8 Blip markers together and deploy them facedown (without looking) in the Hostile table half, each at least 7\" from all other Blip markers." },
-  { name: "Set Up Objectives", text: "Set up any additional Objectives, as specified by the Jobs." },
-  { name: "The Setup Glitches", text: "After setting up Objectives and Blips, scatter everything D10\". Roll a D10 for each Objective and Blip marker and push it that many inches in the direction indicated by the pointy top of the D10. Stop if it comes within 2\" of a table edge. Jump Points are not scattered." },
-];
-
 export const SOLO_ALERT_RULES = [
   "At the start of the game, your Alert Level is 1. The game ends when the Alert Level hits 10. Track it with a D10.",
   "In each End Phase, increase the Alert Level by 1.",
@@ -121,97 +116,77 @@ export const SOLO_ALERT_RULES = [
   "As you progress through the campaign, the starting Alert Level increases, making the game more difficult. If you have less than ¢25k Debt remaining, the Alert Level starts the game at 2. If you have cleared your Debt completely, the Alert Level starts at 3.",
 ];
 
-export const SOLO_BLIP_RULES = [
-  "Manufacture 8 flat Blip markers, numbered 1 to 8 on one side and indistinguishable when turned over.",
-  "Blip tokens within 6\" of your ships are revealed. Flip it over without moving it and look up its number on the Aggressor list. Replace it with the indicated ship, facing the nearest of your ships.",
-  "If a Blip is revealed during the Tactical Phase, the revealed ship Ambushes you: your activation ends and play passes to the Hostiles, who may immediately activate the revealed ship and attack.",
-  "If a Hostile unit is revealed during the End Phase, it does not Ambush you and takes no actions until the new round.",
-  "When you use the Open Fire action to attack something, Glitch all Blip tokens within 6\" of that target (after resolving your attack).",
-];
-
-// D6 tables the roller drives ------------------------------------------------
-
-export const RANDOM_BEHAVIOUR: RollRow[] = [
-  { roll: "1-2", result: "Engage Nearest Enemy, Attack Smartly" },
-  { roll: "3-4", result: "Engage Strongest Enemy, Attack Smartly" },
-  { roll: "5-6", result: "Defend Nearest Objective, Attack Smartly" },
-];
-
-export const GLITCH_BLIP: RollRow[] = [
-  { roll: "1-2", result: "Push 3\" towards the Nearest Enemy", detail: "The ship nearest the Blip (ties: highest cost, then random)." },
-  { roll: "3-4", result: "Push 3\" towards the Strongest Enemy", detail: "Your ship with the largest Silhouette (ties: most expensive, then random)." },
-  { roll: "5-6", result: "Push 3\" towards the Nearest Objective", detail: "Stop as soon as it is within 2\" of that Objective." },
-];
-
-export interface Routine {
-  term: string;
-  text: string;
-}
-
-/**
- * The Hostile behaviour routines, p.200, VERBATIM.
- *
- * These were a paraphrase for one build - "Strongest Enemy: your ship with the
- * largest Silhouette value. If tied, the most expensive" against the book's
- * "Pick your ship with the largest Silhouette value. If tied, pick the most
- * expensive ship." - which is exactly the kind of tightening that reads fine
- * and loses an instruction. The paraphrase of Engage dropped "Suffer Passive
- * Attacks" into a comma list where the book has it as its own numbered step,
- * and the order of those steps is the whole rule.
- *
- * Each is a term you look up mid-activation, one at a time, which is why they
- * are a term and a body rather than a bulleted wall.
- */
-export const BEHAVIOUR_ROUTINES: Routine[] = [
-  {
-    term: "Strongest Enemy",
-    text: "Pick your ship with the largest Silhouette value. If tied, pick the most expensive ship. If still tied, randomise.",
-  },
-  {
-    term: "Nearest Enemy",
-    text: "Pick whichever of your ships is nearest to the active Hostile ship. If there's a tie, pick the tied ship with the highest cost. If still tied, randomise.",
-  },
-  {
-    term: "Engage",
-    text: "When instructed to 'Engage' a particular target: Pivot this ship to face the target. Push this ship its Thrust value towards the target (but stop as soon as the target is in range of any of the active ship's weapons). Suffer Passive Attacks. Attack Smartly.",
-  },
-  {
-    term: "Defend Nearest Objective",
-    text: "When instructed to 'Defend Nearest Objective': Push this ship its Thrust value towards the Objective nearest to it (but stop as soon as it is within 2\" of that Objective). Pivot to face the Strongest Enemy within range of one or more of its weapons (with the priority of bringing its primary weapon system to bear). Suffer Passive Attacks. Attack Smartly.",
-  },
-  {
-    term: "Attack Smartly",
-    text: "When instructed to 'Attack Smartly', for each of the active ship's primary and auxiliary weapon systems: assign the attack dice to its Engage target, or to the Strongest Enemy within range and arc if it cannot. If there are multiple equally valid targets, choose the ship with the most damage. If still tied, randomise.",
-  },
-  {
-    term: "Clipping",
-    text: "If a Hostile ship or Blip token wants to occupy the same position as another Hostile Ship, Blip token or Objective for any reason, move it 2\" towards your Entry Jump Point.",
-  },
-  {
-    term: "Passive attacks",
-    text: "Hostiles always make passive attacks if they can. If they have multiple passive targets, they attack the Strongest Enemy. Note: Hostile Ships suffer from Inertial Strain and Easy Target as normal.",
-  },
-];
+// SOLO_SETUP_STEPS, SOLO_BLIP_RULES, GLITCH_BLIP, RANDOM_BEHAVIOUR and
+// BEHAVIOUR_ROUTINES lived here: paraphrases of pp.197-204, none of them read by
+// any screen. Deleted in the December 2026 audit so nothing picks them up by
+// mistake; the verbatim versions the app shows are in junkspace-hostiles.ts.
 
 // ---------------------------------------------------------------------------
 // The 13 Jobs (p.207-209)
 // ---------------------------------------------------------------------------
 
+/*
+ * VERBATIM, pp.207-209, rewritten in the December 2026 audit. The old texts
+ * were paraphrases, and one dropped a word that changes the rule: Break Out's
+ * "The second time you successfully scan" had lost "successfully".
+ *
+ * `paras` keeps the book's paragraph breaks, because the break is where setup
+ * ends and scoring starts. The app's own straight quotes and hyphens stand in
+ * for the book's curly quotes and en dashes, as everywhere else in this file.
+ */
 export const JUNKSPACE_JOBS: SoloJob[] = [
-  { key: "A", name: "Hired Hit", text: "At the end of the game: for each Hostile Mass 2-3 ship you have destroyed (to a maximum of three) you earn ¢1k. If you have revealed and destroyed all the Hostile Mass 2-3 ships, you earn ¢3k instead.", capK: 3, pays: "end" },
-  { key: "2", name: "Clean Them Out", text: "At the end of the game: earn ¢1k for each Hostile Mass 0-1 ship you destroyed during this game, less ¢1k for each revealed Hostile Mass 0-1 ship still in play at the end of the game. This Job can earn you a minimum of ¢0k and a maximum of ¢3k.", capK: 3, pays: "end" },
-  { key: "3", name: "Full Sector Sweep", text: "When you reveal the last unrevealed Blip marker: if the Alert Level is 5 or less, earn ¢3k; if the Alert Level is 6 or 7, earn ¢2k; if the Alert Level is 8+, earn ¢1k.", capK: 3, pays: "game" },
-  { key: "4", name: "Shut Them Down", text: "Set up a Hostile Derelict Facility (Mass 4, Silhouette 7, Shields 3, Laser Turrets 3D6 0-6\") in the centre of the board. The first time each Round that you successfully scan the Derelict Facility: earn ¢1k. This job can earn you a maximum of ¢3k.", capK: 3, pays: "game" },
-  { key: "5", name: "Destroy the Derelict Facility", text: "Set up a Hostile Derelict Facility in the centre of the board. The first time in the game you cause damage to the Derelict Facility: raise the Alert Level by 1. If the Derelict Facility is destroyed, you earn ¢3k. (If several jobs refer to a Derelict Facility, use a single shared one.)", capK: 3, pays: "end", alert: "+1 the first time you damage the Derelict Facility" },
-  { key: "6", name: "Reclamation", text: "Set up 5 Asteroids (Silhouette 9, no Shields) on the Hostile half of the table, each at least 7\" from any other objective. If one of your ships successfully scans an asteroid that has not yet produced a Loot token, place a Loot asset token on that ship. At the end of the game: for each Loot token carried by a friendly ship, earn ¢1k. Maximum ¢3k. (Share one set of Asteroids across jobs.)", capK: 3, pays: "end" },
-  { key: "7", name: "Hack the System", text: "If you successfully scan a Hostile Mass 2-3 ship, place a 'Loot Cache Location Data' asset token on the scanning ship and increase the current Alert Level by 2. At the end of the game: if that token is carried by a friendly ship, earn ¢3k.", capK: 3, pays: "end", alert: "+2 when you scan a Hostile Mass 2-3 ship" },
-  { key: "8", name: "Break Out", text: "Set up a Secure Facility (Silhouette 7, Shields 3) exactly 12\" from the Exit point and at least 7\" from any other Objective. The first time you successfully scan it, increase the Alert Level by 1. The second time you scan it, place a Prisoner asset token on the scanning ship. At the end of the game: if the Prisoner token is carried by a friendly ship, earn ¢3k.", capK: 3, pays: "end", alert: "+1 the first time you scan the Secure Facility" },
-  { key: "9", name: "Call In Trouble", text: "Set up an Old Unity ComSat exactly 12\" from the Exit point and at least 7\" from any other Objective. If you successfully scan it, you have called in the Peacekeepers: place two Hostile Gunships exactly 2\" from the Exit Jump Point and as close to the scanning ship as possible. At the end of the game: if the Peacekeepers were called, for each of your ships that jumped out through the Exit point, earn ¢1k. Maximum ¢3k.", capK: 3, pays: "end" },
-  { key: "10", name: "Shake Down", text: "When you successfully scan a Hostile ship that has not yet produced a Loot token, place a Loot asset token on the scanning ship. At the end of the game: for each Loot token carried by a friendly ship, earn ¢1k. Maximum ¢3k.", capK: 3, pays: "end" },
-  { key: "J", name: "Demolition Contract", text: "Set up 5 Asteroids (Silhouette 9, no Shields) on the Hostile half of the table, each at least 7\" from any other Objective. At the end of the game: if you have destroyed 2 or 3 asteroids, earn ¢1k; 4 asteroids, ¢2k; all 5 asteroids, ¢3k. (Share one set of Asteroids across jobs.)", capK: 3, pays: "end" },
-  { key: "Q", name: "Hack the ComSats", text: "Set up 3 ComSats in the Hostile half of the table, each at least 7\" from any other Objective. The first time during the game that each ComSat is scanned, you earn ¢1k and increase the current Alert Level by 1.", capK: 3, pays: "game", alert: "+1 the first time each ComSat is scanned" },
-  { key: "K", name: "Breakthrough", text: "At the end of the game: earn ¢1k for each friendly ship that jumped out through the Exit point. This Job can earn you a maximum of ¢3k.", capK: 3, pays: "end" },
+  { key: "A", name: "Hired Hit", capK: 3, pays: "end", paras: [
+    "At the end of the game: For each Hostile Mass 2-3 ship you have destroyed (to a maximum of three) you earn ¢1k. If you have revealed and destroyed all the Hostile Mass 2-3 ships, you earn ¢3k instead.",
+  ] },
+  { key: "2", name: "Clean Them Out", capK: 3, pays: "end", paras: [
+    "At the end of the game: Earn ¢1k for each Hostile Mass 0-1 ship you destroyed during this game, less ¢1k for each revealed Hostile Mass 0-1 ship still in play at the end of the game. This Job can earn you a minimum of ¢0k and a maximum of ¢3k.",
+  ] },
+  { key: "3", name: "Full Sector Sweep", capK: 3, pays: "game", paras: [
+    "When you reveal the last unrevealed Blip marker: If the Alert Level is 5 or less, earn ¢3k; if the Alert Level is 6 or 7, earn ¢2k; if the Alert Level is 8+, earn ¢1k.",
+  ] },
+  { key: "4", name: "Shut Them Down", capK: 3, pays: "game", facility: true, paras: [
+    "Setup a Hostile Derelict Facility in the centre of the board. The first time each Round that you successfully scan the Derelict Facility: earn ¢1k. This job can earn you a maximum of ¢3k.",
+  ] },
+  { key: "5", name: "Destroy the Derelict Facility", capK: 3, pays: "game", facility: true, alert: "+1 the first time you damage the Derelict Facility", paras: [
+    "Setup a Hostile Derelict Facility in the centre of the board. The first time in the game you cause damage to the Derelict Facility: raise the Alert Level by 1. If the Derelict Facility is destroyed, you earn ¢3k.",
+    "Note: If you have multiple jobs that refer to a Derelict Facility, use a single Derelict Facility shared by all jobs.",
+  ] },
+  { key: "6", name: "Reclamation", capK: 3, pays: "end", paras: [
+    "Set up 5 Asteroids on the Hostile half of the table, each at least 7\" away from any other objective. Asteroids have Silhouette 9 and no Shields. Note: If you have multiple jobs that refer to Asteroids, use a single set of Asteroids shared by all jobs. If one of your ships successfully scans an asteroid that has not yet produced a Loot token, place a Loot asset token on that ship.",
+    "At the end of the game: For each Loot token carried by a friendly ship: earn ¢1k credits. This job can earn you a maximum of ¢3k.",
+  ] },
+  { key: "7", name: "Hack The System", capK: 3, pays: "end", alert: "+2 when you scan a Hostile Mass 2-3 ship", paras: [
+    "If you successfully scan a Hostile Mass 2-3 ship, place a 'Loot Cache Location Data' asset token (okay, it's a treasure map) on the scanning ship and increase the current Alert Level by 2.",
+    "At the end of the game: If the Loot Cache Location Data token is carried by a friendly ship, earn ¢3k credits.",
+  ] },
+  { key: "8", name: "Break Out", capK: 3, pays: "end", alert: "+1 the first time you scan the Secure Facility", paras: [
+    "Setup a Secure Facility exactly 12\" away from the Exit point, and at least 7\" away from any other Objective. The Secure Facility has Silhouette 7 and Shields 3.",
+    "The first time you successfully scan the Secure Facility, increase the Alert Level by 1. The second time you successfully scan the Secure Facility, you place a Prisoner asset token on the scanning ship.",
+    "At the end of the game: If the Prisoner token is carried by a friendly ship, earn ¢3k from this Job.",
+  ] },
+  { key: "9", name: "Call in Trouble", capK: 3, pays: "end", paras: [
+    "Setup an Old Unity ComSat exactly 12\" away from the Exit point, and at least 7\" away from any other Objective.",
+    "If you successfully scan the Old Unity Comsat, you have called in the Peacekeepers: place two Hostile Gunships exactly 2\" away from the Exit Jump Point and as close to the scanning ship as possible.",
+    "At the end of the game: If the Peacekeepers were called: for each of your ships that jumped out through the Exit point, earn ¢1k. This job can earn you a maximum of ¢3k.",
+  ] },
+  { key: "10", name: "Shake Down", capK: 3, pays: "end", paras: [
+    "When you successfully scan a Hostile ship that has not yet produced a Loot token, place a Loot asset token on the scanning ship.",
+    "At the end of the game: For each Loot token carried by a friendly ship, earn ¢1k. This job can earn you a maximum of ¢3k.",
+  ] },
+  { key: "J", name: "Demolition Contract", capK: 3, pays: "end", paras: [
+    "Set up 5 Asteroids on the Hostile half of the table, each at least 7\" away from any other Objective. Asteroids have Silhouette 9 and no Shields. Note: If you have multiple jobs that refer to Asteroids, use a single set of Asteroids shared by all jobs.",
+    "At the end of the game: If you have destroyed 2 or 3 asteroids, you earn ¢1k. If you have destroyed 4 asteroids, you earn ¢2k. If you have destroyed all 5 asteroids, you earn ¢3k.",
+  ] },
+  { key: "Q", name: "Hack the ComSats", capK: 3, pays: "game", alert: "+1 the first time each ComSat is scanned", paras: [
+    "Set up 3 ComSats in the Hostile half of the table, each at least 7\" away from any other Objective. The first time during the game that each ComSat is scanned, you earn ¢1k and increase the current Alert Level by 1.",
+  ] },
+  { key: "K", name: "Breakthrough", capK: 3, pays: "end", paras: [
+    "At the end of the game: Earn ¢1k for each friendly ship that jumped out through the Exit point. This Job can earn you a maximum of ¢3k.",
+  ] },
 ];
+
+/** The Derelict Facility used by Jobs 4 and 5, p.207's stat line. Thrust is printed as a dash. */
+export const DERELICT_FACILITY = { name: "Derelict Facility", mass: 4, silhouette: 7, shields: 3, auxiliary: "Laser Turrets [3D6, 0-6\"]" };
 
 // ---------------------------------------------------------------------------
 // Aggressors (p.211). The Blip number reveals a single ship of this class.

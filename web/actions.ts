@@ -52,7 +52,18 @@ import {
   updateOutfit,
 } from "./state.ts";
 import type { AppState, PrintOpts, ShipFilter } from "./state.ts";
-import { JUNKSPACE_JOBS, BLIP_COUNT } from "../src/data/junkspace-solo.ts";
+import { BLIP_COUNT, PERKS_BY_CLASS } from "../src/data/junkspace-solo.ts";
+import {
+  newGame,
+  toggleBlip,
+  hostileHp,
+  endRound,
+  totalPay,
+  survivors,
+  FACILITY_HP,
+  type SoloGame,
+  type SoloShipState,
+} from "../src/solo-game.ts";
 import { EXAMPLE_FACTIONS, EXAMPLE_FACTION_IDS } from "./example-factions.ts";
 import { renderMarkdown } from "./richtext.ts";
 import { LIB_PAGE, libraryIcon, randomIconId } from "./emblems.ts";
@@ -135,6 +146,13 @@ function editOutfit(fn: (o: SavedOutfit) => SavedOutfit): void {
   if (!id) return;
   store.setState((s) => updateOutfit(s, id, fn));
 }
+
+/** Edit the tracked game, if one is running. */
+function editGame(fn: (g: SoloGame) => SoloGame): void {
+  editOutfit((o) => (o.game ? { ...o, game: fn(o.game) } : o));
+}
+
+const silhouetteFor = (shipClassId: string): number => JUNKSPACE_SHIPS.find((s) => s.id === shipClassId)?.silhouette ?? 0;
 
 /** Edit the outfit being started in the dialog (ui.newOutfit). */
 type NewOutfitDraft = NonNullable<AppState["ui"]["newOutfit"]>;
@@ -1899,9 +1917,201 @@ export function dispatchAction(target: HTMLElement): void {
     // Ship's Long-Range Scan can peek at one without revealing it.
     case "solo-blip-reveal": {
       const index = Number(target.dataset["index"]);
+      editOutfit((o) => {
+        // In a tracked game the flip also moves the Alert Level and can pay
+        // Full Sector Sweep (src/solo-game.ts toggleBlip).
+        if (o.game) {
+          const r = toggleBlip(o.game, o.blips ?? [], index);
+          return { ...o, game: r.game, blips: r.blips };
+        }
+        return { ...o, blips: (o.blips ?? []).map((b, i) => (i === index ? { ...b, revealed: !b.revealed } : b)) };
+      });
+      break;
+    }
+    // ---- The tracked game (Play tab) --------------------------------------
+    case "solo-game-start": {
       editOutfit((o) => ({
         ...o,
-        blips: (o.blips ?? []).map((b, i) => (i === index ? { ...b, revealed: !b.revealed } : b)),
+        game: newGame(o),
+        blips: shuffle(Array.from({ length: BLIP_COUNT }, (_, i) => i + 1)).map((n) => ({ n, revealed: false })),
+      }));
+      break;
+    }
+    case "solo-game-discard": {
+      editOutfit((o) => {
+        const { game: _g, ...rest } = o;
+        return { ...rest, blips: undefined } as SavedOutfit;
+      });
+      break;
+    }
+    case "solo-game-job": {
+      const key = target.dataset["job"];
+      if (!key) return;
+      editGame((g) => {
+        if (g.jobs.includes(key)) return { ...g, jobs: g.jobs.filter((k) => k !== key) };
+        if (g.jobs.length >= 3) return g; // p.203: three Jobs a game
+        const jobs = [...g.jobs, key];
+        // Jobs 4 and 5 share one Derelict Facility (p.208 NOTE).
+        const facility = (key === "4" || key === "5") && g.facilityHp === undefined ? { facilityHp: FACILITY_HP } : {};
+        return { ...g, jobs, ...facility };
+      });
+      break;
+    }
+    case "solo-game-round-end": {
+      editOutfit((o) => {
+        if (!o.game) return o;
+        const r = endRound(o, o.game, o.blips ?? []);
+        return { ...o, game: r.game, blips: r.blips };
+      });
+      break;
+    }
+    case "solo-game-alert": {
+      const d = Number(target.dataset["delta"]);
+      editGame((g) => ({ ...g, alert: Math.max(1, g.alert + d) }));
+      break;
+    }
+    case "solo-game-cmd-set": {
+      const i = Number(target.dataset["i"]);
+      // Tapping a live token spends it and every one after it; tapping a spent
+      // one takes it back. Same as the fleet tracker's pips.
+      editGame((g) => ({ ...g, cmd: i < g.cmd ? i : i + 1 }));
+      break;
+    }
+    case "solo-game-cmd": {
+      const d = Number(target.dataset["delta"]);
+      editGame((g) => {
+        const cmdMax = Math.max(0, g.cmdMax + d);
+        return { ...g, cmdMax, cmd: Math.max(0, Math.min(cmdMax, g.cmd + d)) };
+      });
+      break;
+    }
+    case "solo-game-ship-state": {
+      const id = target.dataset["ship"];
+      const to = target.dataset["to"] as SoloShipState | undefined;
+      if (!id || !to) return;
+      editOutfit((o) => {
+        const g = o.game;
+        const sh = g?.ships[id];
+        if (!g || !sh) return o;
+        const ships = { ...g.ships, [id]: { ...sh, state: to, ...(to === "destroyed" ? { hp: 0 } : {}) } };
+        // A Quarterback lost mid-Round still gave this Round's token; the
+        // next Round's count is worked out at End Round.
+        return { ...o, game: { ...g, ships } };
+      });
+      break;
+    }
+    case "solo-game-ship-hp": {
+      const id = target.dataset["ship"];
+      const d = Number(target.dataset["delta"]);
+      if (!id) return;
+      editOutfit((o) => {
+        const g = o.game;
+        const sh = g?.ships[id];
+        const max = o.ships.find((x) => x.id === id);
+        if (!g || !sh || !max) return o;
+        const cap = silhouetteFor(max.shipClassId);
+        const hp = Math.max(0, Math.min(cap, sh.hp + d));
+        // Out of HP is destroyed (p.47); healed from 0 it is back in play.
+        const state: SoloShipState = hp === 0 ? "destroyed" : sh.state === "destroyed" ? "play" : sh.state;
+        return { ...o, game: { ...g, ships: { ...g.ships, [id]: { ...sh, hp, state } } } };
+      });
+      break;
+    }
+    case "solo-game-acted": {
+      const id = target.dataset["ship"];
+      if (!id) return;
+      editGame((g) => (g.ships[id] ? { ...g, ships: { ...g.ships, [id]: { ...g.ships[id]!, acted: !g.ships[id]!.acted } } } : g));
+      break;
+    }
+    case "solo-game-token": {
+      const id = target.dataset["ship"];
+      const key = target.dataset["job"];
+      const d = Number(target.dataset["delta"]);
+      if (!id || !key) return;
+      editGame((g) => {
+        const sh = g.ships[id];
+        if (!sh) return g;
+        const n = Math.max(0, (sh.tokens?.[key] ?? 0) + d);
+        return { ...g, ships: { ...g.ships, [id]: { ...sh, tokens: { ...sh.tokens, [key]: n } } } };
+      });
+      break;
+    }
+    case "solo-blip-hp": {
+      const index = Number(target.dataset["index"]);
+      const d = Number(target.dataset["delta"]);
+      editOutfit((o) => {
+        if (!o.game) return o;
+        const b = o.blips?.[index];
+        if (!b) return o;
+        const r = hostileHp(o.game, o.blips ?? [], index, (b.hp ?? 0) + d);
+        return { ...o, game: r.game, blips: r.blips };
+      });
+      break;
+    }
+    case "solo-game-count": {
+      const field = target.dataset["field"] as "scansK" | "comsats" | "asteroids" | undefined;
+      const d = Number(target.dataset["delta"]);
+      if (field !== "scansK" && field !== "comsats" && field !== "asteroids") return;
+      const max = field === "asteroids" ? 5 : 3;
+      editGame((g) => {
+        const before = g[field] ?? 0;
+        const after = Math.max(0, Math.min(max, before + d));
+        // Hack the ComSats: each first scan also raises the Alert Level by 1 (p.209).
+        const alert = field === "comsats" ? Math.max(1, g.alert + (after - before)) : g.alert;
+        return { ...g, [field]: after, alert };
+      });
+      break;
+    }
+    case "solo-facility-hp": {
+      const d = Number(target.dataset["delta"]);
+      editGame((g) => {
+        const before = g.facilityHp ?? FACILITY_HP;
+        const hp = Math.max(0, Math.min(FACILITY_HP, before + d));
+        // Destroy the Derelict Facility: the first damage raises the Alert Level by 1 (p.208).
+        const firstHit = g.jobs.includes("5") && !g.facilityDamaged && hp < FACILITY_HP;
+        return { ...g, facilityHp: hp, ...(firstHit ? { facilityDamaged: true, alert: g.alert + 1 } : {}) };
+      });
+      break;
+    }
+    case "solo-game-peacekeepers": {
+      // Call in Trouble (p.209): "place two Hostile Gunships". The Pirate
+      // Gunship is the only Gunship on the Aggressor list, so its stats.
+      // Set from the box's own state, not toggled: the checkbox bridge can
+      // deliver one tap more than once, and a toggle then cancels itself.
+      const want = typeof (target as HTMLInputElement).checked === "boolean" ? (target as HTMLInputElement).checked : undefined;
+      editGame((g) =>
+        want !== undefined && want === !!g.peacekeepers
+          ? g
+          : (want === undefined ? g.peacekeepers : !want)
+          ? { ...g, peacekeepers: false, extra: [] }
+          : {
+              ...g,
+              peacekeepers: true,
+              extra: [1, 2].map((i) => ({ id: `pk${i}`, name: "Pirate Gunship", hp: 4, destroyed: false })),
+            },
+      );
+      break;
+    }
+    case "solo-blip-acted": {
+      const index = Number(target.dataset["index"]);
+      editOutfit((o) => ({ ...o, blips: (o.blips ?? []).map((b, i) => (i === index ? { ...b, acted: !b.acted } : b)) }));
+      break;
+    }
+    case "solo-extra-acted": {
+      const id = target.dataset["id"];
+      editGame((g) => ({ ...g, extra: g.extra.map((h) => (h.id === id ? { ...h, acted: !h.acted } : h)) }));
+      break;
+    }
+    case "solo-extra-hp": {
+      const id = target.dataset["id"];
+      const d = Number(target.dataset["delta"]);
+      editGame((g) => ({
+        ...g,
+        extra: g.extra.map((h) => {
+          if (h.id !== id) return h;
+          const hp = Math.max(0, Math.min(4, h.hp + d));
+          return { ...h, hp, destroyed: hp === 0 };
+        }),
       }));
       break;
     }
@@ -1915,7 +2125,10 @@ export function dispatchAction(target: HTMLElement): void {
     // did nothing at all there (found playing a campaign through the app,
     // 1 October 2026).
     case "log-game": {
-      store.setState((s) => ({ ...s, ui: { ...s.ui, modal: { kind: "log-game", earnedK: 0 } } }));
+      // From a tracked game the dialog opens on what its Jobs paid.
+      const o = activeOutfit(state);
+      const earnedK = o?.game ? totalPay(o.game, o.blips ?? []) : 0;
+      store.setState((s) => ({ ...s, ui: { ...s.ui, modal: { kind: "log-game", earnedK } } }));
       break;
     }
     case "log-game-earned": {
@@ -1954,11 +2167,15 @@ export function dispatchAction(target: HTMLElement): void {
           // this was hardcoded to 1, so it never did.
           alertLevel: startingAlertLevel(debtK),
           round: 1,
-          // Perks to grant after this game (p.212): one per ¢1k earned, but
-          // "Each pilot can only gain a maximum of one Perk after each game",
-          // so never more than there are pilots. Uncapped, a ¢9k game with five
+          // Perks to grant after this game (p.212): one per ¢1k earned, to
+          // pilots who survived, one each. A tracked game knows who survived;
+          // an untracked one offers every pilot. Uncapped, a ¢9k game with five
           // ships said "9 perks to grant" (December 2026 audit).
-          perkBudget: { game: o.gamesPlayed + 1, left: Math.min(earnedK, o.ships.length), given: [] },
+          perkBudget: (() => {
+            const eligible = o.game ? survivors(o.game).filter((id) => o.ships.some((s) => s.id === id)) : o.ships.map((s) => s.id);
+            return { game: o.gamesPlayed + 1, left: Math.min(earnedK, eligible.length), given: [], eligible };
+          })(),
+          game: undefined,
           // The markers belong to the game just finished; the next one gets a
           // fresh shuffle of the bag.
           blips: undefined,
@@ -2535,6 +2752,29 @@ export function dispatchAction(target: HTMLElement): void {
       }
       break;
     }
+    // "When you gain a Perk, roll a D12. If you roll a Perk you already have,
+    // you can select and gain another Perk from your class list." (p.212)
+    // The app rolls; a repeat leaves the roll on screen and the select open.
+    case "perk-roll": {
+      const shipId = target.dataset["ship"];
+      if (!shipId) return;
+      editOutfit((o) => {
+        const pb = o.perkBudget;
+        const sh = o.ships.find((x) => x.id === shipId);
+        if (!pb || !sh || pb.left <= 0 || pb.given.includes(shipId) || (pb.eligible && !pb.eligible.includes(shipId))) return o;
+        const n = 1 + Math.floor(Math.random() * 12);
+        const perk = PERKS_BY_CLASS[sh.pilotClass]?.find((p) => p.n === n)?.name;
+        if (!perk) return o;
+        if (o.perks.some((p) => p.shipId === shipId && p.perk === perk)) return { ...o, perkBudget: { ...pb, rolled: { shipId, n } } };
+        const { rolled: _r, ...rest } = pb;
+        return {
+          ...o,
+          perks: [...o.perks, { shipId, perk, game: pb.game }],
+          perkBudget: { ...rest, left: pb.left - 1, given: [...pb.given, shipId] },
+        };
+      });
+      break;
+    }
     // A perk picked from the Carbon select under a pilot (solo.ts perkBlock).
     case "assign-perk-item": {
       const shipId = target.dataset["ship"];
@@ -2547,7 +2787,7 @@ export function dispatchAction(target: HTMLElement): void {
         // pilot who has not taken this game's perk, so this guard is for a
         // stale tap: before it, a second perk landed on the same pilot and the
         // count did not move (December 2026 audit).
-        if (!pb || pb.left <= 0 || pb.given.includes(shipId)) return o;
+        if (!pb || pb.left <= 0 || pb.given.includes(shipId) || (pb.eligible && !pb.eligible.includes(shipId))) return o;
         return {
           ...o,
           perks: [...o.perks, { shipId, perk, game: pb.game }],

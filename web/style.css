@@ -9034,3 +9034,160 @@ cds-overflow-menu.glr-menu { border: none; }
 @media (max-width: 671px) {
   .cf-ship .cf-ship-stats { grid-template-columns: minmax(0, 1fr) 80px repeat(3, minmax(0, 1fr)); }
 }
+
+/* ------------------------------------------------ Junkspace game tracker
+   The Play tab while a game is running (December 2026: Jet, "i want to use this
+   as my tracker"). Built for a phone at the table: the game bar pins to the top
+   so Round, Alert Level and CMD are always one glance away, and every ship is a
+   card with where it is, its HP, its tokens and its pilot's perks in full.
+   Sizes from the Type scale (11, 13, 16, 18, 22, 28); spacing on Carbon's steps. */
+.sg-bar {
+  position: sticky; top: 0; z-index: 30; background: var(--paper);
+  padding: 8px 0 8px; border-bottom: 1px solid var(--hair);
+}
+.sg-bar-row { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.sg-title { margin: 0; font-family: var(--display); font-weight: 800; font-size: 22px; line-height: 1.1; display: flex; flex-direction: column; }
+.sg-round { font-family: var(--sans); font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.sg-alert, .sg-earned { display: flex; flex-direction: column; gap: 2px; }
+.sg-alert-n { font-family: var(--display); font-weight: 900; font-size: 28px; min-width: 40px; text-align: center; line-height: 40px; }
+.sg-alert.is-hot .sg-alert-n { color: var(--error); }
+.sg-earned { margin-left: auto; text-align: right; }
+.sg-earned-n { font-family: var(--display); font-weight: 900; font-size: 22px; line-height: 40px; }
+.sg-count-row { display: flex; align-items: center; gap: 4px; }
+.sg-count-n { font-family: var(--display); font-weight: 900; font-size: 18px; min-width: 32px; text-align: center; }
+.sg-bar .cmd-strip { border-bottom: none; padding-bottom: 0; }
+.sg-bar-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.sg-bar-actions cds-button { flex: 1 1 160px; }
+.sg-over { margin-top: 8px; max-width: none; }
+
+.sg-start { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.sg-start-line { margin: 0; font-size: 16px; }
+
+.sg-ships { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 16px; margin-top: 8px; }
+.sg-ship { border-left: 3px solid var(--hair-soft); padding: 4px 0 4px 12px; }
+.sg-ship.is-play { border-left-color: var(--blue); }
+.sg-ship.is-exited { border-left-color: var(--ink-3); }
+.sg-ship.is-destroyed { border-left-color: var(--error); }
+.sg-ship.is-destroyed .pf-data, .sg-ship.is-destroyed .sg-perks { opacity: 0.5; }
+.sg-ship-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.sg-ship-name { margin: 0; font-family: var(--display); font-weight: 800; font-size: 18px; }
+.sg-ship-class { font-size: 13px; color: var(--ink-3); }
+.sg-pilot { margin: 2px 0 8px; font-size: 13px; color: var(--ink-2); }
+.sg-pos { display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 8px; }
+.sg-pos-opt {
+  min-height: 40px; padding: 0 4px; cursor: pointer;
+  border: 1px solid var(--hair); margin-left: -1px; background: var(--paper); color: var(--ink-3);
+  font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase;
+}
+.sg-pos-opt:first-child { margin-left: 0; }
+.sg-pos-opt.on { position: relative; z-index: 1; }
+.sg-pos-opt.on[data-to="reserve"] { background: var(--ground); color: var(--ink); }
+.sg-pos-opt.on[data-to="play"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+.sg-pos-opt.on[data-to="exited"] { background: var(--ink-3); border-color: var(--ink-3); color: #fff; }
+.sg-pos-opt.on[data-to="destroyed"] { background: var(--error); border-color: var(--error); color: #fff; }
+.sg-ship-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.sg-ship-row .pf-acted.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.sg-hp { display: flex; align-items: center; gap: 4px; }
+.sg-hp-boxes { display: flex; gap: 2px; }
+.sg-hp-box { width: 12px; height: 20px; border: 1px solid var(--hair); background: var(--paper); }
+.sg-hp-box.is-on { background: var(--blue); border-color: var(--blue); }
+.sg-hp-n { font-size: 13px; font-weight: 700; min-width: 72px; }
+.sg-tokens { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 8px; }
+.sg-perks { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13px; line-height: 1.45; }
+.sg-perks li + li { margin-top: 4px; }
+
+.sg-deck { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 4px; margin: 8px 0 16px; max-width: 640px; }
+.sg-card {
+  min-height: 48px; cursor: pointer; border: 1px solid var(--hair); background: var(--paper); color: var(--ink);
+  font-family: var(--display); font-weight: 800; font-size: 16px;
+}
+.sg-card.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+.sg-card:disabled { opacity: 0.35; cursor: default; }
+.sg-job { margin-bottom: 16px; max-width: 72ch; }
+.sg-job-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.sg-job-name { margin: 0 0 4px; font-family: var(--display); font-weight: 800; font-size: 18px; }
+.sg-job-key { display: inline-block; min-width: 28px; color: var(--blue); }
+.sg-job-pay { font-family: var(--display); font-weight: 900; font-size: 16px; white-space: nowrap; }
+.sg-job .sg-count, .sg-job cds-checkbox { margin-top: 8px; }
+.sg-facility { margin-bottom: 16px; }
+.sg-facility-name { margin: 0 0 4px; font-size: 13px; }
+
+/* The fleet tracker hides this header on phones; the solo bar keeps it, because
+   Kill Confirmed and Quarterback change the pool mid-game and the -/+ is the
+   only way to say so. Kept to one line. */
+.sg-bar .cmd-strip-head { display: flex; align-items: center; }
+.sg-bar .cmd-strip { padding-top: 4px; }
+.sg-bar .stepper-btn { width: 40px; height: 40px; min-height: 40px; }
+.sg-bar .cmd-pip { width: 32px; height: 32px; }
+.sg-bar-actions cds-button { flex: 1 1 140px; }
+/* Pinned blocks stay small: on a short screen (a phone on its side) the bar
+   would be half the view, so there it scrolls with the page like .mf-head. */
+@media (max-height: 520px) { .sg-bar { position: static; } }
+/* Your ships before the shop on a phone (December 2026 campaign walkthrough):
+   with the catalogue first, the outfit you are playing started 1,551px down. */
+@media (max-width: 900px) { .solo-workspace .roster { order: -1; } }
+.perk-grant { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.perk-rolled { margin: 0; font-size: 13px; }
+
+/* ---------------------------------------------- tracker colour, from the book
+   Taken from the vector fills of the Junkspace chapter, pp.194-213 (December
+   2026, Jet: "using more color (BUT COLOR FROM THE BOOK OR MY DECISIONS)"):
+     teal  #297069  your side: the Ship Classes table header (already --blue)
+     navy  #1e3e5a  the Pirates table header, so: every Hostile
+     pink  #d25097  the book's call-out boxes (already --red): the Alert Level
+   Destroyed uses the app's own --damage red, which was a decision already made
+   for damage figures. */
+:root { --navy: #1e3e5a; --navy-wash: #e6ebf0; }
+.sg-alert-n { color: var(--red); }
+.sg-alert.is-hot .sg-alert-n { color: #fff; background: var(--red); }
+.sg-earned-n { color: var(--blue); }
+.sg-round.is-over { color: var(--red-deep); font-weight: 700; }
+.sg-ship.is-destroyed { border-left-color: var(--damage); }
+.sg-pos-opt.on[data-to="destroyed"] { background: var(--damage); border-color: var(--damage); }
+.sg-job-key { color: var(--blue); }
+.sg-job-pay { color: var(--blue); }
+
+/* Hostiles are navy, wherever they are. */
+.solo-outfit .blip.is-revealed { box-shadow: inset 3px 0 0 var(--navy); background: var(--navy-wash); }
+.solo-outfit .blip.is-revealed .blip-n { color: var(--navy); }
+
+/* The Blip bag: eight small markers, four to a row, both faces in one cell. */
+.bag-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; max-width: 520px; margin-top: 8px; }
+.solo-outfit .blip.bag-tile { min-height: 64px; padding: 4px; }
+.bag-tile .blip-back { font-size: 28px; }
+.bag-tile .blip-front { align-items: center; justify-content: center; gap: 0; text-align: center; }
+.bag-tile .blip-n { font-size: 22px; }
+.bag-what { font-family: var(--display); font-weight: 800; font-size: 11px; color: var(--navy); line-height: 1.1; }
+.solo-outfit .blip.bag-tile.is-revealed { background: var(--navy); box-shadow: none; }
+.solo-outfit .blip.bag-tile.is-revealed .blip-n, .solo-outfit .blip.bag-tile.is-revealed .bag-what { color: #fff; }
+.solo-outfit .blip.bag-tile.is-destroyed { background: var(--navy-wash); }
+.solo-outfit .blip.bag-tile.is-destroyed .blip-n, .solo-outfit .blip.bag-tile.is-destroyed .bag-what { color: var(--navy); text-decoration: line-through; }
+
+/* Hostiles: navy, the Pirates table's colour (p.211). */
+.hostile-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 16px; margin-top: 8px; }
+.hostile { border-left: 3px solid var(--navy); padding: 4px 0 4px 12px; }
+.hostile.is-destroyed { border-left-color: var(--damage); }
+.hostile.is-destroyed .hostile-body { opacity: 0.5; }
+.hostile-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.hostile-name { margin: 0; font-family: var(--display); font-weight: 800; font-size: 18px; color: var(--navy); }
+.hostile-where { font-size: 13px; color: var(--ink-3); }
+/* The tag sits in the card's top-right corner, out of the flow, so it takes no
+   line of its own whether it is showing or not. */
+.hostile { position: relative; }
+.hostile-head { padding-right: 112px; }
+.hostile-next {
+  position: absolute; top: 4px; right: 0; padding: 2px 8px; visibility: hidden;
+  font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+  color: #fff; background: var(--navy);
+}
+.hostile-next.is-on { visibility: visible; }
+.hostile-body { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 8px; }
+.hostile .sg-hp-box.is-on { background: var(--navy); border-color: var(--navy); }
+.hostile .pf-acted.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+/* The pinned bar on one line less: CMD label, tokens and -/+ share a row. */
+.sg-bar .cmd-strip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sg-bar .cmd-strip-head { order: 2; margin-left: auto; }
+.sg-bar .cmd-strip-head .control-label, .sg-bar .cmd-strip-count { display: none; }
+.sg-bar .cmd-pips { order: 1; margin-top: 0; }
+.sg-bar .cmd-strip::before { content: "CMD"; order: 0; font-family: var(--sans); font-size: 11px; font-weight: 700; color: var(--ink-3); }

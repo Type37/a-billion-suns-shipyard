@@ -185,9 +185,6 @@ export const JUNKSPACE_JOBS: SoloJob[] = [
   ] },
 ];
 
-/** The Derelict Facility used by Jobs 4 and 5, p.207's stat line. Thrust is printed as a dash. */
-export const DERELICT_FACILITY = { name: "Derelict Facility", mass: 4, silhouette: 7, shields: 3, auxiliary: "Laser Turrets [3D6, 0-6\"]" };
-
 // ---------------------------------------------------------------------------
 // Aggressors (p.211). The Blip number reveals a single ship of this class.
 // ---------------------------------------------------------------------------

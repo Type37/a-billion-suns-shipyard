@@ -7,7 +7,7 @@
 // leans on it says so.
 
 import { JUNKSPACE_SHIPS, startingAlertLevel } from "./data/junkspace.ts";
-import { BLIP_TO_PIRATE, JUNKSPACE_PIRATES, DERELICT_FACILITY } from "./data/junkspace-solo.ts";
+import { BLIP_TO_PIRATE, JUNKSPACE_PIRATES } from "./data/junkspace-solo.ts";
 
 export type SoloShipState = "reserve" | "play" | "destroyed" | "exited";
 
@@ -16,18 +16,13 @@ export interface SoloGameShip {
   hp: number;
   state: SoloShipState;
   acted?: boolean;
-  /** Asset tokens carried, by the key of the Job that produced them. */
-  tokens?: Record<string, number>;
 }
 
-/** A Hostile that did not come from a Blip: the Peacekeepers' two Gunships (Job 9). */
-export interface SoloExtraHostile {
-  id: string;
-  name: string;
-  hp: number;
-  destroyed: boolean;
-  acted?: boolean;
-}
+// No Jobs. The tracker had a Job picker, each Job's text, its pay, the token
+// and scan counters, the Derelict Facility and the Peacekeepers; Jet never
+// asked for any of it ("remove the jobs. i never gave you permission for
+// that", December 2026). Jobs are played from the cards, as the Play tab said
+// before the tracker: the credits a game earned are typed in when it is logged.
 
 export interface SoloGame {
   /** Which game of the campaign this is, 1-based. */
@@ -37,19 +32,7 @@ export interface SoloGame {
   /** CMD tokens left this round, and how many the round gave. */
   cmd: number;
   cmdMax: number;
-  /** Up to three Job keys, as the cards came off the deck (p.203). */
-  jobs: string[];
   ships: Record<string, SoloGameShip>;
-  extra: SoloExtraHostile[];
-  /** Full Sector Sweep's award, fixed at the moment the last Blip is revealed. */
-  sweepK?: number;
-  peacekeepers?: boolean;
-  facilityHp?: number;
-  facilityDamaged?: boolean;
-  /** Counts only the table knows: Shut Them Down's paid scans, ComSats hacked, asteroids destroyed. */
-  scansK?: number;
-  comsats?: number;
-  asteroids?: number;
 }
 
 export interface Blip {
@@ -118,19 +101,13 @@ export function newGame(o: OutfitLike): SoloGame {
     alert: startingAlertLevel(o.debtK),
     cmd,
     cmdMax: cmd,
-    jobs: [],
     ships,
-    extra: [],
   };
 }
 
 /**
  * Flip a Blip, or flip it back. A Hostile Mass 2-3 ship raises the Alert Level
  * by 1 when revealed (p.195); flipping it back undoes that.
- *
- * Full Sector Sweep (Job 3) pays "When you reveal the last unrevealed Blip
- * marker", on the Alert Level at that moment. Hard Knocks: if that last Blip is
- * a Frigate or Cruiser, its +1 lands first and the pay is read after it.
  */
 export function toggleBlip(game: SoloGame, blips: Blip[], index: number): { game: SoloGame; blips: Blip[] } {
   const b = blips[index];
@@ -142,13 +119,7 @@ export function toggleBlip(game: SoloGame, blips: Blip[], index: number): { game
   let alert = game.alert;
   if (isBig(b.n) && !b.destroyed) alert += revealing ? 1 : -1;
   alert = Math.max(1, alert);
-  let sweepK = game.sweepK;
-  if (revealing && game.jobs.includes("3") && sweepK === undefined && next.every((x) => x.revealed)) {
-    sweepK = alert <= 5 ? 3 : alert <= 7 ? 2 : 1;
-  }
-  if (!revealing && sweepK !== undefined && !next.every((x) => x.revealed)) sweepK = undefined;
-  const { sweepK: _old, ...rest } = game;
-  return { game: { ...rest, alert, ...(sweepK === undefined ? {} : { sweepK }) }, blips: next };
+  return { game: { ...game, alert }, blips: next };
 }
 
 /**
@@ -188,7 +159,6 @@ export function endRound(o: OutfitLike, game: SoloGame, blips: Blip[] = []): { g
       cmd,
       cmdMax: cmd,
       ships,
-      extra: game.extra.map((h) => ({ ...h, acted: false })),
     },
     blips: blips.map((b) => ({ ...b, acted: false })),
   };
@@ -197,21 +167,16 @@ export function endRound(o: OutfitLike, game: SoloGame, blips: Blip[] = []): { g
 /**
  * Which Hostile activates next (p.205): "the unactivated Hostile ship with the
  * largest Silhouette". Ties are broken at the table ("pick the one closest to
- * your ships. If still tied, randomise"), so every tied ship is returned.
- * Blips by index, Peacekeepers by id.
+ * your ships. If still tied, randomise"), so every tied ship is returned, by
+ * its Blip's index.
  */
-export function nextHostiles(game: SoloGame, blips: Blip[]): { blips: number[]; extra: string[] } {
-  const cands: { sil: number; blip?: number; extra?: string }[] = [];
+export function nextHostiles(blips: Blip[]): number[] {
+  const cands: { sil: number; i: number }[] = [];
   blips.forEach((b, i) => {
-    if (b.revealed && !b.destroyed && !b.acted) cands.push({ sil: blipPirate(b.n)?.silhouette ?? 0, blip: i });
+    if (b.revealed && !b.destroyed && !b.acted) cands.push({ sil: blipPirate(b.n)?.silhouette ?? 0, i });
   });
-  for (const h of game.extra) if (!h.destroyed && !h.acted) cands.push({ sil: pirateByName.get(h.name)?.silhouette ?? 0, extra: h.id });
   const top = Math.max(-1, ...cands.map((c) => c.sil));
-  const best = cands.filter((c) => c.sil === top);
-  return {
-    blips: best.filter((c) => c.blip !== undefined).map((c) => c.blip!),
-    extra: best.filter((c) => c.extra !== undefined).map((c) => c.extra!),
-  };
+  return cands.filter((c) => c.sil === top).map((c) => c.i);
 }
 
 /**
@@ -226,83 +191,6 @@ export function gameOverReason(game: SoloGame): "alert" | "no-ships" | undefined
   return undefined;
 }
 
-const tokensOnSurvivors = (game: SoloGame, key: string): number =>
-  Object.values(game.ships)
-    .filter((s) => s.state !== "destroyed")
-    .reduce((n, s) => n + (s.tokens?.[key] ?? 0), 0);
-
-const exitedCount = (game: SoloGame): number => Object.values(game.ships).filter((s) => s.state === "exited").length;
-
-/**
- * What each of this game's Jobs pays right now, in ¢k (pp.207-209).
- *
- * Tokens count only on ships that are not destroyed: the book pays for a token
- * "carried by a friendly ship", and a wreck is carrying nothing (Hard Knocks).
- * A ship that jumped out through the Exit is still yours and still carrying.
- */
-export function jobPay(game: SoloGame, blips: Blip[]): Record<string, number> {
-  const pay: Record<string, number> = {};
-  const revealed = blips.filter((b) => b.revealed);
-  const killed = (big: boolean) => revealed.filter((b) => b.destroyed && isBig(b.n) === big).length;
-  const extraKilled = game.extra.filter((h) => h.destroyed).length;
-  const extraAlive = game.extra.filter((h) => !h.destroyed).length;
-  for (const key of game.jobs) {
-    let k = 0;
-    switch (key) {
-      case "A": {
-        // "to a maximum of three ... If you have revealed and destroyed all the
-        // Hostile Mass 2-3 ships, you earn ¢3k instead." The bag holds two.
-        const bigAll = blips.filter((b) => isBig(b.n));
-        k = bigAll.length > 0 && bigAll.every((b) => b.revealed && b.destroyed) ? 3 : Math.min(3, killed(true));
-        break;
-      }
-      case "2": {
-        // The Peacekeepers' Gunships are Hostile Mass 1 ships too, so they count.
-        const small = killed(false) + extraKilled;
-        const smallAlive = revealed.filter((b) => !b.destroyed && !isBig(b.n)).length + extraAlive;
-        k = Math.max(0, Math.min(3, small - smallAlive));
-        break;
-      }
-      case "3":
-        k = game.sweepK ?? 0;
-        break;
-      case "4":
-        k = Math.min(3, game.scansK ?? 0);
-        break;
-      case "5":
-        k = game.facilityHp === 0 ? 3 : 0;
-        break;
-      case "6":
-      case "10":
-        k = Math.min(3, tokensOnSurvivors(game, key));
-        break;
-      case "7":
-      case "8":
-        k = tokensOnSurvivors(game, key) > 0 ? 3 : 0;
-        break;
-      case "9":
-        k = game.peacekeepers ? Math.min(3, exitedCount(game)) : 0;
-        break;
-      case "J": {
-        const a = game.asteroids ?? 0;
-        k = a >= 5 ? 3 : a >= 4 ? 2 : a >= 2 ? 1 : 0;
-        break;
-      }
-      case "Q":
-        k = Math.min(3, game.comsats ?? 0);
-        break;
-      case "K":
-        k = Math.min(3, exitedCount(game));
-        break;
-    }
-    pay[key] = k;
-  }
-  return pay;
-}
-
-export const totalPay = (game: SoloGame, blips: Blip[]): number =>
-  Object.values(jobPay(game, blips)).reduce((a, b) => a + b, 0);
-
 /** Ships that came through the game, and so can gain a Perk (p.212). */
 export const survivors = (game: SoloGame): string[] =>
   Object.entries(game.ships)
@@ -311,9 +199,6 @@ export const survivors = (game: SoloGame): string[] =>
 
 /** The Alert Level a game starts on, for the Debt still owed (p.195). */
 export const startingAlertFor = (debtK: number): number => startingAlertLevel(debtK);
-
-/** The Derelict Facility's HP is its Silhouette (p.207). */
-export const FACILITY_HP = DERELICT_FACILITY.silhouette;
 
 /**
  * Where the campaign stands (p.201): won if the Debt was cleared within the

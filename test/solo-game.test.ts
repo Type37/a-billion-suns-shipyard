@@ -7,7 +7,6 @@ import {
   hostileHp,
   endRound,
   gameOverReason,
-  jobPay,
   survivors,
   campaignResult,
   nextHostiles,
@@ -65,54 +64,8 @@ test("revealing a Frigate or Cruiser raises the Alert Level, destroying it lower
   assert.equal(g.alert, 3, "repairing it gives the 2 back");
 });
 
-test("Full Sector Sweep pays on the Alert Level when the last Blip is revealed", () => {
-  let g = { ...newGame(outfit()), jobs: ["3"] };
-  let b = bag();
-  for (let i = 0; i < 7; i += 1) ({ game: g, blips: b } = toggleBlip(g, b, i));
-  assert.equal(g.sweepK, undefined);
-  assert.equal(g.alert, 2, "the Frigate's +1");
-  ({ game: g, blips: b } = toggleBlip(g, b, 7)); // Cruiser, Alert to 3 first
-  assert.equal(g.sweepK, 3);
-  assert.equal(jobPay(g, b)["3"], 3);
-  { const { sweepK: _s, ...rest } = g; g = { ...rest, alert: 6 }; }
-  ({ game: g, blips: b } = toggleBlip(g, b, 7)); // hide it
-  ({ game: g, blips: b } = toggleBlip(g, b, 7)); // and reveal it again at Alert 6 -> 7
-  assert.equal(g.sweepK, 2);
-});
-
-test("Hired Hit pays 1 per big ship destroyed, 3 for all of them", () => {
-  let g = { ...newGame(outfit()), jobs: ["A"] };
-  let b = bag();
-  ({ game: g, blips: b } = toggleBlip(g, b, 6));
-  ({ game: g, blips: b } = hostileHp(g, b, 6, 0));
-  assert.equal(jobPay(g, b)["A"], 1);
-  ({ game: g, blips: b } = toggleBlip(g, b, 7));
-  ({ game: g, blips: b } = hostileHp(g, b, 7, 0));
-  assert.equal(jobPay(g, b)["A"], 3);
-});
-
-test("Clean Them Out pays kills less survivors, between 0 and 3", () => {
-  let g = { ...newGame(outfit()), jobs: ["2"] };
-  let b = bag();
-  for (const i of [0, 1, 2]) ({ game: g, blips: b } = toggleBlip(g, b, i));
-  assert.equal(jobPay(g, b)["2"], 0, "three alive, none killed");
-  for (const i of [0, 1]) ({ game: g, blips: b } = hostileHp(g, b, i, 0));
-  assert.equal(jobPay(g, b)["2"], 1, "two killed, one alive");
-});
-
-test("token Jobs count only what survivors carry; Breakthrough counts ships through the Exit", () => {
-  const g = {
-    ...newGame(outfit()),
-    jobs: ["10", "8", "K"],
-    ships: {
-      a: { hp: 5, state: "exited" as const, tokens: { "10": 2, "8": 1 } },
-      b: { hp: 0, state: "destroyed" as const, tokens: { "10": 2 } },
-    },
-  };
-  const pay = jobPay(g, bag());
-  assert.equal(pay["10"], 2);
-  assert.equal(pay["8"], 3);
-  assert.equal(pay["K"], 1);
+test("survivors are the ships not destroyed", () => {
+  const g = { ...newGame(outfit()), ships: { a: { hp: 5, state: "exited" as const }, b: { hp: 0, state: "destroyed" as const } } };
   assert.deepEqual(survivors(g), ["a"]);
 });
 
@@ -130,11 +83,11 @@ test("the next Hostile to activate is the unactivated one with the largest Silho
   let g = newGame(outfit());
   let b = bag();
   for (const i of [0, 4, 6]) ({ game: g, blips: b } = toggleBlip(g, b, i)); // Starfighter, Gunship, Frigate
-  assert.deepEqual(nextHostiles(g, b), { blips: [6], extra: [] });
+  assert.deepEqual(nextHostiles(b), [6]);
   b = b.map((x, i) => (i === 6 ? { ...x, acted: true } : x));
-  assert.deepEqual(nextHostiles(g, b), { blips: [4], extra: [] });
-  g = { ...g, extra: [{ id: "pk1", name: "Pirate Gunship", hp: 4, destroyed: false }] };
-  assert.deepEqual(nextHostiles(g, b), { blips: [4], extra: ["pk1"] }, "a tie returns both");
+  assert.deepEqual(nextHostiles(b), [4]);
+  ({ game: g, blips: b } = toggleBlip(g, b, 5)); // the other Gunship
+  assert.deepEqual(nextHostiles(b), [4, 5], "a tie returns both");
   const after = endRound(outfit(), g, b);
   assert.equal(after.blips[6]!.acted, false);
 });

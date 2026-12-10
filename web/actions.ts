@@ -58,9 +58,7 @@ import {
   toggleBlip,
   hostileHp,
   endRound,
-  totalPay,
   survivors,
-  FACILITY_HP,
   type SoloGame,
   type SoloShipState,
 } from "../src/solo-game.ts";
@@ -1944,19 +1942,6 @@ export function dispatchAction(target: HTMLElement): void {
       });
       break;
     }
-    case "solo-game-job": {
-      const key = target.dataset["job"];
-      if (!key) return;
-      editGame((g) => {
-        if (g.jobs.includes(key)) return { ...g, jobs: g.jobs.filter((k) => k !== key) };
-        if (g.jobs.length >= 3) return g; // p.203: three Jobs a game
-        const jobs = [...g.jobs, key];
-        // Jobs 4 and 5 share one Derelict Facility (p.208 NOTE).
-        const facility = (key === "4" || key === "5") && g.facilityHp === undefined ? { facilityHp: FACILITY_HP } : {};
-        return { ...g, jobs, ...facility };
-      });
-      break;
-    }
     case "solo-game-round-end": {
       editOutfit((o) => {
         if (!o.game) return o;
@@ -2023,19 +2008,6 @@ export function dispatchAction(target: HTMLElement): void {
       editGame((g) => (g.ships[id] ? { ...g, ships: { ...g.ships, [id]: { ...g.ships[id]!, acted: !g.ships[id]!.acted } } } : g));
       break;
     }
-    case "solo-game-token": {
-      const id = target.dataset["ship"];
-      const key = target.dataset["job"];
-      const d = Number(target.dataset["delta"]);
-      if (!id || !key) return;
-      editGame((g) => {
-        const sh = g.ships[id];
-        if (!sh) return g;
-        const n = Math.max(0, (sh.tokens?.[key] ?? 0) + d);
-        return { ...g, ships: { ...g.ships, [id]: { ...sh, tokens: { ...sh.tokens, [key]: n } } } };
-      });
-      break;
-    }
     case "solo-blip-hp": {
       const index = Number(target.dataset["index"]);
       const d = Number(target.dataset["delta"]);
@@ -2048,71 +2020,9 @@ export function dispatchAction(target: HTMLElement): void {
       });
       break;
     }
-    case "solo-game-count": {
-      const field = target.dataset["field"] as "scansK" | "comsats" | "asteroids" | undefined;
-      const d = Number(target.dataset["delta"]);
-      if (field !== "scansK" && field !== "comsats" && field !== "asteroids") return;
-      const max = field === "asteroids" ? 5 : 3;
-      editGame((g) => {
-        const before = g[field] ?? 0;
-        const after = Math.max(0, Math.min(max, before + d));
-        // Hack the ComSats: each first scan also raises the Alert Level by 1 (p.209).
-        const alert = field === "comsats" ? Math.max(1, g.alert + (after - before)) : g.alert;
-        return { ...g, [field]: after, alert };
-      });
-      break;
-    }
-    case "solo-facility-hp": {
-      const d = Number(target.dataset["delta"]);
-      editGame((g) => {
-        const before = g.facilityHp ?? FACILITY_HP;
-        const hp = Math.max(0, Math.min(FACILITY_HP, before + d));
-        // Destroy the Derelict Facility: the first damage raises the Alert Level by 1 (p.208).
-        const firstHit = g.jobs.includes("5") && !g.facilityDamaged && hp < FACILITY_HP;
-        return { ...g, facilityHp: hp, ...(firstHit ? { facilityDamaged: true, alert: g.alert + 1 } : {}) };
-      });
-      break;
-    }
-    case "solo-game-peacekeepers": {
-      // Call in Trouble (p.209): "place two Hostile Gunships". The Pirate
-      // Gunship is the only Gunship on the Aggressor list, so its stats.
-      // Set from the box's own state, not toggled: the checkbox bridge can
-      // deliver one tap more than once, and a toggle then cancels itself.
-      const want = typeof (target as HTMLInputElement).checked === "boolean" ? (target as HTMLInputElement).checked : undefined;
-      editGame((g) =>
-        want !== undefined && want === !!g.peacekeepers
-          ? g
-          : (want === undefined ? g.peacekeepers : !want)
-          ? { ...g, peacekeepers: false, extra: [] }
-          : {
-              ...g,
-              peacekeepers: true,
-              extra: [1, 2].map((i) => ({ id: `pk${i}`, name: "Pirate Gunship", hp: 4, destroyed: false })),
-            },
-      );
-      break;
-    }
     case "solo-blip-acted": {
       const index = Number(target.dataset["index"]);
       editOutfit((o) => ({ ...o, blips: (o.blips ?? []).map((b, i) => (i === index ? { ...b, acted: !b.acted } : b)) }));
-      break;
-    }
-    case "solo-extra-acted": {
-      const id = target.dataset["id"];
-      editGame((g) => ({ ...g, extra: g.extra.map((h) => (h.id === id ? { ...h, acted: !h.acted } : h)) }));
-      break;
-    }
-    case "solo-extra-hp": {
-      const id = target.dataset["id"];
-      const d = Number(target.dataset["delta"]);
-      editGame((g) => ({
-        ...g,
-        extra: g.extra.map((h) => {
-          if (h.id !== id) return h;
-          const hp = Math.max(0, Math.min(4, h.hp + d));
-          return { ...h, hp, destroyed: hp === 0 };
-        }),
-      }));
       break;
     }
 
@@ -2125,10 +2035,9 @@ export function dispatchAction(target: HTMLElement): void {
     // did nothing at all there (found playing a campaign through the app,
     // 1 October 2026).
     case "log-game": {
-      // From a tracked game the dialog opens on what its Jobs paid.
-      const o = activeOutfit(state);
-      const earnedK = o?.game ? totalPay(o.game, o.blips ?? []) : 0;
-      store.setState((s) => ({ ...s, ui: { ...s.ui, modal: { kind: "log-game", earnedK } } }));
+      // Credits are typed in: the Jobs are played from the cards (no Jobs in
+      // the tracker, December 2026).
+      store.setState((s) => ({ ...s, ui: { ...s.ui, modal: { kind: "log-game", earnedK: 0 } } }));
       break;
     }
     case "log-game-earned": {
@@ -3379,6 +3288,90 @@ if (typeof document !== "undefined") {
     "click",
     (e) => {
       if (performance.now() < tapGuardUntil) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    },
+    true,
+  );
+}
+
+/**
+ * Press and hold: a control marked data-hold-action fires its action only
+ * after it has been held down for HOLD_MS, by finger, mouse, or Enter/Space.
+ * Letting go early, or sliding off it, cancels. Used for "End and log game"
+ * (Jet, December 2026: "make end and log game need a press and hold"), so the
+ * button that ends a game can sit in the pinned bar without a stray tap
+ * ending one. The fill that grows across the button while it is held is the
+ * whole interface (.sg-hold in style.css); no words explain it.
+ *
+ * The finger is still down when the dialog opens, so the click its release
+ * makes would land on the dialog. That one click is swallowed, and the tap
+ * guard is armed as for any new dialog.
+ */
+const HOLD_MS = 1000;
+if (typeof document !== "undefined") {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let held: HTMLElement | null = null;
+  let swallowClick = false;
+  const stop = (): void => {
+    if (timer) clearTimeout(timer);
+    timer = undefined;
+    held?.classList.remove("is-holding");
+    held = null;
+  };
+  const start = (el: HTMLElement): void => {
+    stop();
+    held = el;
+    el.classList.add("is-holding");
+    timer = setTimeout(() => {
+      const action = el.dataset["holdAction"];
+      stop();
+      if (!action) return;
+      swallowClick = true;
+      setTimeout(() => (swallowClick = false), 1500);
+      const t = document.createElement("span");
+      t.dataset["action"] = action;
+      dispatchAction(t);
+      armTapGuard();
+    }, HOLD_MS);
+  };
+  const holdTarget = (n: EventTarget | null): HTMLElement | null => {
+    const el = (n as Element | null)?.closest?.("[data-hold-action]") as HTMLElement | null;
+    return el && !el.hasAttribute("disabled") ? el : null;
+  };
+  document.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    const el = holdTarget(e.target);
+    if (el) start(el);
+  });
+  document.addEventListener("pointermove", (e) => {
+    if (!held) return;
+    const under = document.elementFromPoint(e.clientX, e.clientY);
+    if (!under || !held.contains(under)) stop();
+  });
+  for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, stop);
+  document.addEventListener("keydown", (e) => {
+    if ((e.key === "Enter" || e.key === " ") && !e.repeat) {
+      const el = holdTarget(e.target);
+      if (el) {
+        e.preventDefault();
+        start(el);
+      }
+    }
+  });
+  document.addEventListener("keyup", (e) => {
+    if (e.key === "Enter" || e.key === " ") stop();
+  });
+  // A long press on a phone opens the text menu or the context menu.
+  document.addEventListener("contextmenu", (e) => {
+    if (holdTarget(e.target)) e.preventDefault();
+  });
+  document.addEventListener(
+    "click",
+    (e) => {
+      if (swallowClick) {
+        swallowClick = false;
         e.preventDefault();
         e.stopImmediatePropagation();
       }

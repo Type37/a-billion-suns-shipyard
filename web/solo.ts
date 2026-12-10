@@ -46,17 +46,12 @@ import {
   PERKS_BY_CLASS,
   BLIP_TO_PIRATE,
   JUNKSPACE_PIRATES,
-  JUNKSPACE_JOBS,
-  DERELICT_FACILITY,
   PIRATE_RULE,
 } from "../src/data/junkspace-solo.ts";
 import {
-  jobPay,
-  totalPay,
   gameOverReason,
   campaignResult,
   startingAlertFor,
-  FACILITY_HP,
   nextHostiles,
   type SoloGame,
   type SoloShipState,
@@ -574,7 +569,7 @@ function blipsPanel(o: SavedOutfit): string {
       <h3 class="roster-section">Blips</h3>
       <div class="bag-grid">${markers}</div>
     </section>
-    ${g ? hostilesPanel(g, blips) : ""}`;
+    ${g ? hostilesPanel(blips) : ""}`;
 }
 
 /**
@@ -584,9 +579,9 @@ function blipsPanel(o: SavedOutfit): string {
  * largest Silhouette first). The tag's line is always there, empty when it is
  * not this ship's turn, so it moving from card to card moves nothing else.
  */
-function hostilesPanel(g: SoloGame, blips: SavedOutfit["blips"] & object): string {
+function hostilesPanel(blips: SavedOutfit["blips"] & object): string {
   const byName = new Map(JUNKSPACE_PIRATES.map((p) => [p.name, p]));
-  const next = nextHostiles(g, blips);
+  const next = nextHostiles(blips);
   const card = (o: { key: string; name: string; where: string; hp: number; destroyed: boolean; acted: boolean; isNext: boolean; hpAttrs: string; actAttrs: string }) => {
     const p = byName.get(o.name);
     if (!p) return "";
@@ -618,24 +613,11 @@ function hostilesPanel(g: SoloGame, blips: SavedOutfit["blips"] & object): strin
             hp: b.hp ?? byName.get(BLIP_TO_PIRATE[b.n] ?? "")?.silhouette ?? 0,
             destroyed: !!b.destroyed,
             acted: !!b.acted,
-            isNext: next.blips.includes(i),
+            isNext: next.includes(i),
             hpAttrs: `data-action="solo-blip-hp" data-index="${i}"`,
             actAttrs: `data-action="solo-blip-acted" data-index="${i}"`,
           })
         : "",
-    ),
-    ...g.extra.map((h, i) =>
-      card({
-        key: h.id,
-        name: h.name,
-        where: `Peacekeeper ${i + 1}`,
-        hp: h.hp,
-        destroyed: h.destroyed,
-        acted: !!h.acted,
-        isNext: next.extra.includes(h.id),
-        hpAttrs: `data-action="solo-extra-hp" data-id="${h.id}"`,
-        actAttrs: `data-action="solo-extra-acted" data-id="${h.id}"`,
-      }),
     ),
   ].join("");
   if (!cards) return "";
@@ -657,34 +639,12 @@ function hpControl(hp: number, max: number, attrs: string, who: string): string 
   </div>`;
 }
 
-/** Deck order, so the picker reads like the suit you shuffled (p.203). */
-const DECK = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
-const jobByKey = new Map(JUNKSPACE_JOBS.map((j) => [j.key, j]));
-
-/** Which Jobs hand out asset tokens to your ships, and what the book calls them. */
-const TOKEN_JOBS: Record<string, string> = {
-  "6": "Loot (Reclamation)",
-  "7": "Loot Cache Location Data",
-  "8": "Prisoner",
-  "10": "Loot (Shake Down)",
-};
-
 const SHIP_STATES: { key: SoloShipState; label: string }[] = [
   { key: "reserve", label: "Reserve" },
   { key: "play", label: "In play" },
   { key: "exited", label: "Out via Exit" },
   { key: "destroyed", label: "Destroyed" },
 ];
-
-/** A small labelled -/+ counter for a number only the table knows. */
-function countControl(label: string, value: number, max: number, attrs: string): string {
-  return `<div class="sg-count"><span class="control-label">${escapeHtml(label)}</span>
-    <div class="sg-count-row">
-      <button class="stepper-btn" ${attrs} data-delta="-1" aria-label="${escapeHtml(label)}, one fewer"${value <= 0 ? " disabled" : ""}>${icon("minus", 15)}</button>
-      <span class="sg-count-n">${value}</span>
-      <button class="stepper-btn" ${attrs} data-delta="1" aria-label="${escapeHtml(label)}, one more"${value >= max ? " disabled" : ""}>${icon("plus", 15)}</button>
-    </div></div>`;
-}
 
 /**
  * The game bar: Game, Round, Alert Level, CMD tokens, and the two buttons that
@@ -697,7 +657,6 @@ function gameBar(o: SavedOutfit, g: SoloGame): string {
     const spent = i >= g.cmd;
     return `<button class="cmd-pip ${spent ? "is-spent" : ""}" data-action="solo-game-cmd-set" data-i="${i}" aria-pressed="${spent}" aria-label="${spent ? `Token ${i + 1} of ${g.cmdMax}, spent` : `Token ${i + 1} of ${g.cmdMax}, unspent`}">${icon("cmd-delta", 20)}</button>`;
   }).join("");
-  const earned = totalPay(g, o.blips ?? []);
   return `
   <section class="sg-bar">
     <div class="sg-bar-row">
@@ -713,7 +672,6 @@ function gameBar(o: SavedOutfit, g: SoloGame): string {
           <button class="stepper-btn" data-action="solo-game-alert" data-delta="1" aria-label="Raise the Alert Level">${icon("plus", 15)}</button>
         </div>
       </div>
-      <div class="sg-earned"><span class="control-label">Earned</span><span class="sg-earned-n">${ck(earned)}</span></div>
     </div>
     <div class="cmd-strip">
       <div class="cmd-strip-head">
@@ -727,15 +685,21 @@ function gameBar(o: SavedOutfit, g: SoloGame): string {
       <div class="cmd-pips" role="group" aria-label="CMD tokens">${pips}</div>
     </div>
     <div class="sg-bar-actions">
-      <cds-button has-main-content kind="tertiary" size="lg" class="btn" data-action="solo-game-round-end"${over ? " disabled" : ""}>End Round ${g.round}</cds-button>
-      <cds-button has-main-content kind="primary" size="lg" class="btn" data-action="log-game">End and log game</cds-button>
+      ${/* Both smaller, and ending the game is a press and hold (Jet, December
+            2026: "make end and log game need a press and hold, make it
+            smaller, make both buttons smaller"). They were two half-width
+            48px buttons 8px apart, the one tapped every Round beside the one
+            that ends the game. Now End Round sits left at 40px and the game
+            ender sits right at 32px and fires only after HOLD_MS held down
+            (web/actions.ts), so a stray tap does nothing. */ ""}
+      <cds-button has-main-content kind="tertiary" size="md" class="btn" data-action="solo-game-round-end"${over ? " disabled" : ""}>End Round ${g.round}</cds-button>
+      <cds-button has-main-content kind="primary" size="sm" class="btn sg-hold" data-hold-action="log-game" aria-label="End and log game, press and hold">End and log game</cds-button>
     </div>
   </section>`;
 }
 
 /** Your ships, as they stand in this game. */
 function gameRoster(o: SavedOutfit, g: SoloGame): string {
-  const tokenKeys = g.jobs.filter((k) => TOKEN_JOBS[k]);
   const cards = o.ships
     .map((sh) => {
       const def = shipById.get(sh.shipClassId);
@@ -752,9 +716,6 @@ function gameRoster(o: SavedOutfit, g: SoloGame): string {
       const states = SHIP_STATES.map(
         (x) => `<button class="sg-pos-opt ${st.state === x.key ? "on" : ""}" data-action="solo-game-ship-state" data-ship="${sh.id}" data-to="${x.key}" aria-pressed="${st.state === x.key}">${x.label}</button>`,
       ).join("");
-      const tokens = tokenKeys
-        .map((k) => countControl(TOKEN_JOBS[k]!, st.tokens?.[k] ?? 0, 99, `data-action="solo-game-token" data-ship="${sh.id}" data-job="${k}"`))
-        .join("");
       const acted = st.state === "play"
         ? `<button class="pf-acted ${st.acted ? "on" : ""}" data-action="solo-game-acted" data-ship="${sh.id}" aria-pressed="${!!st.acted}">${st.acted ? icon("check", 13) : ""}Activated</button>`
         : "";
@@ -767,48 +728,12 @@ function gameRoster(o: SavedOutfit, g: SoloGame): string {
         <p class="sg-pilot">${sh.pilotName ? `<b>${escapeHtml(sh.pilotName)}</b>, ` : ""}${escapeHtml(sh.pilotClass)}, Initiative ${initiativeDice(o, sh.id)}D6</p>
         <div class="sg-pos" role="group" aria-label="Where ${escapeHtml(title)} is">${states}</div>
         <div class="sg-ship-row">${hpControl(st.hp, def.silhouette, `data-action="solo-game-ship-hp" data-ship="${sh.id}"`, title)}${acted}</div>
-        ${tokens ? `<div class="sg-tokens">${tokens}</div>` : ""}
         <div class="pf-data">${statGuns(def)}</div>
         <ul class="sg-perks">${perkLines}</ul>
       </article>`;
     })
     .join("");
   return `<section class="solo-card sg-roster"><h3 class="roster-section">Your outfit</h3><div class="sg-ships">${cards}</div></section>`;
-}
-
-/** The three Jobs: pick the cards you flipped, then each one's text, its pay and anything only the table can tell the app. */
-function gameJobs(o: SavedOutfit, g: SoloGame): string {
-  const pay = jobPay(g, o.blips ?? []);
-  const picker = DECK.map((k) => {
-    const on = g.jobs.includes(k);
-    const full = !on && g.jobs.length >= 3;
-    return `<button class="sg-card ${on ? "on" : ""}" data-action="solo-game-job" data-job="${k}" aria-pressed="${on}"${full ? " disabled" : ""} aria-label="${escapeHtml(jobByKey.get(k)?.name ?? k)}">${k}</button>`;
-  }).join("");
-  const chosen = g.jobs
-    .map((k) => {
-      const j = jobByKey.get(k);
-      if (!j) return "";
-      let extra = "";
-      if (k === "4") extra = countControl("Paid scans", g.scansK ?? 0, 3, `data-action="solo-game-count" data-field="scansK"`);
-      if (k === "Q") extra = countControl("ComSats scanned", g.comsats ?? 0, 3, `data-action="solo-game-count" data-field="comsats"`);
-      if (k === "J") extra = countControl("Asteroids destroyed", g.asteroids ?? 0, 5, `data-action="solo-game-count" data-field="asteroids"`);
-      if (k === "9")
-        extra = `<cds-checkbox id="sg-pk" data-action="solo-game-peacekeepers" ${g.peacekeepers ? "checked" : ""}>Peacekeepers called</cds-checkbox>`;
-      return `
-      <article class="sg-job">
-        <header class="sg-job-head"><h4 class="sg-job-name"><span class="sg-job-key">${k}</span> ${escapeHtml(j.name)}</h4><span class="sg-job-pay">${ck(pay[k] ?? 0)} of ${ck(j.capK)}</span></header>
-        ${j.paras.map((t) => `<p class="rule-entry">${ruleText(t)}</p>`).join("")}
-        ${extra}
-      </article>`;
-    })
-    .join("");
-  const facility =
-    g.facilityHp !== undefined && (g.jobs.includes("4") || g.jobs.includes("5"))
-      ? `<div class="sg-facility"><p class="sg-facility-name"><b>${DERELICT_FACILITY.name}</b> Mass ${DERELICT_FACILITY.mass}, Silhouette ${DERELICT_FACILITY.silhouette}, Shields ${DERELICT_FACILITY.shields}, ${escapeHtml(DERELICT_FACILITY.auxiliary)}</p>${hpControl(g.facilityHp, FACILITY_HP, `data-action="solo-facility-hp"`, DERELICT_FACILITY.name)}</div>`
-      : "";
-  return `<section class="solo-card sg-jobs"><h3 class="roster-section">Jobs</h3>
-    <div class="sg-deck" role="group" aria-label="Jobs this game">${picker}</div>
-    ${chosen}${facility}</section>`;
 }
 
 
@@ -832,7 +757,6 @@ function playTab(state: AppState, o: SavedOutfit): string {
     return `
     ${gameBar(o, g)}
     ${gameRoster(o, g)}
-    ${gameJobs(o, g)}
     ${blipsPanel(o)}
     ${soloRefTabs(state)}`;
   }

@@ -9039,7 +9039,8 @@ cds-overflow-menu.glr-menu { border: none; }
    The Play tab while a game is running (December 2026: Jet, "i want to use this
    as my tracker"). Built for a phone at the table: the game bar pins to the top
    so Round, Alert Level and CMD are always one glance away, and every ship is a
-   card with where it is, its HP, its tokens and its pilot's perks in full.
+   card with where it is, its HP and its pilot's perks in full. No Jobs: they
+   are played from the cards (src/solo-game.ts says why).
    Sizes from the Type scale (11, 13, 16, 18, 22, 28); spacing on Carbon's steps. */
 .sg-bar {
   position: sticky; top: 0; z-index: 30; background: var(--paper);
@@ -9048,16 +9049,13 @@ cds-overflow-menu.glr-menu { border: none; }
 .sg-bar-row { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
 .sg-title { margin: 0; font-family: var(--display); font-weight: 800; font-size: 22px; line-height: 1.1; display: flex; flex-direction: column; }
 .sg-round { font-family: var(--sans); font-size: 13px; font-weight: 600; color: var(--ink-3); }
-.sg-alert, .sg-earned { display: flex; flex-direction: column; gap: 2px; }
+.sg-alert { display: flex; flex-direction: column; gap: 2px; }
 .sg-alert-n { font-family: var(--display); font-weight: 900; font-size: 28px; min-width: 40px; text-align: center; line-height: 40px; }
 .sg-alert.is-hot .sg-alert-n { color: var(--error); }
-.sg-earned { margin-left: auto; text-align: right; }
-.sg-earned-n { font-family: var(--display); font-weight: 900; font-size: 22px; line-height: 40px; }
 .sg-count-row { display: flex; align-items: center; gap: 4px; }
-.sg-count-n { font-family: var(--display); font-weight: 900; font-size: 18px; min-width: 32px; text-align: center; }
 .sg-bar .cmd-strip { border-bottom: none; padding-bottom: 0; }
-.sg-bar-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.sg-bar-actions cds-button { flex: 1 1 160px; }
+.sg-bar-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 8px; }
+.sg-bar-actions cds-button { flex: 0 0 auto; }
 .sg-over { margin-top: 8px; max-width: none; }
 
 .sg-start { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
@@ -9092,25 +9090,9 @@ cds-overflow-menu.glr-menu { border: none; }
 .sg-hp-box { width: 12px; height: 20px; border: 1px solid var(--hair); background: var(--paper); }
 .sg-hp-box.is-on { background: var(--blue); border-color: var(--blue); }
 .sg-hp-n { font-size: 13px; font-weight: 700; min-width: 72px; }
-.sg-tokens { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 8px; }
 .sg-perks { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13px; line-height: 1.45; }
 .sg-perks li + li { margin-top: 4px; }
 
-.sg-deck { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 4px; margin: 8px 0 16px; max-width: 640px; }
-.sg-card {
-  min-height: 48px; cursor: pointer; border: 1px solid var(--hair); background: var(--paper); color: var(--ink);
-  font-family: var(--display); font-weight: 800; font-size: 16px;
-}
-.sg-card.on { background: var(--blue); border-color: var(--blue); color: #fff; }
-.sg-card:disabled { opacity: 0.35; cursor: default; }
-.sg-job { margin-bottom: 16px; max-width: 72ch; }
-.sg-job-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.sg-job-name { margin: 0 0 4px; font-family: var(--display); font-weight: 800; font-size: 18px; }
-.sg-job-key { display: inline-block; min-width: 28px; color: var(--blue); }
-.sg-job-pay { font-family: var(--display); font-weight: 900; font-size: 16px; white-space: nowrap; }
-.sg-job .sg-count, .sg-job cds-checkbox { margin-top: 8px; }
-.sg-facility { margin-bottom: 16px; }
-.sg-facility-name { margin: 0 0 4px; font-size: 13px; }
 
 /* The fleet tracker hides this header on phones; the solo bar keeps it, because
    Kill Confirmed and Quarterback change the pool mid-game and the -/+ is the
@@ -9119,7 +9101,6 @@ cds-overflow-menu.glr-menu { border: none; }
 .sg-bar .cmd-strip { padding-top: 4px; }
 .sg-bar .stepper-btn { width: 40px; height: 40px; min-height: 40px; }
 .sg-bar .cmd-pip { width: 32px; height: 32px; }
-.sg-bar-actions cds-button { flex: 1 1 140px; }
 /* Pinned blocks stay small: on a short screen (a phone on its side) the bar
    would be half the view, so there it scrolls with the page like .mf-head. */
 @media (max-height: 520px) { .sg-bar { position: static; } }
@@ -9133,19 +9114,17 @@ cds-overflow-menu.glr-menu { border: none; }
    Taken from the vector fills of the Junkspace chapter, pp.194-213 (December
    2026, Jet: "using more color (BUT COLOR FROM THE BOOK OR MY DECISIONS)"):
      teal  #297069  your side: the Ship Classes table header (already --blue)
-     navy  #1e3e5a  the Pirates table header, so: every Hostile
+     navy  #1e3e5a  every Hostile. Read from the chapter's fill counts at low
+                    resolution; which table wears it was never checked
      pink  #d25097  the book's call-out boxes (already --red): the Alert Level
    Destroyed uses the app's own --damage red, which was a decision already made
    for damage figures. */
 :root { --navy: #1e3e5a; --navy-wash: #e6ebf0; }
 .sg-alert-n { color: var(--red); }
 .sg-alert.is-hot .sg-alert-n { color: #fff; background: var(--red); }
-.sg-earned-n { color: var(--blue); }
 .sg-round.is-over { color: var(--red-deep); font-weight: 700; }
 .sg-ship.is-destroyed { border-left-color: var(--damage); }
 .sg-pos-opt.on[data-to="destroyed"] { background: var(--damage); border-color: var(--damage); }
-.sg-job-key { color: var(--blue); }
-.sg-job-pay { color: var(--blue); }
 
 /* Hostiles are navy, wherever they are. */
 .solo-outfit .blip.is-revealed { box-shadow: inset 3px 0 0 var(--navy); background: var(--navy-wash); }
@@ -9191,3 +9170,13 @@ cds-overflow-menu.glr-menu { border: none; }
 .sg-bar .cmd-strip-head .control-label, .sg-bar .cmd-strip-count { display: none; }
 .sg-bar .cmd-pips { order: 1; margin-top: 0; }
 .sg-bar .cmd-strip::before { content: "CMD"; order: 0; font-family: var(--sans); font-size: 11px; font-weight: 700; color: var(--ink-3); }
+
+/* Press and hold to end the game (web/actions.ts, HOLD_MS). A light fill runs
+   across the button for the length of the hold and drains if you let go. */
+.sg-hold { position: relative; overflow: hidden; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.sg-hold::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: rgb(255 255 255 / 0.4); transform: scaleX(0); transform-origin: left center;
+  transition: transform 150ms var(--ease);
+}
+.sg-hold.is-holding::after { transform: scaleX(1); transition: transform 1000ms linear; }

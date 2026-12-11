@@ -11,13 +11,15 @@
 /* All faces are self-hosted (woff2, ./fonts), so nothing renders-blocks on a
    third-party CDN and a cold visitor arriving from a shared fleet link gets the
    real type on first paint. Weights are exactly the ones the app uses, no more:
-   Archivo 600-900 (display), Libre Franklin 400-800 + italics (interface),
+   Oxanium 200-800 (display), Libre Franklin 400-800 + italics (interface),
    Spectral 400/600 + italic (rules prose and flavour). All three are OFL.
    font-display: swap everywhere - a flash of fallback beats invisible text. */
-@font-face { font-family: "Archivo"; src: url("./fonts/archivo-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
-@font-face { font-family: "Archivo"; src: url("./fonts/archivo-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
-@font-face { font-family: "Archivo"; src: url("./fonts/archivo-800.woff2") format("woff2"); font-weight: 800; font-style: normal; font-display: swap; }
-@font-face { font-family: "Archivo"; src: url("./fonts/archivo-900.woff2") format("woff2"); font-weight: 900; font-style: normal; font-display: swap; }
+/* Oxanium (Severin Meyer, OFL), the face the official Second Edition Quick Start
+   Rules set their headings and body in. It replaced Archivo as --display in
+   December 2026 (Jet). One variable file per subset, 200 to 800: anything that
+   asks for 900 gets 800. */
+@font-face { font-family: "Oxanium"; src: url("./fonts/oxanium-latin-var.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Oxanium"; src: url("./fonts/oxanium-latin-ext-var.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 
 @font-face { font-family: "Libre Franklin"; src: url("./fonts/libre-franklin-regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Libre Franklin"; src: url("./fonts/libre-franklin-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
@@ -133,7 +135,7 @@
      every ground one of these sits on. --hair-soft stays a rule, never ink. */
   --ink-off: #8d8d8d;
 
-  --display: "Archivo", "Libre Franklin", Arial, sans-serif;
+  --display: "Oxanium", "Libre Franklin", Arial, sans-serif;
   --sans: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
   /* Condensed face for dense labels (stat chips) and for names that run long
      in a fixed column (HVPs), so a word costs little width. Bundled, so it is
@@ -288,7 +290,7 @@
 .segment button, .limit-input, .stepper-count, .gb-figure {
   font-variant-numeric: tabular-nums;
 }
-/* Prominent money/quantity figures share one voice (Archivo) everywhere they
+/* Prominent money/quantity figures share one voice (--display, Oxanium) everywhere they
    appear: roster, catalogue, dock, and compendium. */
 .cell-num, .comp-cost { font-family: var(--display); }
 
@@ -661,13 +663,10 @@ button { font-family: inherit; }
   .bar-btn, .ghost-btn, .cta-btn, .stepper-btn, .nf-opt, .card-act,
   .mf-menu-btn, .mf-tally-cap, .nf-custom-btn, .switcher-opt, .learn-btn,
   .cg-build, .comp-groupcheck, .control-group, .add-cue,
-  .learn-dot, .tour-close, .tour-go, .tour-next, .play-bar-id a {
+  .learn-dot, .play-bar-id a {
     min-height: 48px;
   }
-  .learn-dot, .tour-go, .tour-next { display: inline-flex; align-items: center; }
-  /* A real target in both directions. It owns its own row, so growing it
-     pushes nothing sideways. */
-  .tour-close { min-width: 44px; }
+  .learn-dot { display: inline-flex; align-items: center; }
   /* The faction name is the way into the editor, so it is a control, not prose. */
   .cell-name a { display: inline-flex; align-items: center; min-height: 48px; }
   .play-bar-id a { display: inline-flex; align-items: center; }
@@ -4025,7 +4024,6 @@ button { font-family: inherit; }
 .chart-track { display: block; height: 16px; background: var(--ground); }
 .chart-bar { display: block; height: 100%; background: var(--blue); }
 .chart-val { font-family: var(--display); font-weight: 800; font-size: 13px; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; min-width: 44px; }
-.mf-empty { padding: 16px 2px; font-size: 13px; font-weight: 600; color: var(--ink); }
 
 /* every list is the same ledger: flush, hairline-separated, no borders.
    Two rows: the top row is identity (name) on the left and the controls
@@ -4545,100 +4543,6 @@ cds-modal-body[data-modal-primary-focus]:focus { outline: none; }
 .cta-btn[disabled] { background: var(--paper); color: var(--ink-3); border-color: var(--hair); cursor: default; }
 @media (hover: hover) { .cta-btn[disabled]:hover { background: var(--paper); color: var(--ink-3); border-color: var(--hair); } }
 
-/* First-visit coachmark: a small white popover pinned to a live element by
-   main.ts (positionTour). Hidden until placed, so it never flashes at 0,0. */
-.tour-pop {
-  display: none;
-  position: fixed;
-  z-index: 80;
-  visibility: hidden;
-  flex-direction: column;
-  width: min(300px, calc(100vw - 24px));
-  background: var(--paper);
-  border: 1px solid var(--hair);
-  /* A coachmark is a transient overlay pinned to a live element, same tier as
-     a menu or a callout. */
-  box-shadow: var(--shadow16);
-}
-.tour-pop.placed { visibility: visible; }
-.tour-pop-arrow {
-  position: absolute;
-  top: 50%;
-  left: -9px;
-  width: 16px;
-  height: 16px;
-  transform: translateY(-50%) rotate(45deg);
-  background: var(--paper);
-  border-left: 1px solid var(--hair);
-  border-bottom: 1px solid var(--hair);
-}
-.tour-pop.arrow-right .tour-pop-arrow {
-  left: auto;
-  right: -9px;
-  border-left: none;
-  border-bottom: none;
-  border-right: 1px solid var(--hair);
-  border-top: 1px solid var(--hair);
-}
-/* Narrow screens place the popover under (or over) its target rather than
-   beside it, so the arrow moves to the horizontal edge. See positionTour. */
-.tour-pop.arrow-top .tour-pop-arrow {
-  top: -9px;
-  left: 22px;
-  transform: rotate(45deg);
-  border-left: 1px solid var(--hair);
-  border-top: 1px solid var(--hair);
-  border-bottom: none;
-  border-right: none;
-}
-.tour-pop.arrow-bottom .tour-pop-arrow {
-  top: auto;
-  bottom: -9px;
-  left: 22px;
-  transform: rotate(45deg);
-  border-left: none;
-  border-top: none;
-  border-bottom: 1px solid var(--hair);
-  border-right: 1px solid var(--hair);
-}
-/* The way out, in the corner. Red because it is the only destructive-feeling
-   thing in the box and because it has to read as "close" at 15px with no label
-   beside it.
-   In normal flow, NOT absolutely positioned: a coachmark step often has no
-   title, and an absolute close would sit on top of the first line of the body
-   in exactly those cases. Owning a row costs 28px of height and cannot overlap
-   anything. */
-.tour-close {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 28px; height: 32px;
-  margin-left: auto;
-  padding: 0;
-  background: transparent; border: none; cursor: pointer;
-  color: var(--red-deep);
-}
-@media (hover: hover) { .tour-close:hover { color: var(--red); } }
-.tour-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 0 12px; }
-.tour-title { font-family: var(--display); font-weight: 800; font-size: 16px; letter-spacing: -0.01em; color: var(--color-ink); }
-.tour-body { font-family: var(--sans); font-size: 13px; line-height: 1.45; color: var(--ink-2); padding: 8px 12px 12px; }
-.tour-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px 12px; }
-/* Dismiss then go, always in that order. They wrap rather than shrink: "Check
-   it out now!" is the button's whole meaning and must never be clipped. */
-.tour-btns { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-left: auto; }
-.tour-dots { display: inline-flex; gap: 8px; }
-.tour-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--hair-soft); }
-.tour-dot.on { background: var(--color-action); }
-.tour-next, .tour-got, .tour-go {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  height: 32px; padding: 0 12px;
-  background: transparent; border: 1px solid var(--hair); color: var(--color-ink); cursor: pointer;
-  font-family: var(--sans); font-size: 13px; font-weight: 700;
-}
-@media (hover: hover) { .tour-next:hover, .tour-got:hover { border-color: var(--color-action); color: var(--color-action); } }
-/* The one thing the tooltip is asking you to do, so it is the filled button and
-   the quiet outline beside it is the way out. */
-.tour-go { background: var(--color-action); border-color: var(--color-action); color: #fff; }
-@media (hover: hover) { .tour-go:hover { background: var(--color-ink); border-color: var(--color-ink); color: #fff; } }
-
 /* ============================================================ PRINT MEDIA */
 
 @media print {
@@ -4872,7 +4776,6 @@ cds-modal-body[data-modal-primary-focus]:focus { outline: none; }
 
 /* The crop step. Stacks above the emblem picker that opened it (which is itself
    above the page), so it needs to outrank a .modal-root. */
-.crop-hint { font-family: var(--sans); font-size: 13px; line-height: 1.5; color: var(--ink-3); margin: 0; }
 .crop-tools { display: flex; gap: 8px; }
 /* The stage is Cropper.js's; only its box is ours. A min-height stops the
    dialog collapsing to nothing in the frame before the image has decoded. */
@@ -4897,7 +4800,6 @@ cds-modal-body[data-modal-primary-focus]:focus { outline: none; }
 .em-drop-head { font-family: var(--display); font-weight: 800; font-size: 18px; letter-spacing: -0.01em; color: var(--ink); }
 .em-drop:focus-within .em-drop-head, .em-drop.is-dropping .em-drop-head { color: inherit; }
 @media (hover: hover) { .em-drop:hover .em-drop-head { color: inherit; } }
-.em-drop-sub { font-family: var(--sans); font-weight: 600; font-size: 13px; color: var(--ink-3); max-width: 42ch; line-height: 1.45; }
 .em-drop-note { font-family: var(--sans); font-size: 13px; line-height: 1.5; color: var(--ink-3); }
 /* What you already have, at a size you can judge. The header preview is 40px:
    big enough to confirm a mark, too small to see that you cropped somebody's
@@ -6324,10 +6226,6 @@ main.play-body .roster-section::before { content: none; }
 .play-result.is-win .play-result-head { color: var(--blue-deep); }
 .play-result-sub { margin: 4px 0 0; font-family: var(--sans); font-size: 13px; font-weight: 700; color: var(--ink-2); }
 .play-result-note { margin: 8px 0 0; font-family: var(--serif); font-size: 13px; line-height: 1.45; color: var(--ink-2); }
-.play-result-out {
-  margin: 8px 0 0; padding-top: 8px; border-top: 1px solid var(--hair-soft);
-  font-family: var(--sans); font-size: 13px; color: var(--ink-3);
-}
 /* The last press of the game says so. Same solid CTA, red rather than blue,
    because it is the one press here that cannot be undone by pressing it again
    (picking a phase is the way back, and the result block says so). */
@@ -7935,7 +7833,6 @@ main.play-body .roster-section::before { content: none; }
 
 /* Hints (COACHMARKS in render.ts): Carbon inline notifications, full width
    under what they describe. The builder's sits under the whole name row. */
-cds-inline-notification.app-hint { max-width: none; width: 100%; margin: 8px 0; }
 
 /* Alliance species buttons, opened on one ship card in Add unit. */
 .au-species-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 12px 12px; }
@@ -8910,7 +8807,7 @@ cds-overflow-menu.glr-menu { border: none; }
 }
 
 /* 2. Hierarchy: section heads one step above card titles (they were the same
-   size). Section 22 Archivo, card titles 18 semibold; 32 above a section, 16
+   size). Section 22 Oxanium, card titles 18 semibold; 32 above a section, 16
    below. */
 .solo-outfit .roster-section, .solo-outfit .catalog-title {
   font: 600 22px/1.25 var(--display); margin: 32px 0 16px;

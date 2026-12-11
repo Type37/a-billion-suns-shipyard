@@ -539,51 +539,6 @@ function toast(state: AppState): string {
 // ---------------------------------------------------------------------------
 
 
-/*
- * Coachmarks: four one-time hints, as Carbon inline notifications placed right
- * under the thing they describe. Carbon's own coachmark was tried first and
- * dropped: it wraps its target in a shrink-to-fit popover, which narrowed the
- * home rows, ran off the right edge beside the name field and drew behind the
- * rows below. The first eligible hint on the screen shows, one per visit;
- * closing it records it in onboarding.toursSeen ("cds-notification-closed" in
- * main.ts) and it never shows again. Kept from the original set after review: renaming the fleet, naming
- * personnel, Sync, and the sample factions. Cut: the Compendium search hint.
- * One plain sentence each, no buttons beyond the close X.
- */
-const COACHMARKS: { id: string; view: string; when: (s: AppState) => boolean; body: string }[] = [
-  { id: "rename-fleet", view: "builder", when: (s) => s.onboarding.visits >= 2, body: "The shuffle button beside the name rolls a new fleet name." },
-  {
-    id: "rename-personnel",
-    view: "builder",
-    when: (s) => s.onboarding.visits >= 3 && (activeList(s)?.fleet.hvp.length ?? 0) > 0,
-    body: "Chosen personnel can have names. Type over a title to rename them.",
-  },
-  {
-    id: "fleet-sync",
-    view: "home",
-    when: (s) => s.onboarding.visits >= 3 && !FleetSync.enabled(),
-    body: "Want these fleets on your phone and your computer? Menu, Options, Sync.",
-  },
-  { id: "example-factions", view: "home", when: (s) => s.onboarding.visits >= 5, body: "Want your own faction? Custom Rules has sample factions to start from." },
-];
-
-function activeCoachmark(state: AppState): string | undefined {
-  // One per visit: closing one does not put the next straight up.
-  if (state.ui.coachmarkDone) return undefined;
-  return COACHMARKS.find((c) => c.view === state.route.view && !state.onboarding.toursSeen.includes(c.id) && c.when(state))?.id;
-}
-
-/** `trigger` followed by hint `id` when it is the one to show now. */
-function coachmark(state: AppState, id: string, trigger: string): string {
-  return `${trigger}${hint(state, id)}`;
-}
-
-function hint(state: AppState, id: string): string {
-  const c = COACHMARKS.find((x) => x.id === id);
-  if (!c || activeCoachmark(state) !== id) return "";
-  return `<cds-inline-notification kind="info" low-contrast open data-coachmark="${id}" class="app-hint" title="" subtitle="${escapeHtml(c.body)}" close-button-label="Dismiss"></cds-inline-notification>`;
-}
-
 function homeView(state: AppState): string {
   // Rows are links, except when an action is given (Learn to Play launches a
   // guided tutorial battle rather than routing to a dead page).
@@ -604,7 +559,7 @@ function homeView(state: AppState): string {
   <main class="index-wrap">
     <div class="index-col">
       <nav class="index">
-        ${coachmark(state, "fleet-sync", row("#/fleets", "Fleets"))}
+        ${row("#/fleets", "Fleets")}
         ${row("#/solo", "Solo Play")}
         ${row("#/ships", "Ship Compendium")}
         ${row("#/learn", "Learn to Play")}
@@ -613,8 +568,7 @@ function homeView(state: AppState): string {
               door to the walkthrough, not two: this row was added unprompted
               alongside the route split and read as a second, separate feature
               when it is the back half of the one above it. */ ""}
-        ${/* Above its row, not below: the home footer is pinned and covered
-              anything under the last row on a phone. */ ""}${hint(state, "example-factions")}${row("#/foundry", "Custom Rules")}
+        ${row("#/foundry", "Custom Rules")}
       </nav>
     </div>
     <aside class="index-book">
@@ -813,7 +767,7 @@ function newFleetModal(state: AppState, customs: Faction[]): string {
           </div>
         </div>
         <div class="nf-detail-col">
-          ${selected ? factionDetailPane(selected) : '<div class="nf-detail nf-detail-empty"><p class="muted">Pick a faction to see its ships, rule, and personnel.</p></div>'}
+          ${selected ? factionDetailPane(selected) : '<div class="nf-detail nf-detail-empty"></div>'}
         </div>
       </cds-modal-body>
       <cds-modal-footer>
@@ -1315,7 +1269,7 @@ function shipyardView(state: AppState): string {
   const ships = faction && !list.freePlay ? [...faction.ships].sort((a, b) => a.mass - b.mass) : [];
   const shipList = ships.length
     ? ships.map((s) => shipyardShipRow(s, held(s.id))).join("")
-    : `<p class="mf-empty">Pick a faction to see its ships.</p>`;
+    : "";
 
   // Personnel: the seven faction HVP and the five generics, in ONE flat list (no
   // heading, no faction/generic split - the generics are always available and
@@ -1643,7 +1597,6 @@ function builderView(state: AppState): string {
       </div>
       ${fleetMenu(list, !!faction && !list.freePlay, true)}
     </header>
-    ${hint(state, "rename-fleet")}
 
     ${faction && !list.freePlay ? `<section class="sy-faction">${factionRuleBlock(faction, "full")}</section>` : ""}
 
@@ -1685,16 +1638,12 @@ function builderView(state: AppState): string {
       list.mode === "management-training"
         ? ""
         : `<div class="sy-personnel">
-      ${coachmark(
-        state,
-        "rename-personnel",
-        `<p class="sy-hvp-count">${isFixedCrew ? "Personnel" : "High-Value Personnel"} <span>${
+      <p class="sy-hvp-count">${isFixedCrew ? "Personnel" : "High-Value Personnel"} <span>${
           isFixedCrew
             ? "issued by the scenario"
             : `${list.fleet.hvp.length} of ${list.freePlay ? "any" : hvpMin === hvpMax ? hvpMax : `${hvpMin}–${hvpMax}`} chosen`
-        }</span></p>`,
-      )}
-      ${list.mode === "age-of-unity" ? '<p class="sy-hvp-note">Choose your personnel here &mdash; in Age of Unity you put them aboard ships at the table, once the missions are rolled.</p>' : ""}
+        }</span></p>
+      ${list.mode === "age-of-unity" ? '<p class="sy-hvp-note">Choose your personnel here. In Age of Unity you put them aboard ships at the table, once the missions are rolled.</p>' : ""}
       ${isFixedCrew ? `<div class="mf-list personnel-grid">${personnelCatalog}</div>` : `<div class="sy-hvp-list">${personnelCatalog}</div>${hvpAssignBlock}`}
     </div>`
     }
@@ -2708,13 +2657,12 @@ function printView(
  * The worked-example custom factions (example-factions.ts) are content this
  * page RENDERS but never asks about.
  *
- * There is exactly one prompt for them in the whole app: the coachmark on the
- * fifth visit (TOURS "example-factions"). Take it and they load; close it and
- * they do not, ever. This page used to ask a second time with its own callout,
- * which meant being asked the same question twice inside ten seconds - the
- * second one reads as not having been listened to the first time.
+ * Nothing in the app prompts for them. The fifth-visit coachmark that once
+ * offered them went in December 2026 with the rest of the coachmarks (usage
+ * hints are not written into this interface), and this page used to ask with
+ * its own callout before that.
  *
- * The way back, and the way out, is Options > Display > Show sample custom
+ * The only way in, and the way out, is Options > Display > Show sample custom
  * factions, which is off by default. A switch in the settings is where you look
  * for a thing you turned off; a button sitting on this page forever is a
  * question that never stops being asked.
@@ -3220,7 +3168,6 @@ function playResult(list: SavedList, play: PlayState, maxRound: number): string 
       <p class="play-result-sub">${verdict.sub}</p>
       ${scoring ? `<p class="play-result-note">${ruleText(scoring)} The counters below are still live.</p>` : ""}
       ${tie ? `<p class="play-result-note">${ruleText(tie)}</p>` : ""}
-      <p class="play-result-out">Pick a phase above to carry on playing, or <b>End play</b> to put it away.</p>
     </section>`;
 }
 
@@ -3442,7 +3389,7 @@ function playShipyardTracker(list: SavedList, faction: Faction | undefined, cust
           pressing it will do.
         -->
         <div class="sy-req-acts">
-          <button class="sy-req-btn" data-action="play-deploy" data-ship="${cid}" ${yard > 0 ? "" : "disabled"} title="Requisition one from the Shipyard: pay its cost in Credits and strike it off. Costs 1 CMD token &mdash; spend it above.">Requisition ${credits(ship.cost)}</button>
+          <button class="sy-req-btn" data-action="play-deploy" data-ship="${cid}" ${yard > 0 ? "" : "disabled"} title="Pay its cost in Credits and strike it off the Shipyard. Costs 1 CMD token.">Requisition ${credits(ship.cost)}</button>
           ${btn("play-jumpout", "Jump out", inPlay > 0)}
           ${btn("play-jumpin", "Jump in", reserve > 0)}
           <button class="sy-req-btn sy-req-lost-btn" data-action="play-lost" data-ship="${cid}" ${inPlay > 0 ? "" : "disabled"} title="${
@@ -4928,8 +4875,7 @@ function emblemModal(state: AppState): string {
              ${fileInput(false)}
              <span class="em-drop-cue">
                ${icon("upload", 26)}
-               <span class="em-drop-head">Drag an image here</span>
-               <span class="em-drop-sub">or click to browse &mdash; ${/Mac|iPhone|iPad/.test(navigator.platform ?? "") ? "&#8984;V" : "Ctrl&#8239;+&#8239;V"} pastes one straight from the clipboard</span>
+               <span class="em-drop-head">Upload image</span>
              </span>
            </label>
          </div>`
@@ -4994,7 +4940,6 @@ function cropModal(state: AppState): string {
       <cds-modal-heading>${c.round ? "Frame the emblem" : "Frame the art"}</cds-modal-heading>
     </cds-modal-header>
     <cds-modal-body data-modal-primary-focus tabindex="-1">
-      <p class="crop-hint">Drag to move, drag a corner to resize, pinch to zoom.</p>
       <!-- Owned by Cropper.js from here down: see mountCropper in main.ts. -->
       <div class="crop-stage ${c.round ? "is-round" : ""}" data-morph-skip data-crop-stage data-src="${c.src}" data-aspect="${c.outW / c.outH}"></div>
       <div class="crop-tools">

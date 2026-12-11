@@ -4,7 +4,7 @@ import { render } from "./render.ts";
 import { morphInto } from "./morph.ts";
 import { armTapGuard, dispatchAction, wireActions } from "./actions.ts";
 import { decodeShare, decodeSharePayload, sharePayloadFromHash, type DecodedShare } from "./share.ts";
-import { loadLists, persistCustomFactions, persistLists, persistOnboarding } from "./storage.ts";
+import { loadLists, persistCustomFactions, persistLists } from "./storage.ts";
 import { renderMarkdown } from "./richtext.ts";
 import { FleetSync } from "./fleet-sync.ts";
 import { syncCropper } from "./cropper.ts";
@@ -1292,17 +1292,6 @@ window.addEventListener("popstate", () => {
     // building opens the new fleet). Nothing to close: step past it.
     history.back();
   }
-});
-// A hint closed (its X): never show it again.
-document.addEventListener("cds-notification-closed", (e) => {
-  const id = (e.target as HTMLElement | null)?.dataset?.["coachmark"];
-  if (!id) return;
-  store.setState((s) => {
-    if (s.onboarding.toursSeen.includes(id)) return s;
-    const onboarding = { ...s.onboarding, toursSeen: [...s.onboarding.toursSeen, id] };
-    persistOnboarding(onboarding);
-    return { ...s, onboarding, ui: { ...s.ui, coachmarkDone: true } };
-  });
 });
 // A Carbon select's choice, replayed as a click on the chosen item. Each
 // <cds-select-item> carries the data-action and data-* the old picker buttons

@@ -533,8 +533,6 @@ export interface Onboarding {
    * coachmark declines them now, and Options is where you change your mind.
    */
   examplesDismissed: boolean;
-  /** Ids of first-visit coachmark tours the user has finished or closed. */
-  toursSeen: string[];
 }
 
 export function loadOnboarding(): Onboarding {
@@ -542,7 +540,6 @@ export function loadOnboarding(): Onboarding {
   return {
     visits: o.visits ?? 0,
     examplesDismissed: o.examplesDismissed ?? false,
-    toursSeen: Array.isArray(o.toursSeen) ? o.toursSeen : [],
   };
 }
 

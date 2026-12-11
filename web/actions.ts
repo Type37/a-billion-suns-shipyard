@@ -314,7 +314,7 @@ function importFactionJson(text: string, notFactionMessage: string): void {
     persistCustomFactions(customFactions);
     return { ...s, customFactions };
   });
-  showToast(`Imported "${parsed.name}".`);
+  showToast(`Imported “${parsed.name}”`);
 }
 
 /*
@@ -354,7 +354,7 @@ function imageFailure(fault: ImageFault): string {
     case "type":
       return "That file is not an image. Try a PNG, JPEG, WebP or GIF.";
     case "decode":
-      return "That image could not be opened - it may be damaged, or in a format this browser cannot read.";
+      return "That image could not be opened. It may be damaged, or in a format this browser cannot read.";
     default:
       return "That image could not be read. Try saving it again, or use a different file.";
   }
@@ -675,7 +675,7 @@ export function dispatchAction(target: HTMLElement): void {
         if (navigator.clipboard?.writeText) {
           navigator.clipboard
             .writeText(url)
-            .then(() => showToast("Share link copied to the clipboard."))
+            .then(() => showToast("Share link copied"))
             .catch(manualFallback);
         } else {
           manualFallback();
@@ -1630,7 +1630,7 @@ export function dispatchAction(target: HTMLElement): void {
       const text = fleetToMarkdown(list, state.customFactions);
       navigator.clipboard
         .writeText(text)
-        .then(() => showToast("Fleet copied as text."))
+        .then(() => showToast("Fleet copied as text"))
         .catch(() => prompt("Copy this list:", text));
       break;
     }
@@ -2514,7 +2514,7 @@ export function dispatchAction(target: HTMLElement): void {
       if (!faction) return;
       navigator.clipboard
         .writeText(JSON.stringify(faction, null, 2))
-        .then(() => showToast(`Copied "${faction.name}" to the clipboard. Paste it to share.`))
+        .then(() => showToast(`Copied “${faction.name}”`))
         .catch(() => showToast("Could not copy. Try the download button instead."));
       break;
     }
@@ -3265,7 +3265,7 @@ export function wireActions(root: HTMLElement): void {
   // be lost. Uploaded art is named as the cause: it is what fills the budget,
   // and deleting one image buys back what a hundred fleets of text would.
   setStorageFullHook(() =>
-    showToast("That did not save - this browser's storage for the app is full. Remove an uploaded image or an old fleet, then try again.", {
+    showToast("That did not save. This browser's storage for the app is full. Remove an uploaded image or an old fleet, then try again.", {
       icon: "close",
       loud: true,
     }),

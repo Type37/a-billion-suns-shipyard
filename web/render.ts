@@ -3,6 +3,7 @@ import { ALLIANCE_SPECIES, MODE_BUILDER_SHAPE } from "../src/types.ts";
 import { validateFleet, type ValidationIssue } from "../src/validation.ts";
 import abs2eWordmark from "./brand/abs-wordmark.svg?raw";
 import { hintPopover } from "./hints.ts";
+import bookCover from "./brand/abs2e-cover.jpg";
 import { GENERIC_HVP } from "../src/data/index.ts";
 import { canRollName } from "../src/hvp-names.ts";
 import {
@@ -578,10 +579,19 @@ function homeView(state: AppState): string {
         ${row("#/foundry", "Custom Rules")}
       </nav>
     </div>
-    <aside class="index-book">
-      <a class="index-book-link" href="${BUY_URL}" target="_blank" rel="noopener">
-        <span class="index-book-cta">${icon("book", 20)} Get the rulebook</span>
-      </a>
+    ${/* The rulebook as a book, laid out like Osprey's own product page (Jet,
+          December 2026: "the get the rulebook button should look like this
+          kinda", with a screenshot of that page): the cover, the title, the
+          subtitle and the author, then one button. It was a tall teal block
+          with only the words on it. The words here are the book's own. */ ""}
+    <aside class="index-book" aria-label="The rulebook">
+      <img class="index-book-cover" src="${bookCover}" width="120" height="151" alt="" />
+      <div class="index-book-text">
+        <h2 class="index-book-title">A Billion Suns: Second Edition</h2>
+        <p class="index-book-sub">Interstellar Fleet Battles</p>
+        <p class="index-book-by">Mike Hutchinson</p>
+      </div>
+      <cds-button has-main-content kind="primary" size="lg" class="btn index-book-btn" href="${BUY_URL}" target="_blank" rel="noopener">Get the rulebook${icon("book", 18).replace("<svg ", '<svg slot="icon" ')}</cds-button>
     </aside>
   </main>
   ${newFleetModal(state, state.customFactions)}

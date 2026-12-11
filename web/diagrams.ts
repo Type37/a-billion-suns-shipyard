@@ -55,7 +55,8 @@ function cmdGainDiagram(): string {
        aria-label="Gaining CMD tokens: at the start of the round you take the number of command tokens your faction gives you.">
     ${LABEL(160, 18, "Take your CMD tokens", "dg-title")}
     ${token(1, 92)}${token(2, 128)}${token(3, 164)}${token(4, 200)}${token(5, 236)}
-    ${LABEL(160, 104, "Your faction says how many", "dg-measure-text")}
+    <!-- Jet's wording, 2026-12-11: it replaced "Your faction says how many". -->
+    ${LABEL(160, 104, "You get a number based on your CHOSEN FACTION.", "dg-measure-text")}
   </svg>`;
 }
 
@@ -138,6 +139,8 @@ function jumpPointDiagram(): string {
       <circle class="dg-jp-ring" r="9"/>
     </g>
     ${LABEL(252, 152, "Anywhere out here", "dg-measure-text")}
+    <!-- Jet, 2026-12-11: "Anywhere out here / space is big", two lines. -->
+    ${LABEL(252, 166, "space is big", "dg-measure-text")}
   </svg>`;
 }
 
@@ -170,15 +173,17 @@ function passDiagram(): string {
   <svg class="learn-dg" viewBox="0 0 320 186" role="img"
        aria-label="Passing: you take no further turns this Jump Phase. Play carries on clockwise without you, and when everyone has passed the phase ends.">
     ${LABEL(160, 18, "Pass", "dg-title")}
-    <!-- Everything that loops sits inside dg-glitch, which tears for a fifth of
-         a second at the end of each cycle.
+    <!-- Everything that loops sits inside dg-glitch, which fades out, sits
+         empty and fades back in at the end of each cycle (it was a fifth of a
+         second of tearing until Jet asked for a more obvious reset, 2026-12-11;
+         the class name stayed).
 
          This is the only diagram on these pages whose loop is a LIE: the other
          seven repeat a thing that genuinely repeats (a die is rolled, a ship
          moves, a unit arrives), but a Jump Phase ends when the last player has
          passed and does not then run again with P1 back in their seat. It ran
          anyway, silently, and read as a rule - that a passed player comes back
-         round. The tear says "this is the picture starting over, not the game",
+         round. The fade says "this is the picture starting over, not the game",
          which is the one thing a seamless loop could not. -->
     <g class="dg-glitch">
       <circle class="dg-turn-ring" cx="160" cy="96" r="52"/>
@@ -189,10 +194,6 @@ function passDiagram(): string {
         <circle class="dg-turn-dot" r="7"/>
       </g></g>
     </g>
-    <!-- Three scan-tears, timed to the same 5200ms cycle as the marker. -->
-    <rect class="dg-glitch-bar dg-glitch-bar-1" x="86" y="0" width="148" height="7"/>
-    <rect class="dg-glitch-bar dg-glitch-bar-2" x="102" y="0" width="116" height="5"/>
-    <rect class="dg-glitch-bar dg-glitch-bar-3" x="94" y="0" width="132" height="6"/>
     ${LABEL(160, 178, "P1 passes. Play carries on without them.", "dg-measure-text")}
   </svg>`;
 }
@@ -271,7 +272,9 @@ function jumpInDiagram(): string {
            exactly one line it invites the reading that the RULE is about one
            pair. p.36's own phrasing does the job and is shorter than the gloss
            of it. -->
-      ${LABEL(C[0] + 2, 197, 'within 6" of every other ship', "dg-measure-text")}
+      <!-- Jet, 2026-12-11: "you're jumping in" added, so the caption says the
+           ships it means are this unit's, not every ship on the table. -->
+      ${LABEL(C[0] + 2, 197, 'within 6" of every other ship you&rsquo;re jumping in', "dg-measure-text")}
     </g>
     ${SHIP(A[0], A[1], 12, "dg-ship dg-jin dg-jin-1", 1.3)}
     ${SHIP(B[0], B[1], 12, "dg-ship dg-jin dg-jin-2", 1.3)}
@@ -547,6 +550,15 @@ function doubleMoveDiagram(): string {
  * declared against a unit, and the ring is the cheapest way to say that the
  * three miniatures are one thing being shot at.
  *
+ * TWO ENVELOPES AND A MOVE, December 2026. Jet: "the ships are animated as
+ * moving in and ENDING in fire range and they get shot. and there's a firing
+ * arc for the other guy too that's also shooting." So the battlegroup now flies
+ * in from the top left, from outside both envelopes, stops inside both, and
+ * only then do the two shots land - which is the order of the step itself:
+ * movement first, passive attacks after. The second envelope is drawn on the
+ * lower enemy despite the overlap noted above; the move is what makes the two
+ * shapes legible, because you watch the unit cross into each of them.
+ *
  * No title and no legend inside the box. Both used to sit here and both were
  * doing the caption's job from inside a picture, in a 10px condensed face that
  * a sentence has no business being set in. The sentence lives under the figure
@@ -562,6 +574,10 @@ function passiveDiagram(): string {
   const B: [number, number] = [179, 120];
   const C: [number, number] = [159, 132];
   const HUB: [number, number] = [166, 120];
+  // The lower enemy's envelope. Its radius is the smallest that holds all three
+  // hulls with clearance (the furthest, B, is 98 from it) while the unit's
+  // starting point, 70 left and 60 up, is outside it (the nearest start is 130).
+  const R2 = 108;
 
   /** A passive enemy: hull and heading. `deg` 0 faces left, 90 up, 180 right, 270 down. */
   const enemy = (x: number, y: number, deg: number, live: boolean) =>
@@ -584,7 +600,7 @@ function passiveDiagram(): string {
 
   return `
   <svg class="learn-dg" viewBox="0 0 340 230" role="img"
-       aria-label="Passive Attacks Step: your battlegroup has finished moving and three passive enemies are around it. The one on the right has its auxiliary envelope drawn - a 180 degree arc out to maximum range - and your ships are inside it, so it fires. The one below also has them in range and arc and fires too. The third is close enough to your ships but is pointing away, so they are behind it and it does not fire.">
+       aria-label="Passive Attacks Step: your battlegroup moves in and ends its move among three passive enemies. Two of them have their auxiliary envelopes drawn - a 180 degree arc out to maximum range - and your ships end inside both, so both fire. The third is close enough to your ships but is pointing away, so they are behind it and it does not fire.">
     <style>
       .learn-dg .dgp-arc-edge { fill: none; stroke: var(--red); stroke-width: 1; stroke-opacity: 0.55; }
       .learn-dg .dgp-arc-dia { stroke: var(--red); stroke-width: 1.2; stroke-opacity: 0.8; }
@@ -595,6 +611,12 @@ function passiveDiagram(): string {
       <path class="dg-arc-fill dg-arc-aux" d="M0 -${R} A${R} ${R} 0 0 0 0 ${R} Z"/>
       <path class="dgp-arc-edge" d="M0 -${R} A${R} ${R} 0 0 0 0 ${R} Z"/>
       <line class="dgp-arc-dia" x1="0" y1="-${R}" x2="0" y2="${R}"/>
+    </g>
+    ${/* The lower enemy's envelope, same shape, turned to its heading. */ ""}
+    <g transform="translate(120 198) rotate(120)">
+      <path class="dg-arc-fill dg-arc-aux" d="M0 -${R2} A${R2} ${R2} 0 0 0 0 ${R2} Z"/>
+      <path class="dgp-arc-edge" d="M0 -${R2} A${R2} ${R2} 0 0 0 0 ${R2} Z"/>
+      <line class="dgp-arc-dia" x1="0" y1="-${R2}" x2="0" y2="${R2}"/>
     </g>
     ${enemy(222, 120, 0, true)}
     ${LABEL(258, 124, "fires", "dg-mini dg-mini-arc")}
@@ -611,10 +633,16 @@ function passiveDiagram(): string {
           named what you had just seen. */ ""}
     ${enemy(120, 150, 0, false)}
 
-    ${SHIP(A[0], A[1], 78, "dg-ship")}
-    ${SHIP(B[0], B[1], 78, "dg-ship")}
-    ${SHIP(C[0], C[1], 78, "dg-ship")}
-    ${LABEL(166, 88, "your battlegroup", "dg-mini")}
+    ${/* The battlegroup flies in. Heading 130 is the direction of travel from
+          the start point, so the hulls point where they are going. dg-pbg
+          carries the motion and has no transform attribute of its own (the
+          collision documented at the top of this file). */ ""}
+    <g class="dg-pbg">
+      ${SHIP(A[0], A[1], 130, "dg-ship")}
+      ${SHIP(B[0], B[1], 130, "dg-ship")}
+      ${SHIP(C[0], C[1], 130, "dg-ship")}
+      ${LABEL(166, 88, "your battlegroup", "dg-mini")}
+    </g>
 
     ${/* One shot per firing enemy, each aimed at the unit rather than at a
           hull, and each landing as a ring around all three. */ ""}

@@ -72,6 +72,7 @@ import { shareUrl } from "./share.ts";
 import { activeCropper } from "./cropper.ts";
 import { putImage } from "./image-store.ts";
 import { fleetToMarkdown } from "./export-text.ts";
+import { stepLearnPicker, syncLearnPager } from "./learn.ts";
 
 // --- Solo dice roller -------------------------------------------------------
 
@@ -502,6 +503,13 @@ function firstImage(dt: DataTransfer | null): File | null {
 // ---------------------------------------------------------------------------
 
 function handleClick(e: MouseEvent): void {
+  // Previous/Next on the Jump Phase step through its A/B/C cards first (see
+  // stepLearnPicker in learn.ts); only past the last card does the link go.
+  const pager = (e.target as HTMLElement).closest<HTMLElement>(".ltp-pager-btn");
+  if (pager && stepLearnPicker(pager)) {
+    e.preventDefault();
+    return;
+  }
   const target = (e.target as HTMLElement).closest<HTMLElement>("[data-action]");
   if (!target) return;
   // A Carbon checkbox acts on its own change event (bridged in main.ts), never
@@ -2681,6 +2689,8 @@ export function dispatchAction(target: HTMLElement): void {
 
 function handleChange(e: Event): void {
   const target = e.target as HTMLInputElement;
+  // A card picked by hand (or by arrow key) relabels Previous and Next too.
+  if (target.classList?.contains("ltp-pick-radio")) syncLearnPager();
   const action = target.dataset["action"];
   if (!action) return;
   const listId = currentListId();

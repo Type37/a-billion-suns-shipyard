@@ -59,7 +59,7 @@ import type { PlayState, SavedList, UnitPosition } from "./storage.ts";
 import { storageBytes } from "./storage.ts";
 import { FleetSync } from "./fleet-sync.ts";
 import { soloListView, soloOutfitView, newOutfitModal, logGameModal } from "./solo.ts";
-import { learnView, BUY_URL } from "./learn.ts";
+import { learnView, isLearnLanding, BUY_URL } from "./learn.ts";
 
 // The whole app renders from state into #app. Interactive elements carry
 // data-action attributes; actions.ts owns all event handling.
@@ -589,6 +589,13 @@ function homeView(state: AppState): string {
       <a class="index-book-link" href="${BUY_URL}" target="_blank" rel="noopener">
         <img class="index-book-cover" src="${bookCover}" width="72" height="91" alt="" />
         <span class="index-book-cta">${icon("book", 20)} Get the rulebook</span>
+      </a>
+      ${/* Jet, 2026-12-11: link Planet Smasher's "what's changed" article
+            "on the right, underneath get the rulebook", with these words.
+            Outlined, not filled: the rulebook block is this screen's one
+            filled control. */ ""}
+      <a class="index-new" href="https://planetsmashergames.com/news/a-billion-suns-second-edition-whats-changed/" target="_blank" rel="noopener">
+        <span>What&rsquo;s new in 2nd Edition?</span>${icon("chevronRight", 16)}
       </a>
     </aside>
   </main>
@@ -4996,7 +5003,8 @@ export function render(state: AppState): string {
       // round phase by phase. See LearnGroup in learn.ts.
       case "learn":
       case "rules":
-        return `${topbar()}${learnView(state)}${toast(state)}${footer()}`;
+        // The WarLore footer only on the landing page: Jet, 2026-12-11.
+        return `${topbar()}${learnView(state)}${toast(state)}${isLearnLanding(state) ? footer() : ""}`;
       // Archived. Unlinked from the app since the Learn to Play rewrite, but
       // still routed so that old shared links keep working. See state.ts.
       case "learn-classic":

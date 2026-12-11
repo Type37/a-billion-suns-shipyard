@@ -902,6 +902,18 @@ button { font-family: inherit; }
 }
 @media (hover: hover) { .index-book-link:hover { background: var(--blue-deep); text-decoration: none; } }
 .index-book-cover { display: block; width: 100%; height: auto; }
+/* "What's new in 2nd Edition?" under the rulebook: the same width, outlined in
+   the same teal, so it reads as the rulebook's companion and not as a second
+   call to action. 48px, the app's control height. */
+.index-new {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 48px; margin-top: 8px; padding: 12px 16px;
+  border: 1px solid var(--blue); background: var(--paper); color: var(--blue-deep);
+  font-family: var(--sans); font-weight: 700; font-size: 16px; line-height: 20px; text-decoration: none;
+  transition: background 0.12s ease;
+}
+.index-new svg { flex: none; }
+@media (hover: hover) { .index-new:hover { background: var(--blue-wash); text-decoration: none; } }
 .index-book-cta { display: inline-flex; align-items: center; gap: 8px; font-family: var(--display); font-weight: 800; font-size: 18px; line-height: 22px; text-transform: uppercase; letter-spacing: 0.01em; }
 .index-book-cta svg { flex: none; }
 @media (max-width: 860px) { .index-book { position: static; margin-top: 16px; } }
@@ -5565,69 +5577,50 @@ a .icon,
 .learn-dg .dg-seat circle { fill: var(--paper); stroke: var(--blue); stroke-width: 1.8; }
 .learn-dg .dg-seat-l { font-family: var(--narrow); font-size: calc(11px * var(--dgf)); font-weight: 700; fill: var(--blue); text-anchor: middle; }
 .learn-dg .dg-turn-dot { fill: var(--red); }
-.learn-dg .dg-seat-1 { animation: dg-seat-pass 5200ms steps(1, end) infinite; }
-.learn-dg .dg-turn-mark { animation: dg-turn 5200ms steps(1, end) infinite; }
+.learn-dg .dg-seat-1 { animation: dg-seat-pass 6400ms steps(1, end) infinite; }
+.learn-dg .dg-turn-mark { animation: dg-turn 6400ms steps(1, end) infinite; }
 /* P1 is live for its own first turn, then passes and stays greyed for the rest
    of the loop - because "you take no further turns during this Jump Phase" is
-   the whole rule, and a seat that dims and comes back says the opposite. */
+   the whole rule, and a seat that dims and comes back says the opposite. It
+   only comes back at 86%, while the whole picture is faded out (below). */
 @keyframes dg-seat-pass {
-  0%, 17%   { opacity: 1; }
-  18%, 100% { opacity: 0.25; }
+  0%, 13.8%  { opacity: 1; }
+  13.9%, 85.9% { opacity: 0.25; }
+  86%, 100%  { opacity: 1; }
 }
-/* Six hops. P1, P2, P3, P4, then round again with P1 skipped: P2, P3, P4. */
+/* Six hops, 884ms apart: P1, P2, P3, P4, then round again with P1 skipped:
+   P2, P3, P4. Same millisecond timings as the old 5200ms loop, now inside a
+   6400ms one so the last 1200ms can be the reset. The jump back to P1 at 86%
+   happens while the picture is invisible. */
 @keyframes dg-turn {
-  0%    { transform: translate(0, -52px); }
-  17%   { transform: translate(52px, 0); }
-  34%   { transform: translate(0, 52px); }
-  51%   { transform: translate(-52px, 0); }
-  68%   { transform: translate(52px, 0); }
-  85%   { transform: translate(0, 52px); }
-  100%  { transform: translate(-52px, 0); }
+  0%     { transform: translate(0, -52px); }
+  13.8%  { transform: translate(52px, 0); }
+  27.6%  { transform: translate(0, 52px); }
+  41.4%  { transform: translate(-52px, 0); }
+  55.2%  { transform: translate(52px, 0); }
+  69.1%  { transform: translate(0, 52px); }
+  81.2%  { transform: translate(-52px, 0); }
+  86%, 100% { transform: translate(0, -52px); }
 }
 
-/* ...and then it glitches, and starts again.
+/* ...and then it fades out, sits empty, and fades back in from the start.
 
    Every other diagram on these pages loops something that really does loop.
    This one does not: a Jump Phase ends when the last player has passed, and it
    does not then run again with P1 back in their seat, so a seamless repeat was
    quietly asserting a rule that is the opposite of the one being illustrated.
-   Four hundred milliseconds of tearing at the seam is the smallest mark that
-   says "the picture is starting over" without a caption saying it.
 
-   Kept to the last 8% of the same 5200ms cycle, and kept SMALL - a few pixels
-   of offset and three scan bars. It has to read at a glance and then be over;
-   a diagram that shakes for a second is a diagram somebody turns off. */
-.learn-dg .dg-glitch { animation: dg-glitch 5200ms steps(1, end) infinite; }
-@keyframes dg-glitch {
-  0%, 92%     { transform: translate(0, 0); opacity: 1; }
-  92.5%       { transform: translate(-4px, 1px); opacity: 0.45; }
-  94%         { transform: translate(5px, -2px); opacity: 1; }
-  95.5%       { transform: translate(-2px, 2px); opacity: 0.3; }
-  97%         { transform: translate(3px, 0); opacity: 1; }
-  98.5%       { transform: translate(-1px, -1px); opacity: 0.7; }
-  99.5%, 100% { transform: translate(0, 0); opacity: 1; }
-}
-/* The tears themselves: three bars in the accent red, each flashing once at a
-   different height. Fill only, no stroke - a bordered rectangle reads as a box
-   somebody drew, and this has to read as the picture failing. */
-.learn-dg .dg-glitch-bar { fill: var(--red); }
-.learn-dg .dg-glitch-bar-1 { animation: dg-glitch-bar-1 5200ms steps(1, end) infinite; }
-.learn-dg .dg-glitch-bar-2 { animation: dg-glitch-bar-2 5200ms steps(1, end) infinite; }
-.learn-dg .dg-glitch-bar-3 { animation: dg-glitch-bar-3 5200ms steps(1, end) infinite; }
-@keyframes dg-glitch-bar-1 {
-  0%, 92%     { opacity: 0; transform: translateY(52px); }
-  92.5%       { opacity: 0.85; transform: translateY(52px); }
-  94%, 100%   { opacity: 0; transform: translateY(52px); }
-}
-@keyframes dg-glitch-bar-2 {
-  0%, 94.5%   { opacity: 0; transform: translateY(104px); }
-  95%         { opacity: 0.8; transform: translateY(104px); }
-  96.5%, 100% { opacity: 0; transform: translateY(104px); }
-}
-@keyframes dg-glitch-bar-3 {
-  0%, 97%     { opacity: 0; transform: translateY(140px); }
-  97.5%       { opacity: 0.7; transform: translateY(140px); }
-  99%, 100%   { opacity: 0; transform: translateY(140px); }
+   For a while the seam was a 400ms glitch: a few pixels of shake and three red
+   scan bars. Jet, 2026-12-11: "the pass animation needs to have a more obvious
+   reset. not the jutter." A shake read as the picture misbehaving, not as the
+   picture starting over. A fade to an empty ring and back is the plainest way
+   to say "that was the end, this is a new one": 300ms out, 400ms of nothing,
+   400ms back in, and the caption under it never moves. */
+.learn-dg .dg-glitch { animation: dg-pass-reset 6400ms linear infinite; }
+@keyframes dg-pass-reset {
+  0%, 81.2%  { opacity: 1; }
+  86%, 92%   { opacity: 0; }
+  98%, 100%  { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -5795,12 +5788,14 @@ a .icon,
    pathLength="100" on each line normalises a 56-unit shot and a 91-unit shot
    to the same dash arithmetic, so one keyframe draws both at the same rate
    regardless of how far away the shooter is. */
+/* Retimed for the 4800ms loop with the move in front of it: nothing fires
+   until the battlegroup has stopped (45%), so the line starts at 50%. */
 @keyframes dg-passive-fire {
-  0%, 8%    { stroke-dashoffset: 100; opacity: 0; }
-  12%       { stroke-dashoffset: 100; opacity: 1; }
-  40%       { stroke-dashoffset: 0; opacity: 1; }
+  0%, 49%   { stroke-dashoffset: 100; opacity: 0; }
+  50%       { stroke-dashoffset: 100; opacity: 1; }
   62%       { stroke-dashoffset: 0; opacity: 1; }
-  76%, 100% { stroke-dashoffset: 0; opacity: 0; }
+  78%       { stroke-dashoffset: 0; opacity: 1; }
+  87%, 100% { stroke-dashoffset: 0; opacity: 0; }
 }
 /* The ring is DRAWN AROUND the unit, not thrown outwards from it.
    It was a pulse - radius 4 to 30, fading as it went - and a pulse is a blast
@@ -5811,21 +5806,35 @@ a .icon,
    circle normalises the circumference to 100 so this one keyframe works
    whatever radius the clump ends up needing. */
 @keyframes dg-passive-hit {
-  0%, 38%   { stroke-dashoffset: 100; opacity: 0; }
-  42%       { stroke-dashoffset: 100; opacity: 1; }
-  64%       { stroke-dashoffset: 0; opacity: 1; }
-  80%       { stroke-dashoffset: 0; opacity: 1; }
+  0%, 62%   { stroke-dashoffset: 100; opacity: 0; }
+  64%       { stroke-dashoffset: 100; opacity: 1; }
+  75%       { stroke-dashoffset: 0; opacity: 1; }
+  86%       { stroke-dashoffset: 0; opacity: 1; }
   92%, 100% { stroke-dashoffset: 0; opacity: 0; }
 }
 .learn-dg .dg-passive-shots line {
-  animation: dg-passive-fire 3200ms linear infinite;
+  animation: dg-passive-fire 5600ms linear infinite;
   stroke-dasharray: 100;
 }
 .learn-dg .dg-pshot-hit { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray: 100; stroke-linecap: round; }
-.learn-dg .dg-pshot-hit-1, .learn-dg .dg-pshot-hit-2 { animation: dg-passive-hit 3200ms ease-out infinite; }
+.learn-dg .dg-pshot-hit-1, .learn-dg .dg-pshot-hit-2 { animation: dg-passive-hit 5600ms ease-out infinite; }
+/* The battlegroup's move, December 2026: in from the top left, outside both
+   envelopes, and stopped inside both by 45% - the shots wait for it (see the two
+   keyframes above, which start at 50%). A steady two-second glide: an ease-out
+   finished most of the move in its first third and it read as a jump. It fades out at the very end so the jump
+   back to the start is not seen. */
+.learn-dg .dg-pbg { animation: dg-pbg-move 5600ms infinite; }
+@keyframes dg-pbg-move {
+  0%        { transform: translate(-70px, -60px); opacity: 0; animation-timing-function: linear; }
+  5%        { transform: translate(-70px, -60px); opacity: 1; animation-timing-function: ease-in-out; }
+  45%, 94%  { transform: translate(0, 0); opacity: 1; }
+  100%      { transform: translate(0, 0); opacity: 0; }
+}
 /* The second shooter is a beat behind, so two attacks read as two attacks
    being resolved one after the other rather than as one wide flash. */
-.learn-dg .dg-pshot-2, .learn-dg .dg-pshot-hit-2 { animation-delay: 420ms; }
+/* backwards fill: without it the delayed pair shows its resting style, a fully
+   drawn shot and ring, for the first 420ms after the page loads. */
+.learn-dg .dg-pshot-2, .learn-dg .dg-pshot-hit-2 { animation-delay: 420ms; animation-fill-mode: backwards; }
 
 /* ------------------------------------------------------------ play mode layout
 
@@ -5906,6 +5915,10 @@ body[data-view="foundry"] .wlf,
 body[data-view="solo"] .wlf,
 body[data-view="solo-outfit"] .wlf,
 body[data-view="play"] .wlf { display: none; }
+/* Learn to Play keeps it on its landing page only. Jet, 2026-12-11: "my warlore
+   footer doesn't belong on these learn to play subpages, just on that landing."
+   The app's own credits line goes the same way, in render.ts. */
+body:is([data-view="learn"], [data-view="rules"]):not([data-ltp-landing]) .wlf { display: none; }
 /* On home the credits line rides the bottom of the screen while you scroll, then
    settles above the WarLore footer once you reach it (sticky is bounded by #app,
    and .wlf follows #app). Home has no fixed bottom bar, so bottom: 0 is clear. */
@@ -7184,7 +7197,7 @@ main.play-body .roster-section::before { content: none; }
    rail and the panels so `~` can reach either of them. */
 /* Negative top margin: the fork's stem has to look like it hangs off the last
    line of the quote above, not float in the gap under it. */
-.ltp-pick { margin: -8px 0 16px; }
+.ltp-pick { margin: -8px 0 16px; scroll-margin-top: var(--ltp-pick-top, 140px); }
 /* The standard visually-hidden recipe, NOT opacity:0 - a 1px transparent radio
    still gets its native control painted by some engines, which showed up as a
    blue speck under the left end of the rail. clip-path removes it from paint
@@ -7377,6 +7390,9 @@ main.play-body .roster-section::before { content: none; }
    Command is the one you pay for. Keeping the shells alike is deliberate - both
    are "a named thing you may do, and its one-line rule". */
 .ltp-cmd-action .ltp-cmd-cost { background: var(--ink-3); }
+/* The action cards are their own section headings now (see actionCard), so the
+   gap an h3 used to make above each one comes from the card. */
+.ltp-cmds-action { margin-top: 24px; }
 
 /* ------------------------------------------------------------------- asides
    A rider on the rule above it: the book's boxed notes, and the passages that
@@ -7459,6 +7475,11 @@ main.play-body .roster-section::before { content: none; }
   font-family: var(--display); font-weight: 800; font-size: 13px;
   letter-spacing: 0.06em; text-transform: uppercase; color: var(--blue-deep);
 }
+/* A definition of more than one paragraph (the Jump Point one is two, from
+   p.32). Spans, because the popover lives inside a <p> and a block element
+   there is invalid HTML that the parser would split the paragraph on. */
+.ltp-gloss-p { display: block; }
+.ltp-gloss-p + .ltp-gloss-p { margin-top: 8px; }
 .ltp-gloss-d {
   display: block;
   font-family: var(--sans); font-size: 16px; line-height: 1.45; color: var(--ink-2);
@@ -7749,6 +7770,7 @@ main.play-body .roster-section::before { content: none; }
   body:is([data-view="learn"], [data-view="rules"]) { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
   /* The header is one row shorter without the strip, so the offset drops. */
   .ltp-sec { scroll-margin-top: 74px; }
+  .ltp-pick { --ltp-pick-top: 74px; }
 }
 
 @media (max-width: 560px) {
@@ -7791,6 +7813,7 @@ main.play-body .roster-section::before { content: none; }
      must clear the shared WarLore footer). */
   body:is([data-view="learn"], [data-view="rules"]) { padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px)); }
   .ltp-sec { scroll-margin-top: 60px; }
+  .ltp-pick { --ltp-pick-top: 60px; }
 }
 
 /* ---------------------------------------------------- No sideways scrolling

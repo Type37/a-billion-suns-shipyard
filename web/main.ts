@@ -1,5 +1,6 @@
 import { activeList, parseRoute, store } from "./state.ts";
 import { placeHint } from "./hints.ts";
+import { syncLearnPager, isLearnLanding } from "./learn.ts";
 import { MODE_BUILDER_SHAPE } from "../src/types.ts";
 import { render } from "./render.ts";
 import { morphInto } from "./morph.ts";
@@ -448,6 +449,9 @@ function paint(): void {
   // The shared WarLore footer (index.html) lives outside #app, so the CSS that
   // hides it on work screens keys off the body, not off anything render() makes.
   document.body.dataset["view"] = store.getState().route.view;
+  // Learn to Play's first page keeps the WarLore footers; its subpages do not
+  // (style.css, beside the .wlf rules).
+  document.body.toggleAttribute("data-ltp-landing", isLearnLanding(store.getState()));
   placeFleetMenus();
   enhanceNav();
   placeHint();
@@ -549,6 +553,7 @@ function paint(): void {
   animateOpenEraTitles();
   observeDiagrams();
   syncLearnTarget();
+  syncLearnPager();
   // Last: syncLearnTarget may have started a smooth scroll to the top of a new
   // page, and the scroll listener will keep the bar honest on the way there.
   syncLearnProgress();

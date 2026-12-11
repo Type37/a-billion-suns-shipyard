@@ -175,6 +175,16 @@ const GLOSSARY: [string, string][] = [
     "battlegroup",
     "The units you drag together for a single activation, to a Combined Mass of 10. Battlegroups are temporary formations and only exist during that activation.",
   ],
+  // NOT a summary like the three above: p.32's own "Jump points" box, verbatim.
+  // It was a headed section under the Jump Phase's A/B/C picker, which put it
+  // under whichever card was open, so it read as part of Jump In. Jet,
+  // 2026-12-11: "have the jump points instead be a mouseover/tooltip thingy",
+  // with this text as the tooltip. Being in the glossary also means the first
+  // mention of a jump point on every other page carries it.
+  [
+    "jump point",
+    `<span class="ltp-gloss-p">A Jump Point is represented on the tabletop by a token approximately 1&rdquo; in diameter. You could use a gaming gem, a coin or a token. All measurements to and from jump points are from its centrepoint, so the exact size isn&rsquo;t important.</span><span class="ltp-gloss-p">The number of Jump Points you start the game with is determined by the era of play, and sometimes by the mission.</span>`,
+  ],
 ];
 
 /**
@@ -383,10 +393,14 @@ const cmdCard = (name: string, text: string): string => `
  * this app. Each action now gets its section, headed by the boxed rule so the
  * thing you look up mid-game is the first thing on it.
  */
+// The card's name IS the section heading. Each action used to have an h3 over
+// its card saying the same word ("Open Fire" over "Open Fire [action]"), and
+// Jet cut it, 2026-12-11: "cut down on this duplication". An h3 here keeps the
+// page's outline for screen readers and the heading-to-heading jump.
 const actionCard = (name: string, text: string): string => `
-  <div class="ltp-cmds ltp-cmds-inline">
+  <div class="ltp-cmds ltp-cmds-inline ltp-cmds-action">
     <div class="ltp-cmd ltp-cmd-action">
-      <p class="ltp-cmd-name">${escapeHtml(name)} <span class="ltp-cmd-cost">action</span></p>
+      <h3 class="ltp-cmd-name">${escapeHtml(name)} <span class="ltp-cmd-cost">action</span></h3>
       <p class="ltp-cmd-text">${massGlyphs(text)}</p>
     </div>
   </div>`;
@@ -1053,8 +1067,11 @@ function turnPicker(): string {
       name: "Pass",
       body: `${learnDiagram("pass")}
         ${quote(
-          // p.30, verbatim.
-          `${p("<b>Pass:</b> You take no further turns during this Jump Phase.")}`,
+          // p.30, verbatim. "Once all players have passed" sat under the whole
+          // picker until Jet moved it here, 2026-12-11: it is the end of the
+          // Pass rule, and under the picker it showed beneath Jump In too.
+          `${p("<b>Pass:</b> You take no further turns during this Jump Phase.")}
+           ${p("Once all players have passed, the Jump Phase ends.")}`,
         )}`,
     },
   ];
@@ -1094,18 +1111,7 @@ function sectionJump(): string {
       `${p("The units in your Fleet start the game in Reserve and must be jumped into the combat zone via jump point during the Jump Phase.")}
        ${p("In the Jump Phase, players take turns, clockwise from the player with Initiative. On your turn, you do one of the following:")}`,
     )}
-    ${turnPicker()}
-    ${quote(
-      // p.30, verbatim.
-      p("Once all players have passed, the Jump Phase ends."),
-    )}
-
-    ${h(3, "Jump points")}
-    ${quote(
-      // p.32, verbatim.
-      `${p("A Jump Point is represented on the tabletop by a token approximately 1&rdquo; in diameter. You could use a gaming gem, a coin or a token. All measurements to and from jump points are from its centrepoint, so the exact size isn&rsquo;t important.")}
-       ${p("The number of Jump Points you start the game with is determined by the era of play, and sometimes by the mission.")}`,
-    )}`;
+    ${turnPicker()}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -1130,7 +1136,7 @@ export const TACTICAL_SUBS: { id: string; label: string; short: string }[] = [
   { id: "select", label: "Drag to Select a battlegroup", short: "Select" },
   { id: "move", label: "Movement Step", short: "Move" },
   { id: "passive", label: "Passive Attacks Step", short: "Passive" },
-  { id: "action", label: "Action Step", short: "Act" },
+  { id: "action", label: "Action Step", short: "Action" },
 ];
 
 const TACTICAL_PAGES: Record<string, () => string> = {
@@ -1165,7 +1171,7 @@ const TACTICAL_PAGES: Record<string, () => string> = {
     )}
     ${learnDiagram("drag-select")}
 
-    ${h(3, "An activation, step by step")}
+    ${h(3, "Step By Step Activation")}
     ${quote(
       // p.35, verbatim.
       `<p>When you activate a battlegroup, you activate all the units in that battlegroup, completing each step with all units before starting the next step:</p>
@@ -1358,10 +1364,8 @@ const TACTICAL_PAGES: Record<string, () => string> = {
           and printing both put the same sentence on screen twice, four
           centimetres apart, in two different typefaces. Open Fire's expansion
           is ONLY that restatement, so it has no prose under its card at all. */ ""}
-    ${h(3, "Open Fire")}
     ${actionCard("Open Fire", "Attack with all this ship&rsquo;s weapon systems.")}
 
-    ${h(3, "Scan")}
     ${actionCard("Scan", "Scan a single object or ship within 3&rdquo; or collect any/all Free-floating asset tokens within 3&rdquo;.")}
     ${quote(
       // p.39, verbatim, less the opening restatement. The last two paragraphs
@@ -1372,7 +1376,6 @@ const TACTICAL_PAGES: Record<string, () => string> = {
        ${p("When you use the Scan action to collect Free-floating asset tokens, all the ships in the unit do that (and cannot scan other things). You collect any or all asset tokens within 3&rdquo; of the unit.")}`,
     )}
 
-    ${h(3, "Scramble Squadrons")}
     ${actionCard(
       "Scramble Squadrons",
       "Select one Mass 0 unit carried by the unit and deploy it wholly within 6&rdquo;. The scrambled unit takes one action and then receives an Activated token.",
@@ -1389,7 +1392,6 @@ const TACTICAL_PAGES: Record<string, () => string> = {
        ])}`,
     )}
 
-    ${h(3, "Jump Hop")}
     ${actionCard(
       "Jump Hop",
       "If all the ships in this unit are within 6&rdquo; of a friendly Jump Point, remove all the ships in this unit from play and set them up within 6&rdquo; of a friendly Jump Point in another Sector.",
@@ -1403,7 +1405,6 @@ const TACTICAL_PAGES: Record<string, () => string> = {
       p("Jump Hop is exclusively for Jumping between sectors. In a game with only a single Sector (such as Combat Training), the Jump Hop action is of no use."),
     )}
 
-    ${h(3, "Jump Out")}
     ${actionCard(
       "Jump Out",
       "If all the ships in this unit are within 6&rdquo; of a friendly Jump Point, remove all the ships in this unit from play and place them into your Reserves area.",
@@ -1479,7 +1480,8 @@ function damageTable(): string {
 
 function sectionEnd(): string {
   return `
-    ${h(3, "The End Phase")}
+    ${/* No "The End Phase" h3 here: the page title above already says End
+          Phase. Cut with the action headings, 2026-12-11. */ ""}
     ${quote(
       // p.31, verbatim.
       `<p>In the End Phase:</p>
@@ -1670,7 +1672,7 @@ function progressBar(at: number, of: number): string {
 }
 
 const pagerBtn = (dir: "prev" | "next", t: Stop): string => `
-  <a class="ltp-pager-btn ltp-pager-${dir}" href="${t.href}">
+  <a class="ltp-pager-btn ltp-pager-${dir}" href="${t.href}" data-page-name="${escapeHtml(t.label)}">
     ${dir === "prev" ? icon("chevronLeft", 16) : ""}
     <span class="ltp-pager-txt">
       <span class="ltp-pager-dir">${dir === "prev" ? "Previous" : "Next"}</span>
@@ -1678,6 +1680,61 @@ const pagerBtn = (dir: "prev" | "next", t: Stop): string => `
     </span>
     ${dir === "next" ? icon("chevronRight", 16) : ""}
   </a>`;
+
+/**
+ * Previous and Next walk the Jump Phase's A/B/C cards before they leave the
+ * page. Jet, 2026-12-11: "the next should actually go to the next subphase ...
+ * when on jump point the next button should go to the jump in." So on Open a
+ * Jump Point, Next shows Jump In; on Jump In it shows Pass; only on Pass does it
+ * go on to the next page. Previous walks back the same way.
+ *
+ * The picker is radios with no store state (see turnPicker), so this is DOM
+ * work too: check the neighbouring radio, bring the cards into view, and relabel
+ * both buttons. Returns false when there is no card to step to, and the link
+ * then navigates as normal.
+ */
+function pickerRadios(): HTMLInputElement[] {
+  return [...document.querySelectorAll<HTMLInputElement>(".ltp-pick-radio")];
+}
+
+export function stepLearnPicker(btn: HTMLElement): boolean {
+  const radios = pickerRadios();
+  const i = radios.findIndex((r) => r.checked);
+  const j = i + (btn.classList.contains("ltp-pager-next") ? 1 : -1);
+  if (i < 0 || j < 0 || j >= radios.length) return false;
+  radios[j]!.checked = true;
+  syncLearnPager();
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelector(".ltp-pick")?.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+  return true;
+}
+
+/** Relabel Previous and Next for the card that is open. Also run after every
+ *  paint, because morphing puts the rendered page names back. */
+export function syncLearnPager(): void {
+  const radios = pickerRadios();
+  const i = radios.findIndex((r) => r.checked);
+  const name = (k: number): string | undefined => {
+    const r = radios[k];
+    return r ? document.querySelector(`.ltp-pick-tab[for="${r.id}"] .ltp-pick-n`)?.textContent ?? undefined : undefined;
+  };
+  for (const [sel, k] of [[".ltp-pager-prev", i - 1], [".ltp-pager-next", i + 1]] as const) {
+    const btn = document.querySelector<HTMLElement>(sel);
+    const label = btn?.querySelector(".ltp-pager-name");
+    if (!btn || !label) continue;
+    const want = (i >= 0 && name(k)) || btn.dataset["pageName"] || "";
+    if (label.textContent !== want) label.textContent = want;
+  }
+}
+
+/** The first page of Learn to Play, the only one that carries the WarLore
+ *  footer (Jet, 2026-12-11: it "doesn't belong on these learn to play
+ *  subpages, just on that landing"). */
+export function isLearnLanding(state: AppState): boolean {
+  if (state.route.view !== "learn") return false;
+  const tab = state.route.tab;
+  return !tab || tab === LEARN_TABS[0]!.id || !LEARN_TABS.some((t) => t.id === tab);
+}
 
 export function learnView(state: AppState): string {
   const root = state.route.view === "rules" ? "#/rules" : "#/learn";

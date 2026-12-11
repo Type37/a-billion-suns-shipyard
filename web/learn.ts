@@ -498,7 +498,8 @@ function eraAccordion(e: EraCard, first: boolean): string {
       ${icon("chevronDown", 20, "ltp-era-chev")}
     </summary>
     <div class="ltp-era-body">
-      <h3 class="nfd-title nfd-title--${e.key} ltp-era-title" data-anim-title data-era="${e.key}" data-title="${escapeHtml(e.name)}">${escapeHtml(e.name)}</h3>
+      ${/* No second era name here: the fold's own head already says it.
+            Cut 2026-12-11 with Jet ("let's cut the things you suggested"). */ ""}
       <p class="ltp-era-tagline">${e.tagline}</p>
       ${e.body.map((b) => `<p class="ltp-p">${b}</p>`).join("")}
       ${e.cool ? cool(`<p>${e.cool}</p>`) : ""}

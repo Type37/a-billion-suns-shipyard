@@ -15,7 +15,7 @@ import { creditsGlyph, MASS_MARK } from "./icons.ts";
  * across the twelve factions, plus Junkspace and the training fleet), but they
  * have to be safe for custom factions too, where the name can be anything:
  *
- *   already plural   Buffalo Heavy Bombers, Rapter Assault Fighters - left alone
+ *   already plural   Buffalo Heavy Bombers, Raptor Assault Fighters - left alone
  *   -fish            Dragonfish, Viperfish - English does not pluralise these
  *   consonant + y    Anvil-Class Auto-Foundry -> Auto-Foundries
  *   sibilant endings Box -> Boxes. Note this tests the last TWO letters, so

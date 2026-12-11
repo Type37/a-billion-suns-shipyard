@@ -51,9 +51,9 @@ function cmdGainDiagram(): string {
       </g>
     </g>`;
   return `
-  <svg class="learn-dg" viewBox="0 0 320 116" role="img"
+  <svg class="learn-dg" viewBox="0 44 320 72" role="img"
        aria-label="Gaining CMD tokens: at the start of the round you take the number of command tokens your faction gives you.">
-    ${LABEL(160, 18, "Take your CMD tokens", "dg-title")}
+    <!-- No title: Jet cut the diagram titles that repeated a tab or heading, 2026-12-11. The viewBox starts where the drawing does. -->
     ${token(1, 92)}${token(2, 128)}${token(3, 164)}${token(4, 200)}${token(5, 236)}
     <!-- Jet's wording, 2026-12-11: it replaced "Your faction says how many". -->
     ${LABEL(160, 104, "You get a number based on your CHOSEN FACTION.", "dg-measure-text")}
@@ -103,9 +103,9 @@ function initiativeDiagram(): string {
  */
 function jumpPointDiagram(): string {
   return `
-  <svg class="learn-dg" viewBox="0 0 320 178" role="img"
+  <svg class="learn-dg" viewBox="0 26 320 152" role="img"
        aria-label="Opening a Jump Point: take a token from your supply and place it into play, anywhere you like on any table, as long as it is more than nine inches from a planetoid.">
-    ${LABEL(160, 16, "Open a Jump Point", "dg-title")}
+    <!-- No title: Jet cut the diagram titles that repeated a tab or heading, 2026-12-11. The viewBox starts where the drawing does. -->
 
     <!-- The 9" gravity well, drawn to the same scale as everything else (one
          unit = 4px, so 9" is 36px against a 1" token). It is here because
@@ -170,9 +170,9 @@ function passDiagram(): string {
       </g>
     </g>`;
   return `
-  <svg class="learn-dg" viewBox="0 0 320 186" role="img"
+  <svg class="learn-dg" viewBox="0 22 320 164" role="img"
        aria-label="Passing: you take no further turns this Jump Phase. Play carries on clockwise without you, and when everyone has passed the phase ends.">
-    ${LABEL(160, 18, "Pass", "dg-title")}
+    <!-- No title: Jet cut the diagram titles that repeated a tab or heading, 2026-12-11. The viewBox starts where the drawing does. -->
     <!-- Everything that loops sits inside dg-glitch, which fades out, sits
          empty and fades back in at the end of each cycle (it was a fifth of a
          second of tearing until Jet asked for a more obvious reset, 2026-12-11;
@@ -238,9 +238,9 @@ function jumpInDiagram(): string {
   const B: [number, number] = [204, 112];
   const C: [number, number] = [180, 138];
   return `
-  <svg class="learn-dg" viewBox="0 0 320 206" role="img"
+  <svg class="learn-dg" viewBox="0 34 320 172" role="img"
        aria-label="Jumping in: deploy all the ships of one unit within six inches of a friendly jump point, and in coherence - every ship within six inches of every other ship in its unit.">
-    ${LABEL(160, 17, "Jump In a unit", "dg-title")}
+    <!-- No title: Jet cut the diagram titles that repeated a tab or heading, 2026-12-11. The viewBox starts where the drawing does. -->
     <circle class="dg-range" cx="${JP[0]}" cy="${JP[1]}" r="68"/>
     <g class="dg-jumppoint dg-jp-sm" transform="translate(${JP[0]} ${JP[1]})">
       <circle class="dg-jp-core" r="6"/>
@@ -715,7 +715,7 @@ function actionDiagram(): string {
   const dice = ROLLS.map(([v, hit], i) => die(i + 1, 88 + i * 48, DICE_Y, v, hit)).join("");
 
   return `
-  <svg class="learn-dg" viewBox="0 0 320 176" role="img"
+  <svg class="learn-dg" viewBox="0 20 320 156" role="img"
        aria-label="Action Step: take one action. Open Fire attacks with every weapon system. Your ship of Silhouette 3 fires at an enemy of Silhouette 4: a ship's Silhouette is the highest roll on an attack die that counts as a hit, so of the four dice rolled - 2, 4, 5 and 6 - the 2 and the 4 hit and the 5 and the 6 miss.">
     <style>
       .learn-dg .dgof-die rect { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; }
@@ -734,7 +734,7 @@ function actionDiagram(): string {
       .learn-dg .dgof-beam { stroke-dasharray: 160; }
     </style>
 
-    ${LABEL(160, 15, "Take one Action — here, Open Fire", "dg-title")}
+    <!-- No title: Jet cut the diagram titles that repeated a tab or heading, 2026-12-11. The viewBox starts where the drawing does. -->
 
     <g transform="translate(66 58)">
       <path class="dg-arc-fill dg-arc-pri" d="M0 0 L74 -31 L74 31 Z"/>
@@ -857,7 +857,7 @@ function gravityWellDiagram(): string {
   return `
   <svg class="learn-dg" viewBox="0 0 320 190" role="img"
        aria-label="Gravity Well: no jump point may be placed, and no jumping may happen, within nine inches of a planetoid.">
-    ${LABEL(160, 15, 'Gravity Well — 9" around a Planetoid', "dg-title")}
+    ${LABEL(160, 15, 'Gravity Well, 9" around a Planetoid', "dg-title")}
     <g transform="translate(150 104)">
       <circle class="dg-well" r="${9 * IN}"/>
       <circle class="dg-planetoid" r="17"/>

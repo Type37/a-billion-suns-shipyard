@@ -506,6 +506,10 @@ function footer(): string {
       <span class="gif-title">A Billion Suns</span>
       <span>by <a href="https://planetsmashergames.com/a-billion-suns/" target="_blank" rel="noopener">Mike Hutchinson</a>, Osprey Games</span>
       <a href="./ABS-2E-Quick-Reference.pdf" target="_blank" rel="noopener">${icon("scroll", 13)} Quick Reference</a>
+      <!-- Planet Smasher's own free factions sheet: every faction's ships,
+           rule and personnel, and the Training Fleet. Jet, 2026-12-11: "we
+           should link to it too". -->
+      <a href="https://planetsmashergames.com/abs-factions" target="_blank" rel="noopener">${icon("scroll", 13)} Factions Reference</a>
       <!-- The game's community, on every page. It was one row in Learn to Play's
            list of places to buy spaceships, which is neither where it belongs
            nor the only page somebody might want it from. -->

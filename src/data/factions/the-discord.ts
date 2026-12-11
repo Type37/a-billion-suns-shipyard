@@ -27,7 +27,9 @@ export const THE_DISCORD: Faction = {
       primary: [], auxiliary: [w("Blasters", 2, "D6", 0, 6)], utilityBays: false, cost: 8 },
     { id: "cobra-starfighter-wing", name: "Cobra Starfighter Wing", mass: 0, thrust: 6, silhouette: 3, shields: 1,
       primary: [], auxiliary: [w("Turbo Blasters", 4, "D6", 0, 6)], utilityBays: false, cost: 12 },
-    { id: "rapter-assault-fighters", name: "Rapter Assault Fighters", mass: 0, thrust: 6, silhouette: 3, shields: 2,
+    // "Raptor", per Planet Smasher's factions sheet (planetsmashergames.com/abs-factions,
+    // p.9). The id keeps the old spelling so saved fleets still find the ship.
+    { id: "rapter-assault-fighters", name: "Raptor Assault Fighters", mass: 0, thrust: 6, silhouette: 3, shields: 2,
       primary: [w("Ion Torpedoes", 1, "D8", 6, 12)], auxiliary: [w("Auto Blasters", 1, "D6", 0, 6)], utilityBays: false, cost: 15 },
     { id: "buffalo-heavy-bombers", name: "Buffalo Heavy Bombers", mass: 0, thrust: 4, silhouette: 4, shields: 2,
       primary: [w("Torpedoes", 1, "D10", 6, 12)], auxiliary: [], utilityBays: false, cost: 10 },

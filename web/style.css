@@ -11,15 +11,13 @@
 /* All faces are self-hosted (woff2, ./fonts), so nothing renders-blocks on a
    third-party CDN and a cold visitor arriving from a shared fleet link gets the
    real type on first paint. Weights are exactly the ones the app uses, no more:
-   Oxanium 200-800 (display), Libre Franklin 400-800 + italics (interface),
+   Archivo 600-900 (display), Libre Franklin 400-800 + italics (interface),
    Spectral 400/600 + italic (rules prose and flavour). All three are OFL.
    font-display: swap everywhere - a flash of fallback beats invisible text. */
-/* Oxanium (Severin Meyer, OFL), the face the official Second Edition Quick Start
-   Rules set their headings and body in. It replaced Archivo as --display in
-   December 2026 (Jet). One variable file per subset, 200 to 800: anything that
-   asks for 900 gets 800. */
-@font-face { font-family: "Oxanium"; src: url("./fonts/oxanium-latin-var.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Oxanium"; src: url("./fonts/oxanium-latin-ext-var.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Archivo"; src: url("./fonts/archivo-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("./fonts/archivo-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("./fonts/archivo-800.woff2") format("woff2"); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("./fonts/archivo-900.woff2") format("woff2"); font-weight: 900; font-style: normal; font-display: swap; }
 
 @font-face { font-family: "Libre Franklin"; src: url("./fonts/libre-franklin-regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Libre Franklin"; src: url("./fonts/libre-franklin-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
@@ -135,7 +133,7 @@
      every ground one of these sits on. --hair-soft stays a rule, never ink. */
   --ink-off: #8d8d8d;
 
-  --display: "Oxanium", "Libre Franklin", Arial, sans-serif;
+  --display: "Archivo", "Libre Franklin", Arial, sans-serif;
   --sans: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
   /* Condensed face for dense labels (stat chips) and for names that run long
      in a fixed column (HVPs), so a word costs little width. Bundled, so it is
@@ -290,7 +288,7 @@
 .segment button, .limit-input, .stepper-count, .gb-figure {
   font-variant-numeric: tabular-nums;
 }
-/* Prominent money/quantity figures share one voice (--display, Oxanium) everywhere they
+/* Prominent money/quantity figures share one voice (Archivo) everywhere they
    appear: roster, catalogue, dock, and compendium. */
 .cell-num, .comp-cost { font-family: var(--display); }
 
@@ -810,17 +808,6 @@ button { font-family: inherit; }
    BATTLES, on the brand teal. Compact so the index sits near the fold. */
 .nameplate { background: var(--color-brand); color: #fff; border-bottom: 3px solid var(--red); }
 .nameplate-inner { max-width: var(--shell); margin: 0 auto; padding: clamp(24px, 3vw, 40px) clamp(16px, 4vw, 40px) clamp(16px, 3vw, 32px); }
-.wordmark-hero { display: flex; flex-direction: column; }
-.wm-edition { font-family: var(--display); font-weight: 600; font-size: clamp(11px, 2.4vw, 17px); letter-spacing: 0.52em; text-transform: uppercase; color: #bcd0f2; padding-left: 0.52em; margin-bottom: 8px; }
-/* The delta-A is a clean, upright equilateral triangle (SVG apex centred at
-   x=52 of 104), not slanted and with no crossbar. An earlier version skewed the
-   whole lockup to match the official oblique wordmark; the upright delta was
-   chosen deliberately instead and is the one to keep. */
-.wm-lockup { display: flex; align-items: center; font-family: var(--display); font-weight: 900; font-size: clamp(40px, 9.5vw, 104px); line-height: 0.82; text-transform: uppercase; letter-spacing: -0.02em; }
-.wm-delta { height: 0.86em; width: auto; margin-right: 0.04em; color: #fff; flex-shrink: 0; }
-.wm-suns { color: transparent; -webkit-text-stroke: 2.5px #fff; margin-left: 0.06em; }
-.wm-tag { font-family: var(--display); font-weight: 600; font-size: clamp(10px, 2.1vw, 16px); letter-spacing: 0.38em; text-transform: uppercase; color: #d6e2f6; padding-left: 0.38em; margin-top: 12px; }
-
 /* First-run tutorial nudge: a bordered callout with a red index tick, not a
    floating toast. Retires itself after the second visit. */
 /* Vertically centred now that the body is a single line - flex-start left the
@@ -3116,8 +3103,6 @@ button { font-family: inherit; }
      session: on a phone it folds to a single compact line so the index sits
      near the top of the fold instead of 43% down the screen. */
   .nameplate-inner { padding: 12px clamp(16px, 4vw, 40px); }
-  .wm-edition, .wm-tag { display: none; }
-  .wm-lockup { font-size: 28px; }
 
   /* On a phone the one-line header wraps; keep the budget from forcing a huge
      gap and let the faction shrink. */
@@ -7839,11 +7824,10 @@ main.play-body .roster-section::before { content: none; }
 .au-species-pick cds-button::part(button) { width: 100%; max-width: none; padding-inline: 8px; justify-content: center; }
 .au-card-wrap.is-picking { background: var(--blue-wash); }
 
-/* The lockup at bar size (WM_DELTA in render.ts). The banner version is
-   gone; this is the only title now. */
-.wm-lockup.wm-bar { font-size: 28px; line-height: 1; letter-spacing: -0.01em; }
-.wm-bar .wm-suns { -webkit-text-stroke: 1.2px #fff; }
-@media (max-width: 760px) { .wm-lockup.wm-bar { font-size: 22px; } .wm-bar .wm-suns { -webkit-text-stroke: 1px #fff; } }
+/* The wordmark at bar size (WORDMARK in render.ts): white, as the logo sits
+   on the Quick Start Rules' teal band. */
+.wm-logo { display: block; height: 24px; width: auto; color: #fff; flex-shrink: 0; }
+@media (max-width: 760px) { .wm-logo { height: 19px; } }
 
 /* Guns (gunLines in render.ts): one line per weapon, arc glyph first. */
 /* Glyph column, then one run of text: the name and its dice wrap together
@@ -7933,9 +7917,14 @@ main.play-body .roster-section::before { content: none; }
 /* The builder header on Carbon (factionSelect, eraSelect, fleetMenu in
    render.ts). One row on a wide screen: emblem and name, faction, era, then
    the Actions menu at the far right. On a phone the Actions menu joins the name
-   on the first row and the two pickers split the second row evenly: a Carbon
-   select spends 64px on padding and its chevron, so three controls on one
-   360px row cut "Age of Unity" to "A." and the faction to nothing. */
+   on the first row and the two pickers share the rows below: a Carbon select
+   spends 64px on padding and its chevron, so three controls on one 360px row
+   cut "Age of Unity" to "A." and the faction to nothing.
+   Splitting one row evenly was not enough either: at 360px each half is about
+   150px and "Armageddon" showed as "Armagedd..." (December 2026, caught on a
+   360px Android screenshot). A native select cannot wrap its text, so the
+   pickers wrap instead: each wants 16rem, and when two will not fit side by
+   side each gets its own full-width row. */
 .sy-head > .sy-id { flex: 1 1 320px; }
 .sy-head > .sy-fac { flex: 0 1 28rem; flex-wrap: nowrap; gap: 8px; min-width: 0; }
 .sy-head > .hdr-menu { margin-left: auto; flex: none; }
@@ -7943,8 +7932,8 @@ cds-select.hdr-select { flex: 1 1 0; min-width: 10rem; }
 @media (max-width: 760px) {
   .sy-head > .sy-id { order: 1; flex: 1 1 0; }
   .sy-head > .hdr-menu { order: 2; margin-left: 0; }
-  .sy-head > .sy-fac { order: 3; flex: 1 1 100%; }
-  cds-select.hdr-select { min-width: 0; }
+  .sy-head > .sy-fac { order: 3; flex: 1 1 100%; flex-wrap: wrap; }
+  cds-select.hdr-select { min-width: 0; flex: 1 1 16rem; }
 }
 cds-overflow-menu.hdr-menu { width: var(--tap); height: var(--tap); }
 
@@ -8807,7 +8796,7 @@ cds-overflow-menu.glr-menu { border: none; }
 }
 
 /* 2. Hierarchy: section heads one step above card titles (they were the same
-   size). Section 22 Oxanium, card titles 18 semibold; 32 above a section, 16
+   size). Section 22 Archivo, card titles 18 semibold; 32 above a section, 16
    below. */
 .solo-outfit .roster-section, .solo-outfit .catalog-title {
   font: 600 22px/1.25 var(--display); margin: 32px 0 16px;

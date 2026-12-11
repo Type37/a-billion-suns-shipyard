@@ -117,9 +117,9 @@ export interface Faction {
   emblemImage?: string;
   /** Optional icon-library id (see web/emblems.ts). */
   emblemLib?: string;
-  /** Optional tint for a vector (SVG) emblem: ink, blue, or red. */
-  emblemColor?: "ink" | "blue" | "red";
-  /** Optional background colour behind the emblem (works for any sigil). */
+  // No emblemColor (a tint for vector marks) or emblemBg (a coloured ground):
+  // both were dropped. Factions saved with them still load; the extra fields
+  // are carried along unread.
   /** When true, every unit in a fleet must declare a species (Alliance only). */
   requiresSpecies?: boolean;
   /**

@@ -121,9 +121,9 @@ export interface SavedList {
   emblemImage?: string;
   /** Optional icon-library id (see emblems.ts). Used when no upload is set. */
   emblemLib?: string;
-  /** Optional tint for a vector (SVG) library mark: ink, blue, or red. */
-  emblemColor?: "ink" | "blue" | "red";
-  /** Optional background colour behind the emblem (works for any sigil). */
+  // No emblemColor (a tint for vector marks) or emblemBg (a coloured ground):
+  // both were dropped. Fleets saved with them still load; the extra fields are
+  // carried along unread.
   /** Hypergrowth only: lift the credits cap on the Shipyard. Default false. */
   unlimitedShipyards?: boolean;
   fleet: Fleet;
@@ -370,7 +370,6 @@ export interface SavedOutfit {
   emblem: string;
   emblemImage?: string;
   emblemLib?: string;
-  emblemColor?: "ink" | "blue" | "red";
   ships: OutfitShip[];
   /** Remaining Debt in ¢k. Clearing it wins the campaign. */
   debtK: number;
@@ -394,9 +393,10 @@ export interface SavedOutfit {
   /** Freeform perk tracking: which perk each pilot has taken. */
   /** `game` is the logged game a perk was granted after, so taking it back can return it to that game's budget. Older perks have none. */
   perks: { shipId: string; perk: string; game?: number }[];
-  /** Live game tracking. */
-  alertLevel: number;
-  round: number;
+  // No `alertLevel` or `round` here any more. They were the live game's
+  // counters before `game` (SoloGame.alert and SoloGame.round) replaced them,
+  // and were still written after nothing read them. Outfits saved with them
+  // still load; the two fields are carried along unread.
   /**
    * The eight Blip markers, in the order they were shuffled into (p.197).
    *
@@ -411,7 +411,7 @@ export interface SavedOutfit {
    * use this as my tracker"). Started from the Play tab, cleared when the game
    * is logged. Everything the rules ask you to count lives here so the table
    * does not have to: the Round, the Alert Level, CMD tokens, every ship's HP
-   * and where it is, the tokens it carries, the three Jobs and what they pay.
+   * and where it is, and the tokens it carries.
    */
   game?: SoloGame;
   /**
@@ -526,8 +526,6 @@ const ONBOARDING_KEY = "abs2.onboarding.v1";
 export interface Onboarding {
   /** How many times the app has been opened. */
   visits: number;
-  /** True once the tutorial suggestion has been dismissed or acted on. */
-  tutorialsDismissed: boolean;
   /**
    * True once the visit-5 examples coachmark has been answered either way, so
    * it is never shown twice. Whether the examples are actually IN this browser
@@ -543,7 +541,6 @@ export function loadOnboarding(): Onboarding {
   const o = read<Partial<Onboarding>>(ONBOARDING_KEY, {});
   return {
     visits: o.visits ?? 0,
-    tutorialsDismissed: o.tutorialsDismissed ?? false,
     examplesDismissed: o.examplesDismissed ?? false,
     toursSeen: Array.isArray(o.toursSeen) ? o.toursSeen : [],
   };

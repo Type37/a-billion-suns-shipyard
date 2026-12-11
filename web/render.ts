@@ -375,11 +375,8 @@ interface EmblemFields {
   emblem?: string;
   emblemImage?: string;
   emblemLib?: string;
-  emblemColor?: string;
 }
 
-// The bare sigil: a tinted vector (SVG + chosen colour, painted via CSS mask),
-// or the shared emblemMark for uploads / raster marks / built-in glyphs.
 /**
  * A faction's rule and its two per-round numbers, as one block: the rule on the
  * left, Initiative over CMD / round on the right.
@@ -430,6 +427,9 @@ function factionRuleBlock(f: Faction, size: "full" | "compact" = "full", showIni
   </div>`;
 }
 
+// The bare sigil: an uploaded picture, else a library mark, else a built-in
+// glyph, all drawn by the shared emblemMark. No tint: the CSS-mask colouring of
+// vector marks and the emblemColor that chose it are gone.
 function renderSigil(e: EmblemFields, size: number, cls = ""): string {
   // imageSrc resolves an uploaded picture; a library mark is already a URL and
   // passes straight through it. See image-store.ts for the reference format.
@@ -442,7 +442,7 @@ function renderSigil(e: EmblemFields, size: number, cls = ""): string {
  * There used to be an optional coloured ground here - pick Ink/Blue/Red/Steel/
  * Sand and the mark sat on a tile of it, shrunk to 72% to leave a border. It is
  * gone, along with the swatch row that set it. Emblems are round now (see
- * .emblem-round in style.css), and a round mark on a round tile is a mark with a
+ * .emblem-img in style.css), and a round mark on a round tile is a mark with a
  * ring of paint around it for no reason: the shape already separates the emblem
  * from whatever it sits on, which is the whole job a ground was doing. Marks
  * with their own solid ground - most of the circles/ set arrives that way - keep
@@ -531,7 +531,8 @@ function toast(state: AppState): string {
 // Cut entirely in the October 2026 phone review. The sentence pointed at the
 // Learn to Play row sitting directly beneath it, its close X was a 16px glyph,
 // and it pushed the whole index down for the first three visits. The row says
-// it already.
+// it already. Its dismissed flag (onboarding.tutorialsDismissed) outlived it
+// until December 2026; a stored one from an older build is ignored on load.
 
 // ---------------------------------------------------------------------------
 // Home hub: decide what you want to do (Dropfleet-builder mental model)
@@ -1997,7 +1998,6 @@ function outfitPrintView(state: AppState): string {
     emblem: o.emblem,
     emblemImage: o.emblemImage,
     emblemLib: o.emblemLib,
-    emblemColor: o.emblemColor,
     fleet: {
       name: o.name || "Unnamed outfit",
       factionId: "junkspace",
@@ -2096,7 +2096,6 @@ function printView(
   const era = MODE_ERA[list.mode];
   const opts = state.ui.print ?? DEFAULT_PRINT;
   const paper = PAPER[opts.paper] ?? PAPER.letter;
-  const excluded = new Set(opts.excluded ?? []);
   // Shipyard-shape modes (Hypergrowth, Management Training) don't bring a
   // fixed pre-built roster to the table (p.122): the printed sheet is a
   // shopping catalogue of what's in the Shipyard, requisitioned piecemeal
@@ -2191,9 +2190,8 @@ function printView(
     : "";
 
   const unitNames = unitDisplayNames(list.fleet.units, faction, customs);
-  // Units the player has dropped from this printout (still in the fleet).
   // Lightest Mass first, matching the builder and the book's ship-class tables.
-  const printUnits = unitsByMass(list.fleet.units, faction, customs).filter((u) => !excluded.has(u.id));
+  const printUnits = unitsByMass(list.fleet.units, faction, customs);
 
   // HVP ride a unit, and they MOVE: the benefit applies only while an in-play
   // unit carries the token, the token drops as free-floating salvage when the
@@ -2579,12 +2577,6 @@ function printView(
         <cds-button has-main-content kind="primary" size="lg" class="btn" data-action="do-print">Print${icon("print", 17).replace("<svg ", '<svg slot="icon" ')}</cds-button>
       </div>
     </div>
-    ${
-      excluded.size
-        ? `<p class="print-excluded-note">${excluded.size} ${excluded.size === 1 ? "unit is" : "units are"} left out of this printout. <button class="linklike" data-action="print-include-all">Put them back</button></p>`
-        : ""
-    }
-
     <div class="sheet-viewport">
     <article class="sheet ${list.mode === "junkspace" ? "is-solo" : ""}" data-print-sheet data-paper-label="${paper.label}" style="--page-w:${paper.w}px;--page-h:${paper.h}px">
       <header class="sheet-head">
@@ -4788,7 +4780,7 @@ function learnClassicView(state: AppState): string {
 }
 
 // The unified emblem picker (Option B): a single "Choose emblem" button in the
-// builder, foundry, and solo opens this one modal. The Library / Upload / Colour
+// builder, foundry, and solo opens this one modal. The Library / Upload
 // tabs and Random / Remove actions dispatch to the existing per-context emblem
 // actions, which resolve their own target (active list / faction / outfit), so
 // the modal only needs to know which target it's editing to pick action names.
@@ -4804,7 +4796,6 @@ function emblemModal(state: AppState): string {
     upA: string;
     rndA: string;
     clrA: string;
-    currentColor?: string;
   }
   let cfg: Cfg | undefined;
   if (m.target === "list") {
@@ -4818,7 +4809,6 @@ function emblemModal(state: AppState): string {
         upA: "emblem-upload",
         rndA: "random-emblem",
         clrA: "clear-emblem-image",
-        currentColor: l.emblemColor,
       };
   } else if (m.target === "faction") {
     const fid = state.route.view === "foundry" ? state.route.factionId : undefined;
@@ -4832,7 +4822,6 @@ function emblemModal(state: AppState): string {
         upA: "cf-emblem-upload",
         rndA: "cf-random-emblem",
         clrA: "cf-clear-emblem",
-        currentColor: f.emblemColor,
       };
   } else if (m.target === "new-outfit") {
     // The outfit being started in the dialog. It has no id and is not in
@@ -4847,7 +4836,6 @@ function emblemModal(state: AppState): string {
         upA: "no-emblem-upload",
         rndA: "no-random-emblem",
         clrA: "no-clear-emblem",
-        currentColor: d.emblemColor,
       };
   } else if (m.target === "ship") {
     // Ship art in Custom Rules: the same library, upload and crop as every
@@ -4882,15 +4870,13 @@ function emblemModal(state: AppState): string {
         upA: "outfit-emblem-upload",
         rndA: "outfit-random-emblem",
         clrA: "outfit-clear-emblem",
-        currentColor: o.emblemColor,
       };
   }
   if (!cfg) return "";
 
-  // Two tabs, not three. Colour used to be its own tab, which meant picking a
-  // sigil and then colouring it were separate places - you could not see the
-  // mark you were tinting. The colour controls now sit under the grid in the
-  // Library tab, with the live preview in the header above both.
+  // Two tabs, Library and Upload. Colour used to be a third tab, then a row of
+  // controls under the grid; both went with tinting itself, so there is no
+  // colour to pick anywhere now. The grid's selected tile is the preview.
   const tabDefs: Array<[string, string]> = [["library", "Library"], ["upload", "Upload"]];
   const tab = tabDefs.some(([id]) => id === m.tab) ? m.tab : "library";
   const tabBtns = tabDefs

@@ -52,7 +52,7 @@
 :root {
   --paper: #ffffff;
   --ground: #f4f4f4;      /* used sparingly, only to seat white cards */
-  --ink: #161616;
+  --ink: #000000;
   --ink-2: #393939;
   /* Carries most of the app's small labels. #6b7480 passed on white (4.74:1)
      but not on --blue-wash (4.14:1), where plenty of those labels actually sit:
@@ -103,7 +103,7 @@
      value, they do not bounce past it and come back - that bounce is the thing
      that reads as a consumer app rather than a control panel. */
   --ease: cubic-bezier(0.2, 0, 0, 1);
-  --blue: #29706c;
+  --blue: #27706b;
   --blue-deep: #1f5451;
   --blue-wash: #eaf1f0;
   --red: #d25097;
@@ -122,7 +122,7 @@
   --go: #198038;
   --go-wash: #c6fce3;
 
-  --hair: #161616;                 /* full-strength Swiss rule */
+  --hair: #000000;                 /* full-strength Swiss rule */
   --hair-soft: #c6c6c6;            /* quiet divider */
   /* The inert foreground: an unavailable control's label, its glyph and its
      edge. All of these were painted in --hair-soft, which is a divider colour
@@ -157,16 +157,16 @@
      action = primary/interactive, accent = attention/keyline, and the three
      feedback tokens are states. Everything else maps to ink/line/ground. */
   --color-ground: #ffffff;
-  --color-ink: #161616;
-  --color-action: #29706c;
+  --color-ink: #000000;
+  --color-action: #27706b;
   --color-action-strong: #1f5451;
   --color-accent: #d25097;
   --color-feedback-error: #a2191f;
   --color-feedback-warning: #b4520a;
   --color-feedback-ok: #198038;
-  --color-line: #161616;
+  --color-line: #000000;
   /* Brand chrome, from the official Second Edition identity. */
-  --color-brand: #29706c;
+  --color-brand: #27706b;
   --color-brand-deep: #1f5451;
 
   --shell: 1340px;
@@ -227,8 +227,11 @@
      (color/tokens) and @carbon/themes, so Carbon's own controls and ours agree.
      Rebrand: change --blue, --blue-deep, --blue-wash and --red here and the
      --cds-* mapping below carries it into every Carbon component. */
-  /* The 2026 palette (Jet, 1 October): Pine Blue #29706C is the action colour
-     (--blue, white on it 4.55:1), Fuchsia Plum #D25097 the accent (--red, the
+  /* The 2026 palette (Jet, 1 October): Pine Blue is the action colour
+     (--blue). December 2026: it and the ink now take the exact values from
+     the official Second Edition Quick Start Rules, teal #27706B and pure
+     black #000000, where they were #29706C and #161616 (white on the teal
+     measures 5.8:1), Fuchsia Plum #D25097 the accent (--red, the
      keylines and title rules; white text on it fails at 3.37:1, so text on plum
      uses --red-deep #93386A at 5.56:1), Vintage Grape #493548 the secondary
      button, Tropical Mint #70F8BA the success wash (dark text only, 13.8:1 on
@@ -1108,21 +1111,7 @@ button { font-family: inherit; }
 .fleet-name-input::placeholder { color: var(--placeholder); }
 
 
-.emblem-picker { display: flex; gap: 8px; flex-wrap: wrap; }
-.setup-controls .emblem-picker { margin-top: 0; }
-
-/* Collapsed emblem control: one button showing the current mark; the whole
-   picker opens in a popover so it no longer clutters the setup band. */
-.emblem-menu { position: relative; }
 .emblem-current-btn .emblem, .emblem-current-btn .emblem-img { width: 46px; height: 48px; color: var(--blue); }
-.emblem-menu-panel {
-  position: absolute; top: calc(100% + 4px); left: 0; z-index: 40;
-  width: 320px; max-height: 360px; overflow-y: auto;
-  background: var(--paper); border: 1px solid var(--hair); padding: 12px;
-  box-shadow: var(--shadow16);
-}
-.emblem-menu-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-.emblem-menu-panel .lib-cat:first-of-type { margin-top: 0; }
 /* EMBLEMS ARE ROUND. Raster art is clipped to a disc wherever it appears - the
    picker, the header button, the roster, the printed sheet.
 
@@ -1227,8 +1216,8 @@ button { font-family: inherit; }
 /* No content-visibility here, despite the 250-tile grid looking like the textbook
    case for it. Measured on this grid it saved about 1ms of a 14ms keystroke: the
    cost was never tile layout, it was image weight, and downscaled thumbnails
-   (scripts/make-emblem-thumbs.py) took that from 9.7MB to 1.3MB. Not worth the
-   extra moving part for 1ms. */
+   (scripts/make-emblem-thumbs.py, since removed: see emblems.ts) took that from
+   9.7MB to 1.3MB. Not worth the extra moving part for 1ms. */
 @media (hover: hover) { .lib-icon:hover { border-color: var(--hair); } }
 .lib-icon.selected { border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue); }
 .lib-icon img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; min-height: 0; }
@@ -1267,7 +1256,6 @@ button { font-family: inherit; }
 .budget-fill { position: absolute; inset: 0 auto 0 0; background: var(--color-action); transition: width 0.18s ease; }
 .budget.over .budget-fill { background: var(--color-feedback-error); }
 
-.setup-controls .emblem-picker { margin-top: 0; }
 .segment { display: inline-flex; border: 1px solid var(--hair); }
 /* Custom credits input living inside the preset segment. */
 .segment-limit .limit-input { width: 96px; border: none; border-left: 1px solid var(--hair); margin: 0; }
@@ -3428,7 +3416,6 @@ button { font-family: inherit; }
 
 .mf-emblem { flex-shrink: 0; }
 .mf-emblem .emblem-current-btn { border: none; padding: 0; background: none; }
-.mf-emblem .emblem-caret { display: none; }
 .mf-name {
   flex: 0 1 auto; min-width: 120px; max-width: 42ch; border: none; background: none; padding: 2px 0;
   font-family: var(--display); font-weight: 700; font-size: clamp(18px, 2.2vw, 26px);
@@ -4850,11 +4837,6 @@ cds-modal-body[data-modal-primary-focus]:focus { outline: none; }
 .em-modal .modal-header, .em-modal .em-tabs, .em-modal .em-foot { flex: none; }
 .em-modal .em-body { flex: 1 1 auto; overflow-y: auto; min-height: 0; }
 .em-head { display: flex; align-items: center; gap: 12px; }
-/* Round, like every other emblem frame. The wash behind it stays: this one sits
-   on the modal's blue header band, where it is a well for the preview rather
-   than a ground painted behind a mark out in the page. */
-.em-preview { display: inline-flex; width: 56px; height: 56px; align-items: center; justify-content: center; border-radius: 50%; background: rgba(255,255,255,0.14); color: #fff; flex-shrink: 0; }
-.em-preview .emblem, .em-preview .emblem-img { width: 44px; height: 48px; }
 .em-tabs { display: flex; border-bottom: 1px solid var(--hair); }
 .em-tab { flex: 1; padding: 12px 8px; background: none; border: none; border-bottom: 1px solid transparent; cursor: pointer; font-family: var(--sans); font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-3); }
 @media (hover: hover) { .em-tab:hover { color: var(--ink); } }
@@ -4925,7 +4907,6 @@ cds-modal-body[data-modal-primary-focus]:focus { outline: none; }
 .em-current figcaption { font-family: var(--sans); font-size: 13px; font-weight: 600; color: var(--ink-2); }
 .em-search { width: 100%; margin-bottom: 8px; font-family: var(--sans); font-size: 13px; padding: 8px 12px; border: 1px solid var(--hair); background: var(--paper); color: var(--ink); }
 .em-search:focus { outline: none; border-color: var(--blue); }
-/* Folder chips for the emblem library. */
 .em-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--hair); }
 .em-foot .em-done { margin-left: auto; }
 
@@ -4942,8 +4923,6 @@ cds-modal-body[data-modal-primary-focus]:focus { outline: none; }
    five. Scroll-snap and a fading right edge say there is more to the right. */
 @media (max-width: 720px) {
   .em-head { gap: 8px; }
-  .em-preview { width: 34px; height: 40px; }
-  .em-preview .emblem, .em-preview .emblem-img { width: 26px; height: 24px; }
   .em-tab { padding: 8px 8px; }
   .em-body { padding: 8px 12px; }
   .em-search { padding: 8px 8px; margin-bottom: 8px; }
@@ -4980,8 +4959,7 @@ cds-modal-body[data-modal-primary-focus]:focus { outline: none; }
    absolutely-positioned guides inside the (relative) sheet, so nothing moves.
    --------------------------------------------------------------------------- */
 .print-page { display: flex; flex-direction: column; align-items: center; }
-.print-page > .print-toolbar,
-.print-page > .print-excluded-note { width: 100%; max-width: var(--shell); }
+.print-page > .print-toolbar { width: 100%; max-width: var(--shell); }
 /* The sheet always LAYS OUT at the TRUE printable width for the paper, at every
    screen size - if it reflowed narrower the preview would break in different
    places than the printer, and the page count would lie.
@@ -5042,8 +5020,6 @@ cds-modal-body[data-modal-primary-focus]:focus { outline: none; }
   font-family: var(--sans); font-size: 12px; font-weight: 800; letter-spacing: 0.04em;
   text-transform: uppercase; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums;
 }
-.print-excluded-note { font-size: 13px; color: var(--ink-2); margin: 0 0 12px; }
-.linklike { background: none; border: none; padding: 0; font: inherit; color: var(--blue); text-decoration: underline; cursor: pointer; }
 /* Ink saver is GONE (user, 2026-08-15: "it doesn't do anything"). It dropped
    four fills and thinned three lines, and the @media print block already forces
    backgrounds off with !important on most of what it touched, so on paper the
@@ -5071,7 +5047,6 @@ cds-modal-body[data-modal-primary-focus]:focus { outline: none; }
   .sheet { width: auto; box-shadow: none; }
   .sheet-viewport, .sheet-viewport.is-fit { overflow: visible; display: block; max-width: none; height: auto !important; }
   .sheet-viewport.is-fit > .sheet { transform: none; }
-  .print-excluded-note { display: none !important; }
 }
 
 /* ---------------------------------------------------------------------------

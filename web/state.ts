@@ -1,5 +1,5 @@
 import type { AllianceSpecies, Era, Faction, Fleet, GameMode } from "../src/types.ts";
-import { STARTING_DEBT_K, ALERT_START } from "../src/data/junkspace.ts";
+import { STARTING_DEBT_K } from "../src/data/junkspace.ts";
 import {
   loadCustomFactions,
   loadSettings,
@@ -264,8 +264,10 @@ export interface PrintOpts {
   score: boolean;
   /** Paper the preview is laid out at, and what the page count is based on. */
   paper: "letter" | "a4";
-  /** Unit ids left out of this printout. */
-  excluded: string[];
+  // No `excluded` list any more. Leaving single units off the printout had
+  // state, a count line and a "Put them back" button, but nothing ever let you
+  // leave one out, so every unit always printed. Removed December 2026; an
+  // `excluded` saved by an older build rides along in abs2.print.v1 unread.
 }
 
 export const DEFAULT_PRINT: PrintOpts = {
@@ -278,7 +280,6 @@ export const DEFAULT_PRINT: PrintOpts = {
   commands: true,
   score: true,
   paper: "letter",
-  excluded: [],
 };
 
 /** Printable page geometry in CSS px at 96dpi, inside the @page 14mm margin. */
@@ -315,13 +316,9 @@ export interface AppState {
     soloTab?: SoloTab;
     /** Which rules tab is open under the Solo Play tracker. */
     soloRefTab?: "round" | "hostiles" | "blips" | "pirates";
-    /** Which Hostile-behaviour routine is open, if any. One at a time. */
-    soloDef?: string;
     /** Result of the most recent solo dice roll, shown in the roller. */
     /** Filters on the ship compendium. */
     shipFilter?: ShipFilter;
-    /** The new-fleet panel is open on the Fleets page. */
-    showCreate?: boolean;
     /** Builder credits popover: the Custom amount field is revealed. */
     limitCustomOpen?: boolean;
     /** An open modal dialog. */
@@ -339,7 +336,7 @@ export interface AppState {
           target: "list" | "faction" | "outfit" | "new-outfit" | "ship";
           /** With target "ship": the index of the ship class in the faction being edited. */
           ship?: number;
-          tab: "library" | "upload" | "colour";
+          tab: "library" | "upload";
           libQuery?: string;
           /**
            * How many library tiles are currently rendered. The library holds 250+
@@ -402,7 +399,6 @@ export interface AppState {
       emblem: string;
       emblemImage?: string;
       emblemLib?: string;
-      emblemColor?: "ink" | "blue" | "red";
       /** The two campaign dials, chosen before the outfit exists (p.201). */
       debtStartK?: number;
       gamesLimit?: number;
@@ -609,8 +605,6 @@ export function createOutfit(): SavedOutfit {
     gamesPlayed: 0,
     gameLog: [],
     perks: [],
-    alertLevel: ALERT_START,
-    round: 1,
     createdAt: now,
     updatedAt: now,
   };

@@ -4,9 +4,10 @@
 // WHY THIS EXISTS. Every starter fleet used to ship with `emblem: "delta"`, the
 // generic triangle that is also the app's own logo, and a new fleet only got a
 // mark when its faction carried one, which only custom factions ever did. So
-// the Fleets page was a column of identical black triangles. faction-emblems.ts
-// was meant to fill the gap with a mark per rulebook faction, but those marks
-// were drawn here, which CLAUDE.md forbids, and nothing ever imported them.
+// the Fleets page was a column of identical black triangles. An earlier file,
+// faction-emblems.ts, was meant to fill the gap with a mark per rulebook
+// faction, but those marks were drawn here, which CLAUDE.md forbids, and
+// nothing ever imported them, so it was removed.
 //
 // Every mark below is artwork already in the library. Megamart, The Ordinate,
 // The Discord and News Inc. use the files supplied for those factions; the

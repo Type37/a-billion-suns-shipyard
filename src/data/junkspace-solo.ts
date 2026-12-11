@@ -8,33 +8,6 @@ export interface RollRow {
   detail?: string;
 }
 
-export interface SoloJob {
-  /** Playing-card rank. Three are drawn from one shuffled suit each game (p.203). */
-  key: string;
-  name: string;
-  /** The Job's text, verbatim, one entry per printed paragraph. */
-  paras: string[];
-  /** Jobs 4 and 5 put the shared Derelict Facility on the table. */
-  facility?: boolean;
-  /**
-   * The most this Job can pay, in thousands of Juran credits.
-   *
-   * All thirteen cap at 3, which the book never states as a general rule - it
-   * falls out of reading every Job. Recorded per Job anyway: a homebrew Job or
-   * an erratum breaks the coincidence, and a hardcoded 3 in the tracker would
-   * then be silently wrong.
-   */
-  capK: number;
-  /**
-   * When the money arrives. An "end" Job is scored once the game is over and
-   * you count what survived; a "game" Job pays the moment something happens at
-   * the table and cannot be un-earned.
-   */
-  pays: "end" | "game";
-  /** What this Job does to the Alert Level, if anything. */
-  alert?: string;
-}
-
 export interface Aggressor {
   blip: string;
   name: string;
@@ -121,69 +94,10 @@ export const SOLO_ALERT_RULES = [
 // any screen. Deleted in the December 2026 audit so nothing picks them up by
 // mistake; the verbatim versions the app shows are in junkspace-hostiles.ts.
 
-// ---------------------------------------------------------------------------
-// The 13 Jobs (p.207-209)
-// ---------------------------------------------------------------------------
-
-/*
- * VERBATIM, pp.207-209, rewritten in the December 2026 audit. The old texts
- * were paraphrases, and one dropped a word that changes the rule: Break Out's
- * "The second time you successfully scan" had lost "successfully".
- *
- * `paras` keeps the book's paragraph breaks, because the break is where setup
- * ends and scoring starts. The app's own straight quotes and hyphens stand in
- * for the book's curly quotes and en dashes, as everywhere else in this file.
- */
-export const JUNKSPACE_JOBS: SoloJob[] = [
-  { key: "A", name: "Hired Hit", capK: 3, pays: "end", paras: [
-    "At the end of the game: For each Hostile Mass 2-3 ship you have destroyed (to a maximum of three) you earn ¢1k. If you have revealed and destroyed all the Hostile Mass 2-3 ships, you earn ¢3k instead.",
-  ] },
-  { key: "2", name: "Clean Them Out", capK: 3, pays: "end", paras: [
-    "At the end of the game: Earn ¢1k for each Hostile Mass 0-1 ship you destroyed during this game, less ¢1k for each revealed Hostile Mass 0-1 ship still in play at the end of the game. This Job can earn you a minimum of ¢0k and a maximum of ¢3k.",
-  ] },
-  { key: "3", name: "Full Sector Sweep", capK: 3, pays: "game", paras: [
-    "When you reveal the last unrevealed Blip marker: If the Alert Level is 5 or less, earn ¢3k; if the Alert Level is 6 or 7, earn ¢2k; if the Alert Level is 8+, earn ¢1k.",
-  ] },
-  { key: "4", name: "Shut Them Down", capK: 3, pays: "game", facility: true, paras: [
-    "Setup a Hostile Derelict Facility in the centre of the board. The first time each Round that you successfully scan the Derelict Facility: earn ¢1k. This job can earn you a maximum of ¢3k.",
-  ] },
-  { key: "5", name: "Destroy the Derelict Facility", capK: 3, pays: "game", facility: true, alert: "+1 the first time you damage the Derelict Facility", paras: [
-    "Setup a Hostile Derelict Facility in the centre of the board. The first time in the game you cause damage to the Derelict Facility: raise the Alert Level by 1. If the Derelict Facility is destroyed, you earn ¢3k.",
-    "Note: If you have multiple jobs that refer to a Derelict Facility, use a single Derelict Facility shared by all jobs.",
-  ] },
-  { key: "6", name: "Reclamation", capK: 3, pays: "end", paras: [
-    "Set up 5 Asteroids on the Hostile half of the table, each at least 7\" away from any other objective. Asteroids have Silhouette 9 and no Shields. Note: If you have multiple jobs that refer to Asteroids, use a single set of Asteroids shared by all jobs. If one of your ships successfully scans an asteroid that has not yet produced a Loot token, place a Loot asset token on that ship.",
-    "At the end of the game: For each Loot token carried by a friendly ship: earn ¢1k credits. This job can earn you a maximum of ¢3k.",
-  ] },
-  { key: "7", name: "Hack The System", capK: 3, pays: "end", alert: "+2 when you scan a Hostile Mass 2-3 ship", paras: [
-    "If you successfully scan a Hostile Mass 2-3 ship, place a 'Loot Cache Location Data' asset token (okay, it's a treasure map) on the scanning ship and increase the current Alert Level by 2.",
-    "At the end of the game: If the Loot Cache Location Data token is carried by a friendly ship, earn ¢3k credits.",
-  ] },
-  { key: "8", name: "Break Out", capK: 3, pays: "end", alert: "+1 the first time you scan the Secure Facility", paras: [
-    "Setup a Secure Facility exactly 12\" away from the Exit point, and at least 7\" away from any other Objective. The Secure Facility has Silhouette 7 and Shields 3.",
-    "The first time you successfully scan the Secure Facility, increase the Alert Level by 1. The second time you successfully scan the Secure Facility, you place a Prisoner asset token on the scanning ship.",
-    "At the end of the game: If the Prisoner token is carried by a friendly ship, earn ¢3k from this Job.",
-  ] },
-  { key: "9", name: "Call in Trouble", capK: 3, pays: "end", paras: [
-    "Setup an Old Unity ComSat exactly 12\" away from the Exit point, and at least 7\" away from any other Objective.",
-    "If you successfully scan the Old Unity Comsat, you have called in the Peacekeepers: place two Hostile Gunships exactly 2\" away from the Exit Jump Point and as close to the scanning ship as possible.",
-    "At the end of the game: If the Peacekeepers were called: for each of your ships that jumped out through the Exit point, earn ¢1k. This job can earn you a maximum of ¢3k.",
-  ] },
-  { key: "10", name: "Shake Down", capK: 3, pays: "end", paras: [
-    "When you successfully scan a Hostile ship that has not yet produced a Loot token, place a Loot asset token on the scanning ship.",
-    "At the end of the game: For each Loot token carried by a friendly ship, earn ¢1k. This job can earn you a maximum of ¢3k.",
-  ] },
-  { key: "J", name: "Demolition Contract", capK: 3, pays: "end", paras: [
-    "Set up 5 Asteroids on the Hostile half of the table, each at least 7\" away from any other Objective. Asteroids have Silhouette 9 and no Shields. Note: If you have multiple jobs that refer to Asteroids, use a single set of Asteroids shared by all jobs.",
-    "At the end of the game: If you have destroyed 2 or 3 asteroids, you earn ¢1k. If you have destroyed 4 asteroids, you earn ¢2k. If you have destroyed all 5 asteroids, you earn ¢3k.",
-  ] },
-  { key: "Q", name: "Hack the ComSats", capK: 3, pays: "game", alert: "+1 the first time each ComSat is scanned", paras: [
-    "Set up 3 ComSats in the Hostile half of the table, each at least 7\" away from any other Objective. The first time during the game that each ComSat is scanned, you earn ¢1k and increase the current Alert Level by 1.",
-  ] },
-  { key: "K", name: "Breakthrough", capK: 3, pays: "end", paras: [
-    "At the end of the game: Earn ¢1k for each friendly ship that jumped out through the Exit point. This Job can earn you a maximum of ¢3k.",
-  ] },
-];
+// No Jobs (pp.207-209). JUNKSPACE_JOBS held the thirteen verbatim, with their
+// pay caps, for a Job tracker that was removed in December 2026 (see the note
+// in src/solo-game.ts); nothing read them after that, so they went too. Jobs
+// are played from the cards.
 
 // ---------------------------------------------------------------------------
 // Aggressors (p.211). The Blip number reveals a single ship of this class.

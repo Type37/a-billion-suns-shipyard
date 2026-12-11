@@ -1,14 +1,12 @@
 // The Hypergrowth "write-on" decode: each glyph flickers through random
 // characters and settles left-to-right - mechanical, fast, transactional. The
 // faction-title version in main.ts (decodeTitle) builds per-character spans; the
-// callers here drive a plain text sink instead (an input's value, a count's
-// textContent), so the same feel can front the corp-name roll and the +/-
-// steppers without duplicating the timing.
+// callers here drive a plain text sink instead (an input's value), so the same
+// feel can front the corp-name roll without duplicating the timing. The +/-
+// steppers' counts once decoded too, through a digits-only pool (DIGIT_POOL);
+// nothing scrambles a count any more, so the pool is gone.
 
 export const DECODE_POOL = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>*-_".split("");
-// Counts scramble through digits only: letters mid-roll on a number read as a
-// glitch, not a decode.
-export const DIGIT_POOL = "0123456789".split("");
 
 interface DecodeOpts {
   /** Character set to scramble through before each glyph settles. */

@@ -49,14 +49,6 @@ export function primarySlotText(ship: ShipClass): string {
   return "None";
 }
 
-/** Auxiliary column content. */
-export function auxSlotText(ship: ShipClass): string {
-  if (ship.auxiliary.length > 0) return ship.auxiliary.map(formatWeapon).join("<br />");
-  if (ship.auxiliaryFitting) return ship.auxiliaryFitting;
-  if (ship.auxiliaryUtility) return "Utility Bays";
-  return "None";
-}
-
 /**
  * A credits figure for display: the credits mark followed by the amount. Main
  * (fleet) modes only - solo money is ¢k and keeps the plain cent sign.

@@ -65,16 +65,6 @@ export function silhouetteOf(shipClassId: string): number {
   return shipClass.get(shipClassId)?.silhouette ?? 0;
 }
 
-/** A shuffled bag of eight Blips, numbers hidden until flipped (p.197). */
-export function shuffledBlips(random = Math.random): Blip[] {
-  const ns = [1, 2, 3, 4, 5, 6, 7, 8];
-  for (let i = ns.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(random() * (i + 1));
-    [ns[i], ns[j]] = [ns[j]!, ns[i]!];
-  }
-  return ns.map((n) => ({ n, revealed: false }));
-}
-
 /**
  * CMD for a round: 5 (p.205), plus 1 for each Quarterback pilot (p.213, "You
  * gain +1 CMD token at the start of each round").

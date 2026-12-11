@@ -84,7 +84,7 @@ async function inflateFromB64Url(b64: string): Promise<string> {
   return new TextDecoder().decode(out);
 }
 
-/** The trimmed payload JSON for a list (shared by encodeList and shareUrl). */
+/** The trimmed payload JSON for a list, as shareUrl sends it. */
 function payloadJson(list: SavedList, customFaction?: Faction): string {
   return JSON.stringify(buildPayload(list, customFaction));
 }
@@ -116,11 +116,6 @@ function buildPayload(list: SavedList, customFaction?: Faction): PayloadV2 {
   if (list.freePlay) payload.x = true;
   if (customFaction) payload.cf = customFaction;
   return payload;
-}
-
-/** Plain base64url encoding of a list (the "s=" form). Kept for compatibility. */
-export function encodeList(list: SavedList, customFaction?: Faction): string {
-  return toB64Url(payloadJson(list, customFaction));
 }
 
 export interface DecodedShare {

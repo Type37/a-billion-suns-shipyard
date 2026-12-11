@@ -7,7 +7,6 @@ import {
   STARTING_DEBT_K,
   DEBT_CLEAR_GAMES,
   recastAsOutfit,
-  startingAlertLevel,
 } from "../src/data/junkspace.ts";
 import { w } from "../src/data/_helpers.ts";
 import { randomFleetName } from "../src/fleet-names.ts";
@@ -26,7 +25,6 @@ import {
   newId,
   persistCustomFactions,
   persistLists,
-  persistOnboarding,
   persistSettings,
   persistPrintOpts,
   persistOutfits,
@@ -64,9 +62,8 @@ import {
 } from "../src/solo-game.ts";
 import { EXAMPLE_FACTIONS, EXAMPLE_FACTION_IDS } from "./example-factions.ts";
 import { renderMarkdown } from "./richtext.ts";
-import { LIB_PAGE, libraryIcon, randomIconId } from "./emblems.ts";
+import { LIB_PAGE, randomIconId } from "./emblems.ts";
 import { factionMark } from "./faction-marks.ts";
-import { EMBLEM_IDS } from "./icons.ts";
 import { randomCorpName } from "../src/corp-names.ts";
 import { creditsText } from "./format.ts";
 import { writeOnInput } from "./write-on.ts";
@@ -77,11 +74,6 @@ import { fleetToMarkdown } from "./export-text.ts";
 
 // --- Solo dice roller -------------------------------------------------------
 
-/**
- * The fields to write when a library mark is chosen. emblemColor is always
- * cleared: tinting is gone, and leaving a stale colour in storage would keep it
- * in exported and shared fleets long after nothing reads it.
- */
 /**
  * Fisher-Yates, and it has to be a real shuffle rather than sort(() => rnd).
  *
@@ -112,8 +104,13 @@ function readNumber(raw: string): number | null {
   return m ? Math.round(Number(m[0])) : null;
 }
 
-function libFields(lib: string): { emblemLib: string; emblemImage: undefined; emblemColor: undefined } {
-  return { emblemLib: lib, emblemImage: undefined, emblemColor: undefined };
+/**
+ * The fields to write when a library mark is chosen. The upload is cleared
+ * because an uploaded picture takes priority over a library mark (renderSigil
+ * in render.ts), so leaving it would keep showing the old picture.
+ */
+function libFields(lib: string): { emblemLib: string; emblemImage: undefined } {
+  return { emblemLib: lib, emblemImage: undefined };
 }
 
 /**
@@ -285,27 +282,6 @@ function patchPrint(patch: Partial<PrintOpts>): void {
 function currentFoundryId(): string | null {
   const r = store.getState().route;
   return r.view === "foundry" && r.factionId ? r.factionId : null;
-}
-
-/** Apply an emblem patch (colour/background) to whichever entity the emblem
- *  modal currently targets: the active list, custom faction, or outfit. */
-function patchEmblemTarget(
-  state: AppState,
-  patch: { emblemColor?: "ink" | "blue" | "red" },
-): void {
-  const m = state.ui.modal;
-  if (m?.kind !== "emblem") return;
-  if (m.target === "list") {
-    const id = currentListId();
-    if (id) store.setState((s) => updateList(s, id, (l) => ({ ...l, ...patch })));
-  } else if (m.target === "faction") {
-    const fid = currentFoundryId();
-    if (fid) editFaction(fid, (f) => ({ ...f, ...patch }));
-  } else if (m.target === "new-outfit") {
-    editNewOutfit((d) => ({ ...d, ...patch }));
-  } else {
-    editOutfit((o) => ({ ...o, ...patch }));
-  }
 }
 
 function downloadJson(filename: string, data: unknown): void {
@@ -590,24 +566,6 @@ export function dispatchAction(target: HTMLElement): void {
       if (href) location.hash = href.replace(/^#/, "");
       break;
     }
-    case "close-popover": {
-      // Visible X inside a popover: close the nearest open <details> around it.
-      target.closest<HTMLDetailsElement>("details[open]")?.removeAttribute("open");
-      break;
-    }
-    case "new-list": {
-      const mode = (target.dataset["mode"] ?? "armageddon") as GameMode;
-      const factionId = target.dataset["faction"] ?? "vyke";
-      const freePlay = target.dataset["freeplay"] === "1";
-      const list = createList(mode, factionId, freePlay);
-      store.setState((s) => {
-        const lists = [...s.lists, list];
-        persistLists(lists);
-        return { ...s, lists, ui: { ...s.ui, modal: undefined } };
-      });
-      location.hash = routeHash({ view: "builder", listId: list.id });
-      break;
-    }
     case "gen-fleet-name": {
       const id = currentListId();
       if (!id) return;
@@ -725,13 +683,6 @@ export function dispatchAction(target: HTMLElement): void {
       });
       break;
     }
-    case "set-emblem": {
-      const id = currentListId();
-      const emblemId = target.dataset["emblem"];
-      if (!id || !emblemId) return;
-      store.setState((s) => updateList(s, id, (l) => ({ ...l, emblem: emblemId })));
-      break;
-    }
     case "open-emblem-modal": {
       const tgt = target.dataset["target"];
       const emblemTarget =
@@ -758,7 +709,7 @@ export function dispatchAction(target: HTMLElement): void {
     }
     case "emblem-modal-tab": {
       const raw = target.dataset["tab"];
-      const tab = raw === "upload" || raw === "colour" ? raw : "library";
+      const tab = raw === "upload" ? raw : "library";
       store.setState((s) =>
         s.ui.modal?.kind === "emblem" ? { ...s, ui: { ...s.ui, modal: { ...s.ui.modal, tab } } } : s,
       );
@@ -864,7 +815,6 @@ export function dispatchAction(target: HTMLElement): void {
           ...l,
           emblemImage: undefined,
           emblemLib: undefined,
-          emblemColor: undefined,
         })),
       );
       break;
@@ -876,7 +826,6 @@ export function dispatchAction(target: HTMLElement): void {
         ...f,
         emblemImage: undefined,
         emblemLib: undefined,
-        emblemColor: undefined,
       }));
       break;
     }
@@ -907,8 +856,8 @@ export function dispatchAction(target: HTMLElement): void {
     }
     // Same three again for the outfit that does not exist yet. They write the
     // draft instead of a saved outfit; everything else about the picker - the
-    // library, the folders, the search, the upload, the background - is the
-    // one shared component and does not know the difference.
+    // library, the search, the upload - is the one shared component and does
+    // not know the difference.
     case "no-set-lib": {
       const lib = target.dataset["lib"];
       if (lib) editNewOutfit((d) => ({ ...d, ...libFields(lib) }));
@@ -920,7 +869,7 @@ export function dispatchAction(target: HTMLElement): void {
       break;
     }
     case "no-clear-emblem":
-      editNewOutfit((d) => ({ ...d, emblemImage: undefined, emblemLib: undefined, emblemColor: undefined }));
+      editNewOutfit((d) => ({ ...d, emblemImage: undefined, emblemLib: undefined }));
       break;
     case "cf-set-lib": {
       const fid = currentFoundryId();
@@ -959,12 +908,6 @@ export function dispatchAction(target: HTMLElement): void {
     }
     case "open-limit-custom": {
       store.setState((s) => ({ ...s, ui: { ...s.ui, limitCustomOpen: true } }));
-      break;
-    }
-    case "toggle-unlimited-shipyards": {
-      const id = currentListId();
-      if (!id) return;
-      store.setState((s) => updateList(s, id, (l) => ({ ...l, unlimitedShipyards: !l.unlimitedShipyards })));
       break;
     }
     // Shipyard cap is a plain two-way choice: ¢300bn (limited) or No Limit. Set
@@ -1680,17 +1623,6 @@ export function dispatchAction(target: HTMLElement): void {
       patchPrint({ commands: !(store.getState().ui.print ?? DEFAULT_PRINT).commands });
       break;
     }
-    case "print-exclude-unit": {
-      const unit = target.dataset["unit"];
-      if (!unit) return;
-      const cur = (store.getState().ui.print ?? DEFAULT_PRINT).excluded ?? [];
-      patchPrint({ excluded: cur.includes(unit) ? cur.filter((u) => u !== unit) : [...cur, unit] });
-      break;
-    }
-    case "print-include-all": {
-      patchPrint({ excluded: [] });
-      break;
-    }
     case "copy-list-text": {
       const id = target.dataset["id"];
       const list = state.lists.find((l) => l.id === id);
@@ -1762,16 +1694,12 @@ export function dispatchAction(target: HTMLElement): void {
         // The two campaign dials, chosen in the dialog before the outfit exists.
         debtK: dialDebt,
         debtStartK: dialDebt,
-        // p.195: under ¢25k of Debt the Alert Level starts at 2. A new outfit
-        // set to a small Debt on the dial started at 1 regardless.
-        alertLevel: startingAlertLevel(dialDebt),
         gamesLimit: dialGames,
         ...(draft
           ? {
               emblem: draft.emblem,
               emblemImage: draft.emblemImage,
               emblemLib: draft.emblemLib,
-              emblemColor: draft.emblemColor,
             }
           : {}),
       };
@@ -1874,28 +1802,10 @@ export function dispatchAction(target: HTMLElement): void {
         ...o,
         emblemImage: undefined,
         emblemLib: undefined,
-        emblemColor: undefined,
       }));
       break;
     }
-    case "round-adjust": {
-      const delta = Number(target.dataset["delta"]);
-      editOutfit((o) => ({ ...o, round: Math.max(1, o.round + delta) }));
-      break;
-    }
-    // One routine open at a time, and pressing the open one closes it. These
-    // get read in the middle of moving a single ship - you are resolving
-    // Engage, not browsing six rules - and six panels open at once is the wall
-    // of text this replaced.
-    case "solo-def": {
-      const term = target.dataset["term"] ?? "";
-      store.setState((st) => ({
-        ...st,
-        ui: { ...st.ui, soloDef: st.ui.soloDef === term ? undefined : term },
-      }));
-      break;
-    }
-    // The bag of markers, though, IS the app's to hold: the numbers have to be
+    // The bag of markers IS the app's to hold: the numbers have to be
     // decided facedown and stay unknown (p.197), which is the one piece of
     // hidden information a solo game has and the one thing a player cannot
     // keep from themselves.
@@ -1916,8 +1826,8 @@ export function dispatchAction(target: HTMLElement): void {
     case "solo-blip-reveal": {
       const index = Number(target.dataset["index"]);
       editOutfit((o) => {
-        // In a tracked game the flip also moves the Alert Level and can pay
-        // Full Sector Sweep (src/solo-game.ts toggleBlip).
+        // In a tracked game the flip also moves the Alert Level
+        // (src/solo-game.ts toggleBlip).
         if (o.game) {
           const r = toggleBlip(o.game, o.blips ?? [], index);
           return { ...o, game: r.game, blips: r.blips };
@@ -1933,13 +1843,6 @@ export function dispatchAction(target: HTMLElement): void {
         game: newGame(o),
         blips: shuffle(Array.from({ length: BLIP_COUNT }, (_, i) => i + 1)).map((n) => ({ n, revealed: false })),
       }));
-      break;
-    }
-    case "solo-game-discard": {
-      editOutfit((o) => {
-        const { game: _g, ...rest } = o;
-        return { ...rest, blips: undefined } as SavedOutfit;
-      });
       break;
     }
     case "solo-game-round-end": {
@@ -2071,11 +1974,9 @@ export function dispatchAction(target: HTMLElement): void {
               ...(note.trim() ? { note: note.trim() } : {}),
             },
           ],
-          // The next game starts at whatever the NEW debt says, not at 1. The
-          // campaign is supposed to get harder as you pay it off (p.195), and
-          // this was hardcoded to 1, so it never did.
-          alertLevel: startingAlertLevel(debtK),
-          round: 1,
+          // No Round or Alert Level to reset: the next game's newGame (in
+          // src/solo-game.ts) starts both fresh, the Alert Level from the NEW
+          // debt, so the campaign gets harder as you pay it off (p.195).
           // Perks to grant after this game (p.212): one per ¢1k earned, to
           // pilots who survived, one each. A tracked game knows who survived;
           // an untracked one offers every pilot. Uncapped, a ¢9k game with five
@@ -2099,7 +2000,7 @@ export function dispatchAction(target: HTMLElement): void {
         const gameLog = o.gameLog.filter((g) => g.game !== n).map((g, i) => ({ ...g, game: i + 1 }));
         const earned = gameLog.reduce((sum, g) => sum + g.earnedK, 0);
         const debtK = Math.max(0, (o.debtStartK ?? STARTING_DEBT_K) - earned);
-        return { ...o, gameLog, gamesPlayed: gameLog.length, debtK, alertLevel: startingAlertLevel(debtK) };
+        return { ...o, gameLog, gamesPlayed: gameLog.length, debtK };
       });
       break;
     }
@@ -2132,10 +2033,6 @@ export function dispatchAction(target: HTMLElement): void {
         const current = s.ui.shipFilter ?? { ...EMPTY_SHIP_FILTER };
         return { ...s, ui: { ...s.ui, shipFilter: { ...current, sort } } };
       });
-      break;
-    }
-    case "toggle-create": {
-      store.setState((s) => ({ ...s, ui: { ...s.ui, showCreate: !(s.ui.showCreate ?? s.lists.length === 0) } }));
       break;
     }
 
@@ -2264,14 +2161,6 @@ export function dispatchAction(target: HTMLElement): void {
       break;
     }
 
-    case "dismiss-tutorials": {
-      store.setState((s) => {
-        const onboarding = { ...s.onboarding, tutorialsDismissed: true };
-        persistOnboarding(onboarding);
-        return { ...s, onboarding };
-      });
-      break;
-    }
     // ---- Basic Training ---------------------------------------------------
     case "new-training": {
       const mode = target.dataset["mode"] as "combat-simulator" | "management-training";
@@ -2284,10 +2173,7 @@ export function dispatchAction(target: HTMLElement): void {
         const lists = [...s.lists.filter((l) => !isTrainingMode(l.mode)), list];
         persistLists(lists);
         persistTrainingGame(list);
-        // Taking a tutorial retires the suggestion.
-        const onboarding = { ...s.onboarding, tutorialsDismissed: true };
-        persistOnboarding(onboarding);
-        return { ...s, lists, onboarding, ui: { ...s.ui, modal: undefined } };
+        return { ...s, lists, ui: { ...s.ui, modal: undefined } };
       });
       location.hash = routeHash({ view: "builder", listId: list.id });
       break;
@@ -2302,9 +2188,7 @@ export function dispatchAction(target: HTMLElement): void {
         const lists = [...s.lists.filter((l) => !isTrainingMode(l.mode)), played];
         persistLists(lists);
         persistTrainingGame(played);
-        const onboarding = { ...s.onboarding, tutorialsDismissed: true };
-        persistOnboarding(onboarding);
-        return { ...s, lists, onboarding, ui: { ...s.ui, modal: undefined } };
+        return { ...s, lists, ui: { ...s.ui, modal: undefined } };
       });
       location.hash = routeHash({ view: "play", listId: played.id });
       break;
@@ -2911,17 +2795,6 @@ function handleChange(e: Event): void {
         ...o,
         ships: o.ships.map((s) => (s.id === shipId ? { ...s, pilotName: inputValue } : s)),
       }));
-      break;
-    }
-    case "assign-perk": {
-      const shipId = target.dataset["ship"];
-      if (!shipId || !inputValue) return;
-      editOutfit((o) =>
-        o.perks.some((p) => p.shipId === shipId && p.perk === inputValue)
-          ? o
-          : { ...o, perks: [...o.perks, { shipId, perk: inputValue }] },
-      );
-      target.value = "";
       break;
     }
 

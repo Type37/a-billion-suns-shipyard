@@ -7,10 +7,6 @@ import { w } from "./_helpers.ts";
 // Fleet composition (p.60): 1x Heavy Cruiser, 1x Frigate, 3x Corvettes,
 // 3x Gunships, 3x Light Utility Ships, 3x Fighter Wings, 3x Bomber Wings.
 
-/** Verbatim from Basic Training p.61. */
-export const CARRYING_SQUADRONS_TEXT =
-  "When you deploy your Heavy Cruiser or Frigate, you can load units of Fighters and Bombers into them, or you can deploy those units directly. A unit can carry a number of Squadrons up to twice its Combined Mass, so the Heavy Cruiser can carry up to six Fighter or Bomber Wings; the Frigate can carry four; and a unit of three Corvettes can carry up to six.";
-
 export const TRAINING_FLEET: Faction = {
   id: "training-fleet",
   name: "Training Fleet",

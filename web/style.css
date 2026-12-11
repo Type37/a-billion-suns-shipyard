@@ -889,31 +889,22 @@ button { font-family: inherit; }
   display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(220px, 300px); gap: 32px; align-items: start;
 }
 @media (max-width: 860px) { .index-wrap { grid-template-columns: 1fr; } }
-/* The rulebook card (render.ts, homeView). Phone first: the cover on the
-   left at 96px with the title, subtitle and author beside it, the way
-   Osprey's product page sets the book beside its details, and the one filled
-   button of the home screen across the bottom. Beside the text it wrapped to
-   two lines on a 360px Android. In the desktop sidebar (220 to 300px wide) the same layout
-   holds with a 120px cover. A keyline because the card is itself an object,
-   the same 1px ink edge as the menu rows beside it. */
-.index-book {
-  display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: start;
-  padding: 16px; border: 1px solid var(--ink); background: var(--paper);
+/* The rulebook link (render.ts, homeView): the teal block it always was,
+   with the second edition cover set into it, the way Osprey's page puts the
+   book beside its button. Phone first: cover left at 72px, the words beside
+   it. Only those words; a title, subtitle and author line were tried for an
+   hour on 11 December and Jet cut them. */
+.index-book { position: sticky; top: 20px; }
+.index-book-link {
+  display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 16px; padding: 16px;
+  background: var(--blue); color: #fff; border: 1px solid var(--blue-deep); text-decoration: none;
+  transition: background 0.12s ease;
 }
+@media (hover: hover) { .index-book-link:hover { background: var(--blue-deep); text-decoration: none; } }
 .index-book-cover { display: block; width: 100%; height: auto; }
-.index-book-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.index-book-title { margin: 0; font-family: var(--display); font-weight: 800; font-size: 18px; line-height: 22px; }
-.index-book-sub { margin: 0; font-size: 13px; line-height: 18px; }
-.index-book-by { margin: 0; font-size: 13px; line-height: 18px; color: var(--ink-3); }
-cds-button.btn.index-book-btn { grid-column: 1 / -1; width: 100%; min-width: 0; }
-/* Also class "btn", for the app's even padding and in-flow icon; this only
-   adds the full width (Carbon caps a button at 20rem). */
-.index-book-btn::part(button) { width: 100%; justify-content: space-between; }
-@media (min-width: 861px) {
-  .index-book { position: sticky; top: 20px; grid-template-columns: 1fr; }
-  .index-book-cover { width: 120px; }
-}
-@media (max-width: 860px) { .index-book { margin-top: 16px; } }
+.index-book-cta { display: inline-flex; align-items: center; gap: 8px; font-family: var(--display); font-weight: 800; font-size: 18px; line-height: 22px; text-transform: uppercase; letter-spacing: 0.01em; }
+.index-book-cta svg { flex: none; }
+@media (max-width: 860px) { .index-book { position: static; margin-top: 16px; } }
 .index { border-top: 1px solid var(--hair); display: flex; flex-direction: column; gap: 8px; }
 /* The one bit of showmanship on the site: on hover the row slides right, a
    blue panel sweeps in from the left behind the content (skewed, so it reads

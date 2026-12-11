@@ -579,19 +579,17 @@ function homeView(state: AppState): string {
         ${row("#/foundry", "Custom Rules")}
       </nav>
     </div>
-    ${/* The rulebook as a book, laid out like Osprey's own product page (Jet,
-          December 2026: "the get the rulebook button should look like this
-          kinda", with a screenshot of that page): the cover, the title, the
-          subtitle and the author, then one button. It was a tall teal block
-          with only the words on it. The words here are the book's own. */ ""}
+    ${/* The rulebook link with the cover in it (Jet, December 2026: first
+          "the get the rulebook button should look like this kinda", with
+          Osprey's product page, the cover beside a dark button; then, of a
+          card that also carried the title, subtitle and author: "have it
+          just say get the rulebook, no text on that button"). One teal
+          block, the cover and the three words, the whole thing the link. */ ""}
     <aside class="index-book" aria-label="The rulebook">
-      <img class="index-book-cover" src="${bookCover}" width="120" height="151" alt="" />
-      <div class="index-book-text">
-        <h2 class="index-book-title">A Billion Suns: Second Edition</h2>
-        <p class="index-book-sub">Interstellar Fleet Battles</p>
-        <p class="index-book-by">Mike Hutchinson</p>
-      </div>
-      <cds-button has-main-content kind="primary" size="lg" class="btn index-book-btn" href="${BUY_URL}" target="_blank" rel="noopener">Get the rulebook${icon("book", 18).replace("<svg ", '<svg slot="icon" ')}</cds-button>
+      <a class="index-book-link" href="${BUY_URL}" target="_blank" rel="noopener">
+        <img class="index-book-cover" src="${bookCover}" width="72" height="91" alt="" />
+        <span class="index-book-cta">${icon("book", 20)} Get the rulebook</span>
+      </a>
     </aside>
   </main>
   ${newFleetModal(state, state.customFactions)}

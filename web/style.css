@@ -746,7 +746,8 @@ button { font-family: inherit; }
 .hint-pop.placed { visibility: visible; }
 /* #app > * caps every top-level block at 100%, and an id outranks the class. */
 #app > .hint-pop { max-width: min(18rem, calc(100vw - 24px)); }
-.hint-body { grid-column: 1; grid-row: 1; margin: 0; }
+.hint-title { grid-column: 1; grid-row: 1; margin: 0; font-size: 16px; line-height: 20px; font-weight: 800; align-self: center; }
+.hint-body { grid-column: 1 / -1; grid-row: 2; margin: -8px 0 0; }
 .hint-close, .hint-go { position: relative; border: 0; background: transparent; color: #fff; font: inherit; cursor: pointer; }
 .hint-close::after, .hint-go::after { content: ""; position: absolute; inset: -8px; }
 .hint-close {
@@ -762,6 +763,25 @@ button { font-family: inherit; }
 .hint-close:focus-visible, .hint-go:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .hint-caret { position: absolute; top: -6px; width: 12px; height: 6px; background: var(--red); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .hint-pop[data-side="top"] .hint-caret { top: auto; bottom: -6px; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+/* The coach indicator (Spectrum: "Coach indicators adopt the shape of the
+   object they highlight. A 2 px space separates the indicator from the
+   object"; an object with no rounding gets a 6px radius on the ring). Placed
+   by hints.ts from the target's box, 2px of gap plus the 2px line. The pulse
+   is a second ring that grows and fades; Spectrum's exact timing was not
+   available, so 1.5s is this app's choice. Still for reduced motion, which
+   the spec allows ("it can use a non-animated version"). */
+.hint-ring {
+  position: fixed; z-index: 79; visibility: hidden; pointer-events: none;
+  border: 2px solid var(--red); border-radius: 6px;
+}
+#app > .hint-ring { max-width: none; }
+.hint-ring.on { visibility: visible; }
+.hint-ring::after {
+  content: ""; position: absolute; inset: -2px; border: 2px solid var(--red); border-radius: 6px;
+  animation: hint-pulse 1.5s ease-out infinite;
+}
+@keyframes hint-pulse { from { inset: -2px; opacity: 0.9; } to { inset: -12px; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hint-ring::after { content: none; } }
 
 /* --------------------------------------------------------------------- toast */
 

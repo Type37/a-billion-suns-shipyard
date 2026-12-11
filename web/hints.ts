@@ -10,7 +10,11 @@
  * "microcopy", which was wrong: these are Jet's own words ("my wordings are
  * good, all of those"), and Jet preferred the popovers.
  * Now (December 2026): the popovers again, on Carbon's toggletip
- * measurements instead of homemade ones, in the plum pink and Archivo.
+ * measurements instead of homemade ones, in the plum pink and Archivo, with
+ * two parts from Spectrum's coach mark (Jet asked for both): a bold title of
+ * one to three words, and a coach indicator, a pulsing ring around the
+ * target. The corner X stays (Jet: "corner X is ok"), where Spectrum would
+ * dismiss a lone coach mark with an "OK" button.
  *
  * SIZES, from @carbon/styles (components/toggletip, components/popover):
  * 16px padding, 288px (18rem) wide at most, 16px between the text and the
@@ -48,6 +52,8 @@ interface Hint {
   /** "|"-separated selectors; the first one actually on screen wins. */
   target: string;
   when: (s: AppState) => boolean;
+  /** Bold, one to three words, Title Case (Spectrum: "Coach marks must include a title"). */
+  title: string;
   /** Jet's words. *One word* in asterisks is set in italics. */
   body: string;
   go: Go;
@@ -57,6 +63,7 @@ interface Hint {
 const HINTS: Hint[] = [
   {
     id: "rename-fleet",
+    title: "Name Your Fleet",
     view: "builder",
     target: ".mf-name",
     when: (s) => s.onboarding.visits >= 2,
@@ -65,6 +72,7 @@ const HINTS: Hint[] = [
   },
   {
     id: "rename-personnel",
+    title: "Name Your Personnel",
     view: "builder",
     target: ".hvp-name-input",
     when: (s) => s.onboarding.visits >= 3,
@@ -73,6 +81,7 @@ const HINTS: Hint[] = [
   },
   {
     id: "fleet-sync",
+    title: "Sync Your Fleets",
     view: "home",
     target: '.topnav-btn[data-action="open-options"]|.nav-fold-btn',
     when: (s) => s.onboarding.visits >= 3 && !FleetSync.enabled(),
@@ -81,6 +90,7 @@ const HINTS: Hint[] = [
   },
   {
     id: "example-factions",
+    title: "Make a Faction",
     view: "home",
     target: '.index a[href="#/foundry"]',
     when: (s) => s.onboarding.visits >= 5 && !s.onboarding.examplesDismissed && !s.settings.exampleFactions,
@@ -125,8 +135,11 @@ export function hintPopover(state: AppState): string {
   if (!h) return "";
   // Escape first, then add the one tag the copy may ask for.
   const body = escapeHtml(h.body).replace(/\*([^*]+)\*/g, "<em>$1</em>");
-  return `<div class="hint-pop" role="dialog" aria-label="Tip" data-hint="${h.id}" data-target="${escapeHtml(h.target)}">
+  // The ring is a sibling, not a child: the popover's drop-shadow filter
+  // makes it the containing block for anything fixed inside it.
+  return `<div class="hint-ring" aria-hidden="true"></div><div class="hint-pop" role="dialog" aria-labelledby="hint-title" data-hint="${h.id}" data-target="${escapeHtml(h.target)}">
     <div class="hint-caret"></div>
+    <p class="hint-title" id="hint-title">${escapeHtml(h.title)}</p>
     <p class="hint-body">${body}</p>
     <button class="hint-close" data-action="hint-close" data-hint="${h.id}" title="Close" aria-label="Close">${icon("close", 16)}</button>
     <button class="hint-go" data-action="hint-go" data-hint="${h.id}">Check it out now! ${icon("chevronRight", 16)}</button>
@@ -206,7 +219,22 @@ export function placeHint(): void {
       caret.style.left = middlewareData.arrow?.x != null ? `${middlewareData.arrow.x}px` : "";
       // Off screen with its target, not clamped on screen pointing at
       // nothing (the shift above would otherwise pull it into view).
-      pop.classList.toggle("placed", !middlewareData.hide?.referenceHidden);
+      const shown = !middlewareData.hide?.referenceHidden;
+      pop.classList.toggle("placed", shown);
+      // The coach indicator: a ring 2px outside the target (Spectrum's coach
+      // indicator spec), drawn here rather than on the target so no control
+      // in the app has to know about hints.
+      const ring = document.querySelector<HTMLElement>(".hint-ring");
+      if (ring) {
+        const t = anchor.getBoundingClientRect();
+        Object.assign(ring.style, {
+          left: `${t.left - 4}px`,
+          top: `${t.top - 4}px`,
+          width: `${t.width + 8}px`,
+          height: `${t.height + 8}px`,
+        });
+        ring.classList.toggle("on", shown);
+      }
       // The first time it lands, if it had to cover its own target (a phone
       // on its side), scroll the page once so the target and the hint both
       // fit. Only the first time: after that the player's scrolling wins.

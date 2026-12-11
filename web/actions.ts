@@ -1,4 +1,5 @@
 import type { AllianceSpecies, Faction, Fleet, FleetHvp, GameMode, Mass, PilotClass, Weapon } from "../src/types.ts";
+import { finishHint, goHint } from "./hints.ts";
 import { maxUnitSize } from "../src/validation.ts";
 import { MODE_BUILDER_SHAPE } from "../src/types.ts";
 import {
@@ -1143,6 +1144,16 @@ export function dispatchAction(target: HTMLElement): void {
     }
     case "open-ship-reference": {
       store.setState((s) => ({ ...s, ui: { ...s.ui, modal: { kind: "ship-reference" } } }));
+      break;
+    }
+    case "hint-close": {
+      const id = target.dataset["hint"];
+      if (id) finishHint(id);
+      break;
+    }
+    case "hint-go": {
+      const id = target.dataset["hint"];
+      if (id) goHint(id, setExampleFactions);
       break;
     }
     case "open-options": {

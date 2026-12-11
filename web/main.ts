@@ -1,4 +1,5 @@
 import { activeList, parseRoute, store } from "./state.ts";
+import { placeHint } from "./hints.ts";
 import { MODE_BUILDER_SHAPE } from "../src/types.ts";
 import { render } from "./render.ts";
 import { morphInto } from "./morph.ts";
@@ -449,6 +450,7 @@ function paint(): void {
   document.body.dataset["view"] = store.getState().route.view;
   placeFleetMenus();
   enhanceNav();
+  placeHint();
 
   const manifest = document.querySelector(".mf-manifest");
   if (manifest) manifest.scrollTop = manifestScroll;

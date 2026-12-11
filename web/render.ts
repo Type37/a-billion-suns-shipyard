@@ -2,6 +2,7 @@ import type { AllianceSpecies, Era, Faction, FleetHvp, FleetUnit, GameMode, Hvp,
 import { ALLIANCE_SPECIES, MODE_BUILDER_SHAPE } from "../src/types.ts";
 import { validateFleet, type ValidationIssue } from "../src/validation.ts";
 import abs2eWordmark from "./brand/abs-wordmark.svg?raw";
+import { hintPopover } from "./hints.ts";
 import { GENERIC_HVP } from "../src/data/index.ts";
 import { canRollName } from "../src/hvp-names.ts";
 import {
@@ -4996,5 +4997,5 @@ export function render(state: AppState): string {
   })();
   // The cropper renders last: it opens OVER the emblem picker that launched it,
   // and hands back to it on cancel.
-  return `${body}${optionsModal(state)}${syncModal(state)}${shipEditModal(state)}${emblemModal(state)}${newOutfitModal(state)}${logGameModal(state)}${confirmModal(state)}${shareModal(state)}${cropModal(state)}`;
+  return `${body}${optionsModal(state)}${syncModal(state)}${shipEditModal(state)}${emblemModal(state)}${newOutfitModal(state)}${logGameModal(state)}${confirmModal(state)}${shareModal(state)}${cropModal(state)}${hintPopover(state)}`;
 }

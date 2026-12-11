@@ -1,6 +1,6 @@
 {
   "name": "abs-v2-builder",
-  "version": "1.2.11",
+  "version": "1.2.12",
   "private": true,
   "type": "module",
   "description": "A Billion Suns 2e Shipyard - a fleet builder for A Billion Suns, 2nd Edition. All three eras, twelve factions, live rules validation.",
@@ -22,6 +22,7 @@
   },
   "dependencies": {
     "@carbon/web-components": "^2.64.0",
+    "@floating-ui/dom": "^1.8.0",
     "cropperjs": "^1.6.2",
     "idb-keyval": "^6.2.1"
   }

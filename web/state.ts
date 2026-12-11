@@ -310,6 +310,8 @@ export interface AppState {
      */
     toastIcon?: string;
     toastLoud?: boolean;
+    /** A hint was closed or tapped past on this visit: no second one until the next (hints.ts). */
+    hintDone?: boolean;
     /** Faction picker: show every era, not just the list's era. */
     showAllFactions: boolean;
     /** Active tab within a solo outfit workspace. */

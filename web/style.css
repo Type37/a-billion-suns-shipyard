@@ -726,8 +726,9 @@ button { font-family: inherit; }
    the action, a 12 x 6 caret and the popover's 2px drop shadow. Plum pink
    (--red) and Archivo rather than Carbon's inverse grey and Plex (Jet,
    December 2026: "use the pink for coaching"; teal was tried first and sat
-   on the teal buttons with no edge). Black text, because white on the plum
-   measures 3.94:1 and black 5.33:1. Written for the phone first: the width
+   on the teal buttons with no edge). White text and a white outlined button
+   (Jet: "white text & buttons please on the pink notifiers"), though white
+   on the plum measures 3.94:1 against black's 5.33:1. Written for the phone first: the width
    is the screen less 12px a side until 18rem fits, and nothing below
    changes with a wider screen.
    The close shares the first line instead of owning a row, and both controls
@@ -738,7 +739,7 @@ button { font-family: inherit; }
   position: fixed; top: 0; left: 0; z-index: 80; visibility: hidden;
   display: grid; grid-template-columns: 1fr auto; column-gap: 8px; row-gap: 16px;
   width: max-content; max-width: min(18rem, calc(100vw - 24px)); padding: 16px;
-  background: var(--red); color: var(--ink);
+  background: var(--red); color: #fff;
   font-family: var(--display); font-weight: 600; font-size: 13px; line-height: 18px;
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.2));
 }
@@ -746,19 +747,19 @@ button { font-family: inherit; }
 /* #app > * caps every top-level block at 100%, and an id outranks the class. */
 #app > .hint-pop { max-width: min(18rem, calc(100vw - 24px)); }
 .hint-body { grid-column: 1; grid-row: 1; margin: 0; }
-.hint-close, .hint-go { position: relative; border: 0; background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
+.hint-close, .hint-go { position: relative; border: 0; background: transparent; color: #fff; font: inherit; cursor: pointer; }
 .hint-close::after, .hint-go::after { content: ""; position: absolute; inset: -8px; }
 .hint-close {
   grid-column: 2; grid-row: 1; align-self: start; width: 32px; height: 32px; margin: -8px -8px 0 0;
   display: inline-flex; align-items: center; justify-content: center;
 }
 .hint-go {
-  grid-column: 1 / -1; justify-self: start; height: 32px; padding: 0 12px; border: 1px solid var(--ink);
+  grid-column: 1 / -1; justify-self: start; height: 32px; padding: 0 12px; border: 1px solid #fff;
   display: inline-flex; align-items: center; gap: 8px;
 }
 .hint-close svg, .hint-go svg { fill: currentColor; }
-@media (hover: hover) { .hint-close:hover, .hint-go:hover { background: rgba(0, 0, 0, 0.12); } }
-.hint-close:focus-visible, .hint-go:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (hover: hover) { .hint-close:hover, .hint-go:hover { background: rgba(255, 255, 255, 0.16); } }
+.hint-close:focus-visible, .hint-go:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .hint-caret { position: absolute; top: -6px; width: 12px; height: 6px; background: var(--red); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .hint-pop[data-side="top"] .hint-caret { top: auto; bottom: -6px; clip-path: polygon(0 0, 100% 0, 50% 100%); }
 

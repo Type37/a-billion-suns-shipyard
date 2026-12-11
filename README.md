@@ -6,7 +6,7 @@ WarLore made this unofficial fleet builder for the second edition of A Billion S
 
 ## What It Does
 
-It checks your fleet against the rules while you build it, prints a roster, and shares fleets by link or keeps them in sync between your devices. It also has a Foundry for making your own faction, a Play mode for tracking your ships during a game, the Junkspace solo campaign, a ship compendium and a Learn to Play guide.
+It checks your fleet against the rules while you build it, prints a roster, and shares fleets by link or keeps them in sync between your devices. You can also make your own faction in the Foundry, keep track of your ships during a game in Play mode, and run a Junkspace solo campaign across several games. The ship compendium and the Learn to Play guide are there for when you need to look something up.
 
 ## Run It Locally
 
@@ -17,21 +17,11 @@ npm install
 npm run dev
 ```
 
-## Get the Rulebook
+## Get the Game
 
-<a href="https://www.ospreypublishing.com/uk/billion-suns-second-edition-9781472871756/"><img src="https://res.cloudinary.com/bloomsbury-atlas/image/upload/w_360,c_scale,dpr_1.5/jackets/9781472871756.jpg" width="180" align="left" alt="A Billion Suns: Second Edition cover"></a>
+[![A Billion Suns: Second Edition on the Osprey store](docs/osprey-rulebook.png)](https://www.ospreypublishing.com/uk/billion-suns-second-edition-9781472871756/)
 
-### [A Billion Suns: Second Edition](https://www.ospreypublishing.com/uk/billion-suns-second-edition-9781472871756/)
-
-Interstellar Fleet Battles
-
-Mike Hutchinson (Author), Rob Turpin (Illustrator), Juan Richard Feliz (Illustrator)
-
-Hardback, Ebook (PDF), Ebook (ePub and Mobi)
-
-**[Buy From Osprey](https://www.ospreypublishing.com/uk/billion-suns-second-edition-9781472871756/)**
-
-<br clear="left">
+The official miniatures are made by [Taiga Creative Studios](https://taigacreativestudios.com/a-billion-suns-2/).
 
 ## Legal
 

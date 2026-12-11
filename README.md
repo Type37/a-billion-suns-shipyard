@@ -1,50 +1,50 @@
-<div align="center">
-
-[![A Billion Suns 2e Shipyard](web/public/og-image.png)](https://type37.github.io/a-billion-suns-shipyard/)
-
 # A Billion Suns 2e Shipyard
 
-### [Open it](https://type37.github.io/a-billion-suns-shipyard/)
+WarLore's unofficial fleet builder for A Billion Suns, second edition. Use it in the browser at [type37.github.io/a-billion-suns-shipyard](https://type37.github.io/a-billion-suns-shipyard/).
 
-</div>
+[![The Shipyard](web/public/og-image.png)](https://type37.github.io/a-billion-suns-shipyard/)
 
-Assemble and print your fleet in this unofficial fleet builder for [A Billion Suns](https://planetsmashergames.com/a-billion-suns/), published by Osprey Games. This web app was designed by WarLore.
+## What It Does
 
-## What it does
+Pick an era and a faction, then add ships. The app checks every change against the rules as you make it. In Hypergrowth you build a Shipyard instead.
 
-- Three eras, twelve factions, and a Foundry for your own.
-- Live validation, printable roster, share links, fleet sync.
-- Play mode, and Junkspace solo as a campaign rather than a screen.
-- Ship compendium, Learn to Play, quick-reference PDF.
-- Rules text verbatim from the book, never paraphrased.
+Print the finished fleet as a roster, or send your opponent a share link. Fleet sync keeps the same fleets on your phone and your computer.
 
-## Design decisions
+You can make your own faction in the Foundry. At the table, Play mode tracks which ships are in reserve, jumped in or already activated. For solo play, Junkspace runs a campaign across several games while you pay off your loan.
 
-- Dresses as its own rulebook: white paper, near-black ink, corporate amber, the ABS delta.
-- Each era gets the screen it needs. Hypergrowth builds a Shipyard in one column; the other two build a Fleet List in two.
-- One renderer for print preview and paper. Two would break in different places and the page count would lie.
-- No framework. One store, one `render()`, and a rules engine in `src/` that never touches the DOM so it can be tested alone.
-- No "Download PDF" button. It needs a PDF library, and one that just called `window.print()` would be a lie.
+There's also a ship compendium and a Learn to Play guide. Rules text in the app is copied word for word from the book.
 
-## Still to do
+## Run It Locally
 
-- Solo mode is unfinished. The missing piece is a moddable Blip table for enemy encounters, not a fleet you assemble.
-- Play mode has no per-ship damage. Filtering commands by phase was tried and dropped: CMD is one free pool and reactive commands are spent in the opponent's turn, so it hid legal plays.
-- 88 of 153 library emblems sit loose in the root and land in the catch-all "General" folder.
-- The `chief-engineer` HVP id collides between The Unity and the generic list. Left alone: renaming an id changes what saved fleets carry.
-
-## Run it
-
-Vite and TypeScript, no backend. Node 18+.
+It's Vite and TypeScript with no backend, and it needs Node 22.6 or newer.
 
 ```bash
-npm install && npm run dev
+npm install
+npm run dev
 ```
 
-`npm run typecheck && npm test` before pushing. Pages serves from `gh-pages`, which only moves when a build is published — see [HANDOFF.md](HANDOFF.md).
+Run `npm run typecheck` and `npm test` before pushing. The live site won't change when you push. It's served from the `gh-pages` branch, which only updates when someone publishes a build ([HANDOFF.md](HANDOFF.md) has the steps).
+
+## Get the Rulebook
+
+<a href="https://www.ospreypublishing.com/uk/billion-suns-second-edition-9781472871756/"><img src="https://res.cloudinary.com/bloomsbury-atlas/image/upload/w_360,c_scale,dpr_1.5/jackets/9781472871756.jpg" width="180" align="left" alt="A Billion Suns: Second Edition cover"></a>
+
+### [A Billion Suns: Second Edition](https://www.ospreypublishing.com/uk/billion-suns-second-edition-9781472871756/)
+
+Interstellar Fleet Battles
+
+Mike Hutchinson (Author), Rob Turpin (Illustrator), Juan Richard Feliz (Illustrator)
+
+Hardback, Ebook (PDF), Ebook (ePub and Mobi)
+
+**[Buy From Osprey](https://www.ospreypublishing.com/uk/billion-suns-second-edition-9781472871756/)**
+
+<br clear="left">
 
 ## Legal
 
-A Billion Suns is by Mike Hutchinson, published by Osprey Games. Unofficial, not affiliated with Osprey.
+A Billion Suns is by Mike Hutchinson and published by Osprey Games. This app is unofficial and has no connection to Osprey.
 
-[Get the rulebook](https://planetsmashergames.com/a-billion-suns/) · [Report a bug](https://github.com/Type37/a-billion-suns-shipyard/issues/new/choose) · [WarLore](https://linktr.ee/warlore)
+[Report a bug](https://github.com/Type37/a-billion-suns-shipyard/issues/new/choose)
+
+[WarLore](https://linktr.ee/warlore)

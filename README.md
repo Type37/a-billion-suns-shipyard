@@ -4,6 +4,10 @@ WarLore made this unofficial fleet builder for the second edition of A Billion S
 
 [![The Shipyard](web/public/og-image.png)](https://type37.github.io/a-billion-suns-shipyard/)
 
+> With A Billion Suns, I want you to have the ultimate spaceship gaming toolkit. To this end, I’ve divided the game’s content – its factions, missions and game modes – into Eras, each a period in the rise and fall of humanity’s first interstellar epoch. Each Era is both a chapter in humanity’s epic arc and a unique game mode. Each is a sandbox to tell different, but iconic, types of sci-fi stories.
+>
+> Mike Hutchinson, *A Billion Suns: Second Edition*
+
 ## What It Does
 
 It checks your fleet against the rules while you build it, prints a roster, and shares fleets by link or keeps them in sync between your devices. You can also make your own faction in the Foundry, keep track of your ships during a game in Play mode, and run a Junkspace solo campaign across several games. The ship compendium and the Learn to Play guide are there for when you need to look something up.

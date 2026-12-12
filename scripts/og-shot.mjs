@@ -68,7 +68,8 @@ const SEED = `
   location.hash = '#/fleets';
   await wait(1600);
 
-  const card = byText('.fleet-card-open', /^Tide of the Brood/);
+  // .fleet-card-name: the fleet card's own link since the Carbon fleet list.
+  const card = byText('.fleet-card-name', /^Tide of the Brood/);
   if (!card) throw new Error('no "Tide of the Brood" seed fleet on the Fleets screen');
   card.click();
   await wait(1800);

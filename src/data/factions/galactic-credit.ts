@@ -1,5 +1,8 @@
 import type { Faction } from "../../types.ts";
 import { w } from "../_helpers.ts";
+// Rule and HVP wording follows Planet Smasher's "ABS2E Factions Quick Reference"
+// (planetsmashergames.com/abs-factions) word for word, December 2026: it is newer
+// than the rulebook, and Jet's condition for using it is that it is used verbatim.
 
 // Galactic Credit - Hypergrowth faction (rules p.148-150).
 export const GALACTIC_CREDIT: Faction = {
@@ -10,7 +13,7 @@ export const GALACTIC_CREDIT: Faction = {
   cmdTokens: "5",
   rule: {
     name: "Credit Control",
-    text: "You keep your unspent CMD tokens from one round to the next; they are not discarded in the End Phase.",
+    text: "You keep your unspent CMD tokens from one round to the next, they are not discarded in the End Phase.",
   },
   ships: [
     { id: "recon-wing", name: "Recon Wing", mass: 0, thrust: 8, silhouette: 2, shields: 0,
@@ -36,16 +39,16 @@ export const GALACTIC_CREDIT: Faction = {
     { id: "chief-auditor", name: "Chief Auditor",
       rule: "This unit gains access to the following command: Surprise Audit (2 CMD): Select one enemy unit within 6\" of this unit: it cannot Blockade or Escort until the start of the next round." },
     { id: "customs-officer", name: "Customs Officer",
-      rule: "When an enemy unit Jumps In, Jumps Out, or Jump Hops within 12\" of this unit, its controller must give you one of their CMD tokens." },
+      rule: "When an enemy unit jumps in, jumps out or jump hops within 12\" of this unit, its controller must give you one of their CMD tokens." },
     { id: "executive-coach", name: "Executive Coach",
-      rule: "In this unit's Action Step, it may pick up any/all Free-floating HVP tokens within 9\" as a free action." },
+      rule: "In this unit's Action Step, it may pick up any and all free-floating HVP tokens within 9\" as a free action." },
     { id: "financial-negotiator", name: "Financial Negotiator",
-      rule: "Once per activation, this unit may select an HVP carried by an enemy unit within 6\". You and its owner secretly spend 0, 1 or 2 CMD tokens. Reveal the spent tokens. If you spent a different number of CMD tokens, teleport the selected HVP to this unit." },
+      rule: "Once per activation, this unit may select an HVP carried by an enemy unit within 6\". You and its owner secretly spend 0, 1 or 2 CMD tokens. Reveal the spent tokens. If you spent a different number of credits, teleport the selected HVP to this unit." },
     { id: "hedge-fund-manager", name: "Hedge Fund Manager",
-      rule: "This fleet gains access to the following command: Financial Review (1 CMD): Once per round, during the Jump Phase, if you have fewer VPs or Credits than all your opponents, you may Jump In a new unit costing ¢30bn or less, as if it were in Reserve. (If you are playing Hypergrowth, this unit must come from your shipyard, but does not cost any credits to requisition)." },
+      rule: "This fleet gains access to the following command: Financial Review (1 CMD): Once per round, during the Jump Phase, if you have fewer Victory Points or Credits than all of your opponents, you may jump in a new unit costing ¢30bn or less, as if it were in Reserve. (If you are playing Hypergrowth, this unit must come from your shipyard, but does not cost any credits to requisition)." },
     { id: "senior-lawyer", name: "Senior Lawyer",
       rule: "This unit gains access to the following command: Obscure Legal Clause (1 CMD): Target an unactivated enemy unit within 6\" of this unit. That enemy unit makes an Open Fire action, under your control." },
-    { id: "junior-lawyer", name: "Junior Lawyer",
+    { id: "junior-lawyer", name: "Tax Man",
       rule: "This unit gains access to the following command: Nuisance Claim (2 CMD): At the end of this battlegroup's Movement Step, spend 2 CMD tokens to skip the Passive Attacks Step entirely for this battlegroup's activation." },
   ],
   playstyle: "Some of the nastiest personnel in the galaxy. Your ships are expensive, but you have multiple other ways to put your thumb on the scales, outside of just outgunning the enemy.",

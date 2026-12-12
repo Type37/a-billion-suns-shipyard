@@ -1,5 +1,8 @@
 import type { Faction } from "../../types.ts";
 import { w } from "../_helpers.ts";
+// Rule and HVP wording follows Planet Smasher's "ABS2E Factions Quick Reference"
+// (planetsmashergames.com/abs-factions) word for word, December 2026: it is newer
+// than the rulebook, and Jet's condition for using it is that it is used verbatim.
 
 // AEGIS - Armageddon faction (rules p.164-165). HVP are called "Protocol Shards".
 export const AEGIS: Faction = {
@@ -10,7 +13,7 @@ export const AEGIS: Faction = {
   cmdTokens: "5",
   rule: {
     name: "Protocol Shards",
-    text: "When a unit in this fleet is within 6\" of a friendly unit carrying a friendly HVP (aka a 'Protocol Shard'), it gains the benefit of that HVP, as if it were carrying it.",
+    text: "When a unit in this fleet is within 6\" of a friendly unit carrying a friendly HVP (aka a \"Protocol Shard\"), it gains the benefit of that HVP, as if it was carrying it.",
   },
   ships: [
     { id: "recon-drone", name: "Recon Drone", mass: 0, thrust: 8, silhouette: 2, shields: 0,
@@ -38,13 +41,13 @@ export const AEGIS: Faction = {
     { id: "power-management-protocols", name: "Power Management Protocols",
       rule: "This unit reduces the cost of the 'Power to Weapons' and 'Power to Shields' commands to 0 CMD tokens." },
     { id: "repair-protocols", name: "Repair Protocols",
-      rule: "Ships in this unit can scan a friendly unit to transfer one damage token to itself from the scanned unit." },
+      rule: "Ships in this unit may scan a friendly unit to transfer one damage token to itself from the scanned unit." },
     { id: "security-protocols", name: "Security Protocols",
       rule: "Ships in this unit count their Mass for Blockading as 1 higher." },
     { id: "snapfire-protocols", name: "Snapfire Protocols",
       rule: "This unit may reverse the order of the activation steps during its activation, taking them in this order: Action Step, Passive Attacks Step, Movement Step." },
     { id: "threat-assessment-protocols", name: "Threat Assessment Protocols",
-      rule: "When making Passive Attacks, ships in this unit may attack each active unit within range once (meaning they can attack multiple times in a single Passive Attacks Step if there are multiple active units within range)." },
+      rule: "When making passive attacks, ships in this unit may attack each active unit within range once (meaning they can attack multiple times in a single Passive Attacks Step if there are multiple active units within range)." },
     { id: "vulnerability-analysis-protocols", name: "Vulnerability Analysis Protocols",
       rule: "Ships in this unit increase the damage values of their D10 and D12 weapon systems by 1." },
   ],

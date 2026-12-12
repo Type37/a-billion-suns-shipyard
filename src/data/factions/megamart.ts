@@ -1,5 +1,8 @@
 import type { Faction } from "../../types.ts";
 import { w } from "../_helpers.ts";
+// Rule and HVP wording follows Planet Smasher's "ABS2E Factions Quick Reference"
+// (planetsmashergames.com/abs-factions) word for word, December 2026: it is newer
+// than the rulebook, and Jet's condition for using it is that it is used verbatim.
 
 // Megamart, Hypergrowth faction (rules p.144-145).
 // Header reads "MEGAMART"; the strengths text uses "Megamart" (the flavour
@@ -12,7 +15,7 @@ export const MEGAMART: Faction = {
   cmdTokens: "7",
   rule: {
     name: "Time Is Money",
-    text: "Each unit in this fleet can use the Power to Engines command for 0 CMD once per Round.",
+    text: "Each unit in this fleet may use the Power To Engines command for 0 CMD once per Round.",
   },
   ships: [
     { id: "delivery-drone-wing", name: "Delivery Drone Wing", mass: 0, thrust: 8, silhouette: 2, shields: 0,
@@ -36,19 +39,19 @@ export const MEGAMART: Faction = {
   ],
   hvp: [
     { id: "chief-of-logistics", name: "Chief of Logistics",
-      rule: "This fleet has access to the following Command: Priority Delivery (1 CMD): When it is your turn to activate a unit, you may instead Jump In a unit, as if it was the Jump Phase." },
+      rule: "This fleet has access to the following Command: Priority Delivery (1 CMD): When it is your turn to activate a unit, you may instead jump in a unit, as if it was the Jump Phase." },
     { id: "chief-operational-officer", name: "Chief Operational Officer",
-      rule: "Ships in this fleet may deploy 12\" from Jump Points, rather than 6\"." },
+      rule: "Ships in this fleet may deploy 12\" from jump points, rather than 6\"." },
     { id: "drone-conductor", name: "Drone Conductor",
-      rule: "Ships in this fleet may take a Scramble Wings action immediately after jumping." },
+      rule: "Ships in this fleet may take a Scramble Squadrons action immediately after jumping." },
     { id: "dropfleet-coordinator", name: "Dropfleet Co-ordinator",
       rule: "Units in this fleet increase their Unit Coherence to 9\"." },
     { id: "head-of-customer-empathy", name: "Head of Customer Empathy",
       rule: "Ships in this battlegroup gain +2\" Thrust." },
     { id: "head-of-quality-control", name: "Head of Quality Control",
-      rule: "Ships in this battlegroup may take a free Scan action in addition to any other action during their Action Step." },
+      rule: "Ships in this battlegroup may take a free Scan action in addition to any other action during their Action Step" },
     { id: "veteran-navigator", name: "Veteran Navigator",
-      rule: "Units in this battlegroup can Jump Hop using enemy Jump Points. (All in-play Jump Points count as connected.)" },
+      rule: "Units in this battlegroup can Jump Hop using enemy jump points. (All in-play jump points count as connected)." },
   ],
   playstyle: "Fast units on a tight schedule, zipping around the play area with movement tricks to be exactly where the enemy doesn't want you. Mostly fragile ships with weak shields and slight silhouettes, so rely on tactical flexibility in place of raw power.",
 };

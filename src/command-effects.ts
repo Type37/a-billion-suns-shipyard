@@ -89,7 +89,9 @@ const GRANT_INTRO =
  * granted command's text is itself a paragraph.
  */
 function readGrant(after: string, source: string): GrantedCommand | undefined {
-  const m = /^\s*([^:(]{2,60}?)\s*\((\d+)\s*CMD\)\s*:\s*([\s\S]+)$/.exec(after);
+  // The colon after "(1 CMD)" is optional: the factions sheet prints the Vyke's
+  // "Ecdysis (1 CMD) Discard 1 damage token..." without one.
+  const m = /^\s*([^:(]{2,60}?)\s*\((\d+)\s*CMD\)\s*:?\s*([\s\S]+)$/.exec(after);
   if (!m) return undefined;
   const name = unquote(m[1]!);
   // A grant has to name something new. If the "name" is really a core command,
@@ -110,9 +112,11 @@ function readSelfGrant(text: string, source: string): GrantedCommand | undefined
 
 // "can use the Power to Engines command for 0 CMD once per Round"
 // "can take the Red Alert command for 0 CMD Tokens"
+// "may use the Power To Engines command..." - the factions sheet's wording
+// (December 2026) says "may" where the rulebook said "can".
 // The leading clause tells us the scope ("Mass 0 units in this fleet").
 const COST_USE =
-  /([^.]*?)\bcan\s+(?:use|take)\s+the\s+(['"‘“]?[\w\s]+?['"’”]?)\s+command\s+for\s+(\d+)\s*CMD(?:\s*[Tt]okens?)?\s*(once\s+per\s+\w+)?/g;
+  /([^.]*?)\b(?:can|may)\s+(?:use|take)\s+the\s+(['"‘“]?[\w\s]+?['"’”]?)\s+command\s+for\s+(\d+)\s*CMD(?:\s*[Tt]okens?)?\s*(once\s+per\s+\w+)?/g;
 
 // "reduces the cost of the 'Power to Weapons' and 'Power to Shields' commands to
 // 0 CMD tokens" - one clause, any number of commands.

@@ -1,5 +1,8 @@
 import type { Faction } from "../../types.ts";
 import { w } from "../_helpers.ts";
+// Rule and HVP wording follows Planet Smasher's "ABS2E Factions Quick Reference"
+// (planetsmashergames.com/abs-factions) word for word, December 2026: it is newer
+// than the rulebook, and Jet's condition for using it is that it is used verbatim.
 
 // The Unity: Age of Unity faction (rules p.151-153).
 export const THE_UNITY: Faction = {
@@ -10,7 +13,7 @@ export const THE_UNITY: Faction = {
   cmdTokens: "7",
   rule: {
     name: "Mobile Force",
-    text: "When a Squadron is destroyed, set it aside. In the Command Phase, move all such set aside Squadrons into Reserve. You can scramble Squadron units in Reserve from any friendly Mass 2 or Mass 3 unit, as if they were already being carried by it.",
+    text: "When a Squadron is destroyed, set it aside. In the Command Phase, move all such set aside Squadrons into Reserve. You can scramble Squadron units in Reserve from any friendly Mass 2 or 3 unit, as if they were already being carried by it.",
   },
   // Table rows reconstructed from drifted pdftotext output: 9 names and 9 stat
   // rows paired in printed order (anchored by the wrapped "M2 Light Fighter
@@ -37,22 +40,22 @@ export const THE_UNITY: Faction = {
   ],
   hvp: [
     { id: "brutal-wing-commander", name: "Brutal Wing Commander",
-      rule: "Mass 0 units in this fleet can take the Red Alert command for 0 CMD Tokens." },
+      rule: "Mass 0 units in this fleet may take the Red Alert command for 0 CMD Tokens." },
     // UNCERTAIN: pdftotext dropped a glyph, printing "by +\" (i.e. 3\")". The Vyke
     // Drone-Warden (p.163) uses the circled-M range symbol ("to 3M-circle\""), so the
     // dropped glyph is read as that symbol in both places here.
     { id: "chief-engineer", name: "Chief Engineer",
-      rule: "Ships in this fleet increase the range of their Mother's Wing effect by +ⓜ\" (i.e. 3ⓜ\")." },
+      rule: "Ships in this fleet increase the range of their Mother's Wing effect by +ⓜ\" (e.g. 3ⓜ\")." },
     { id: "commissar", name: "Commissar",
       rule: "While under Mother's Wing, ships in this fleet subtract 1 from the result of each of their attack dice, to a minimum of 1. This increases the chance of critical hits, but doesn't prevent duds." },
     { id: "flight-controller", name: "Flight Controller",
       rule: "Ships in this fleet may take the Scramble action as an additional free action." },
     { id: "the-hand-of-the-registrar", name: "The Hand of the Registrar",
-      rule: "You start each Round with 3 additional CMD tokens that can only be spent on this unit." },
+      rule: "You start each Round with 3 additional CMD tokens that may only be spent on this unit." },
     { id: "tractor-beam-officer", name: "Tractor Beam Officer",
-      rule: "Units in this fleet have access to the following command: Tractor Beam Locked On (1 CMD): After damaging an enemy unit with a lower Mass, spend 1 CMD to give the target unit a 'Trapped' token. A unit with a Trapped token reduces its Thrust value to 2\" until the end of its next activation." },
+      rule: "Units in this fleet have access to the following command: Tractor Beam Locked On (1 CMD): After damaging an enemy unit with a lower Mass, spend 1 CMD to give the target unit a \"Trapped\" token. A unit with a Trapped token reduces its Thrust value to 2\" until the end of its next activation." },
     { id: "weapons-officer", name: "Weapons Officer",
-      rule: "During its Action Step, this unit can gain an Easy Target token to Open Fire as a free action (and can Open Fire a second time by use of this effect)." },
+      rule: "During its Action Step, this unit may gain an Easy Target token to Open Fire as a free action (and may Open Fire a second time by use of this effect)." },
   ],
   playstyle: "A backbone of devastating capital ships supported by endless waves of starfighters. Field enough wings to take full advantage of your faction ability and overwhelm the enemy with both small-arms fire and artillery.",
 };

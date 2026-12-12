@@ -1,5 +1,8 @@
 import type { Faction } from "../../types.ts";
 import { w } from "../_helpers.ts";
+// Rule and HVP wording follows Planet Smasher's "ABS2E Factions Quick Reference"
+// (planetsmashergames.com/abs-factions) word for word, December 2026: it is newer
+// than the rulebook, and Jet's condition for using it is that it is used verbatim.
 
 // The Vyke - Armageddon faction (rules p.162-163).
 export const VYKE: Faction = {
@@ -36,11 +39,11 @@ export const VYKE: Faction = {
     { id: "brood-mother", name: "Brood-Mother",
       rule: "Friendly ships within 12\" of this unit count their Shields value as 1 higher." },
     { id: "clade-principle", name: "Clade-Principle",
-      rule: "When you Drag to Select, if this unit is selected as the Lead Unit, you can select units within 12\" to join the battlegroup." },
+      rule: "When you Drag To Select, if this unit is selected as the Lead Unit, you may select units within 12\" to join the battlegroup." },
     { id: "drone-warden", name: "Drone-Warden",
       rule: "Ships in this fleet increase the range of their Mother's Wing effect to 3ⓜ\"." },
     { id: "molt-priest", name: "Molt-Priest",
-      rule: "This unit gains access to this command: Ecdysis (1 CMD): Discard 1 damage token from every friendly unit within 15\". Once per Round." },
+      rule: "This unit gains access to this command: Ecdysis (1 CMD) Discard 1 damage token from every friendly unit within 15\". Once per Round." },
     { id: "seer-empath", name: "Seer-Empath",
       rule: "Ships in this unit's battlegroup increase the maximum range of all their weapon systems by 3\"." },
     { id: "warrior-architect", name: "Warrior-Architect",

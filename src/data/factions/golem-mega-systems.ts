@@ -1,5 +1,8 @@
 import type { Faction } from "../../types.ts";
 import { w } from "../_helpers.ts";
+// Rule and HVP wording follows Planet Smasher's "ABS2E Factions Quick Reference"
+// (planetsmashergames.com/abs-factions) word for word, December 2026: it is newer
+// than the rulebook, and Jet's condition for using it is that it is used verbatim.
 
 // Golem Mega-Systems, Age of Unity faction (rules p.159-161).
 // The book titles the HVP section "Mission Critical Systems (High-Value Personnel)".
@@ -11,7 +14,7 @@ export const GOLEM_MEGA_SYSTEMS: Faction = {
   cmdTokens: "5",
   rule: {
     name: "Drone Swarms",
-    text: "When a unit in this fleet suffers 2 or more damage in a single salvo, place a new Drone within 6\" of the damaged unit. Add this Drone to an existing friendly Drone unit if possible, or else place it as a new unit. (You might want to use tokens for your drones, instead of miniatures.)",
+    text: "When a unit in this fleet suffers 2 or more damage in a single salvo, place a new Drone within 6\" of the damaged unit. Add this Drone to an existing friendly Drone unit if possible, else place it as a new unit. (You might want to use tokens for your Drones, instead of miniatures).",
   },
   ships: [
     { id: "drone", name: "Drone", mass: 0, thrust: 8, silhouette: 2, shields: 0,
@@ -39,7 +42,7 @@ export const GOLEM_MEGA_SYSTEMS: Faction = {
     // is almost certainly the Mass symbol (rendered "M-in-circle" elsewhere in this
     // codebase), i.e. "place M-1 (M minus 1) Drones".
     { id: "assimilation-cluster", name: "Assimilation Cluster",
-      rule: "When this fleet destroys an enemy ship, place ⓜ-1 (ⓜ minus 1) Drones within 3\" of it (to a minimum of 0) before it is removed." },
+      rule: "When this fleet destroys an enemy ship, before it is removed, place ⓜ-1 Drones within 3\" of it (to a minimum of 0)." },
     { id: "adaptive-configuration-processor", name: "Adaptive Configuration Processor",
       rule: "This fleet gains access to the following command: Rapid Reconfiguration (1 CMD): Before attacking, spend 1 CMD to exchange all the dice in your attack dice pool as follows: 1D12 = 1D10 = 2D8 = 4D6. All the dice have to end up as the same type." },
     { id: "forge-overseer-core", name: "Forge-Overseer Core",
@@ -47,9 +50,9 @@ export const GOLEM_MEGA_SYSTEMS: Faction = {
     { id: "targeting-matrix", name: "Targeting Matrix",
       rule: "While there is at least one friendly drone within 3\" of an enemy unit, units in this fleet count the silhouette of that unit as 1 higher when targeting that enemy unit." },
     { id: "fabrication-cycler", name: "Fabrication Cycler",
-      rule: "Friendly Mass 3 units can take a special 'Fabricate' action: remove 5 friendly Drones within 6\" to put a single Mass 2 ship into play within 6\" of this unit." },
+      rule: "Friendly Mass 3 units may take a special \"Fabricate\" action: remove 5 friendly Drones within 6\" to and a single Mass 2 ship into play within 6\" of this unit." },
     { id: "resource-allocation-algorithm", name: "Resource Allocation Algorithm",
-      rule: "When you use a command on a friendly unit in this fleet, you may remove a friendly Drone within 6\" of that unit to reduce the cost of the command by 1 CMD token." },
+      rule: "When you use a command on a friendly unit in this fleet, you may remove a friendly Drone within 6\" of that unit to reduce the gain 1 CMD token." },
     // UNCERTAIN: source extraction reads "for every  Drones removed" with a
     // dropped glyph in the gap. Read as the Mass symbol by analogy with the
     // dropped glyphs in Assimilation Cluster, i.e. "for every M Drones".

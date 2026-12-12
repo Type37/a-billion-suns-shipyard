@@ -1,5 +1,8 @@
 import type { Faction } from "../../types.ts";
 import { w } from "../_helpers.ts";
+// Rule and HVP wording follows Planet Smasher's "ABS2E Factions Quick Reference"
+// (planetsmashergames.com/abs-factions) word for word, December 2026: it is newer
+// than the rulebook, and Jet's condition for using it is that it is used verbatim.
 
 // The Discord, Age of Unity faction (rules p.156-158).
 // The extracted spec table drifted ship names off their stat lines; the 9 names
@@ -12,10 +15,10 @@ export const THE_DISCORD: Faction = {
   initiative: "4D6",
   cmdTokens: "5",
   rule: {
-    name: "Aces and Heroes",
-    text: "You select 3, 4 or 5 HVP for your fleet. Your HVP tokens can be carried by your Mass 0 units. Your units regain an additional HP when they use the Red Alert command if they are carrying a friendly HVP token.",
+    name: "Aces & Heroes",
+    text: "You may select between 3 and 5 HVP for your fleet. HVP tokens can be placed in Mass 0 units. Mass 0 units carrying HVP tokens may use commands as if they were Mass 1.",
   },
-  // Aces and Heroes: "You select 3, 4 or 5 HVP for your fleet."
+  // Aces & Heroes: "You may select between 3 and 5 HVP for your fleet."
   hvpMin: 3,
   hvpMax: 5,
   // ...and "Your HVP tokens can be carried by your Mass 0 units", which is the
@@ -54,13 +57,13 @@ export const THE_DISCORD: Faction = {
     { id: "gorgronti-veteran", name: "Gorgronti Veteran", canEmbarkMass0: true,
       rule: "Units in this fleet may assign incoming damage to a friendly unit of a higher mass within 6\" (this reassigned damage cannot be reassigned)." },
     { id: "hot-shot-pilot", name: "Hot-Shot Pilot", canEmbarkMass0: true,
-      rule: "This unit's critical hits add D12s to the dice pool, rather than another of the same dice size. (Those D12s cause 5 damage.)" },
+      rule: "This unit's critical hits add D12s to the dice pool, rather than another of the same dice size, (those D12s cause 5 damage)." },
     { id: "idealistic-diplomat", name: "Idealistic Diplomat", canEmbarkMass0: true,
       rule: "Each ship in this unit counts as two ships for the purposes of Escorting, and counts their Mass as 1 higher for the purposes of Blockading." },
     { id: "impetuous-flight-commander", name: "Impetuous Flight Commander", canEmbarkMass0: true,
-      rule: "Units in this fleet using the Scramble Squadrons action, may deploy within 12\" of the active unit (instead of 6\") and may Jump Hop from and to within 12\" of friendly Jump Points in different Sectors (instead of 6\")." },
+      rule: "Units in this fleet change \"within 6\" to \"within 12\" for their Scramble and Jump Hop actions." },
     { id: "rebellious-tactician", name: "Rebellious Tactician", canEmbarkMass0: true,
-      rule: "This fleet gains access to the following command: Co-ordinated Strike (1 CMD): When it is your turn to activate a battlegroup, spend 1 CMD to add any unactivated units to your battlegroup, even ones in different Sectors. (Your battlegroup must still total a combined mass of 10 or less.)" },
+      rule: "This fleet gains access to the following command: Co-ordinated Strike (1 CMD): When it is your turn to activate a battlegroup, spend 1 CMD to add any unactivated units to your battlegroup, even ones in different sectors. (Your battlegroup must still total a combined mass of 10 or less.)" },
   ],
   playstyle: "The Discord are an elite faction with strong squadrons and powerful personnel. They lack hard-hitting ranged firepower, outside of their Command Ship, but the squadrons can provide much of the damage output. You are likely to take the initiative and have a bunch of tools to control the flow of the battle, then strike hard where needed.",
 };

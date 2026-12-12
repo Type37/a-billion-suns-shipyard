@@ -1,5 +1,8 @@
 import type { Faction } from "../../types.ts";
 import { w } from "../_helpers.ts";
+// Rule and HVP wording follows Planet Smasher's "ABS2E Factions Quick Reference"
+// (planetsmashergames.com/abs-factions) word for word, December 2026: it is newer
+// than the rulebook, and Jet's condition for using it is that it is used verbatim.
 
 // The Alliance of Non-Human Worlds - Armageddon faction (rules p.170-171).
 // Fractious Coalition: every unit must declare a species (Rannari / Yynnx / Gorgronti).
@@ -12,7 +15,7 @@ export const ALLIANCE: Faction = {
   requiresSpecies: true,
   rule: {
     name: "Fractious Coalition",
-    text: "When adding a unit to your fleet, you must state if it is from the Rannari, Yynnx or Gorgronti species. You cannot form Battlegroups containing units from multiple species. This fleet gains access to the following command: Alliance of Necessity (1 CMD): Select a friendly unit. Count this unit as being of another species until the end of the round.",
+    text: "When adding a unit to your fleet, you must state if it is from the Gorgronti, Rannari or Yynnx species. You cannot form Battlegroups containing units from multiple species. In the command phase, you gain D12 CMD tokens. This fleet gains access to the following command: Alliance of Necessity (1 CMD): Select a friendly unit. Count this unit as being of another species until the end of the round.",
   },
   ships: [
     { id: "recon-wing", name: "Recon Wing", mass: 0, thrust: 8, silhouette: 2, shields: 0,
@@ -36,18 +39,18 @@ export const ALLIANCE: Faction = {
   ],
   hvp: [
     { id: "gorgronti-magtech-overseer", name: "Gorgronti Magtech Overseer",
-      rule: "Gorgronti units in this fleet have access to the following command: Tractor Beam Locked On (1 CMD): After damaging an enemy unit with a lower Mass, spend 1 CMD to give the target unit a 'Trapped' token. A unit with a Trapped token reduces its Thrust value to 2\" until the end of its next activation." },
+      rule: "Gorgronti units in this fleet have access to the following command: Tractor Beam Locked On (1 CMD): After damaging an enemy unit with a lower Mass, spend 1 CMD to give the target unit a \"Trapped\" token. A unit with a Trapped token reduces its Thrust value to 2\" until the end of its next activation." },
     { id: "gorgronti-safety-inspector", name: "Gorgronti Safety Inspector",
       rule: "Gorgronti units in this fleet may re-roll failed Shields saving throws once per salvo." },
     { id: "rannari-hunt-mistress", name: "Rannari Hunt-Mistress",
-      rule: "When a Rannari unit in this fleet attacks, reduce the target's Shields value by the target's ⓜ." },
+      rule: "When a Rannari unit in this fleet attacks, the target reduces its Shields value by the target's ⓜ." },
     { id: "rannari-void-stalker", name: "Rannari Void Stalker",
       rule: "Rannari units in this fleet roll a D6 at the start of their activation: increase their Thrust by that many inches for the rest of this activation." },
     { id: "yynnx-cipher-warden", name: "Yynnx Cipher Warden",
-      rule: "Yynnx units in this fleet can Jump In and Jump Hop using enemy Jump Points. When they do: all in-play Jump Points count as connected." },
+      rule: "Yynnx units in this fleet may Jump In and Jump Hop using enemy jump points. When they do: all in-play jump points count as connected." },
     { id: "yynnx-data-wraith", name: "Yynnx Data Wraith",
       rule: "Units in this unit's battlegroup cannot be targeted by passive attacks." },
     { id: "the-council-of-heth-memnah", name: "The Council of Heth-Memnah",
-      rule: "In the Command Phase, you gain an additional 3 CMD tokens (e.g. D12+3 in total)." },
+      rule: "In the command phase, you gain an additional 3 CMD tokens (e.g. D12+3 in total)." },
   ],
 };

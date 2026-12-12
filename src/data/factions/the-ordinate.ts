@@ -1,5 +1,8 @@
 import type { Faction } from "../../types.ts";
 import { w } from "../_helpers.ts";
+// Rule and HVP wording follows Planet Smasher's "ABS2E Factions Quick Reference"
+// (planetsmashergames.com/abs-factions) word for word, December 2026: it is newer
+// than the rulebook, and Jet's condition for using it is that it is used verbatim.
 
 // The Ordinate: Age of Unity faction (rules p.154-155).
 export const THE_ORDINATE: Faction = {
@@ -36,8 +39,8 @@ export const THE_ORDINATE: Faction = {
     { id: "arch-prelate-of-the-registrar", name: "Arch-Prelate of the Registrar",
       rule: "This fleet gains access to the following command: Algorithmic Liturgy (1 CMD): During an opponent's Passive Attacks Step, spend 1 CMD token to select one of your units and count its Auxiliary arc of fire as 360° for this activation only." },
     { id: "liturgical-archivist", name: "Liturgical Archivist",
-      rule: "Units in this fleet that have an Activated token gain +1 to their Shields value until the end of the round. (Activated tokens are placed at the end of a unit's activation.)" },
-    { id: "master-of-the-choir-computational", name: "Master of the Choir Computational",
+      rule: "Units in this fleet that have an Activated token gain +1 to their Shields value until the end of the round. (Activated tokens are placed at the end of a unit's activation)." },
+    { id: "master-of-the-choir-computational", name: "Magister of the Choir Computational",
       rule: "In the Jump Phase, each unit in this fleet may take the Jump Hop action once." },
     { id: "quantum-seraph", name: "Quantum Seraph",
       rule: "Ships in this battlegroup may make an additional pivot at the end of their Move Step (which still counts towards their Inertial Strain calculation)." },
@@ -46,7 +49,7 @@ export const THE_ORDINATE: Faction = {
     { id: "technocratic-cabal", name: "Technocratic Cabal",
       rule: "The units in the first battlegroup in this fleet to activate each round double their Thrust value (for this activation only)." },
     { id: "the-blessed-lambda", name: "The Blessed Lambda",
-      rule: "If a ship in this fleet attacks from outside of its target's Auxiliary arc of fire, it can re-roll any misses once." },
+      rule: "If a ship in this fleet attacks from outside of its target's Auxiliary arc of fire, it may re-roll any misses once." },
   ],
   playstyle: "Devilish at close range with unparalleled passive fire, but weaker at range. Predictive Algorithms means that wherever your enemy moves, you are already there to counter them. Plan ahead: several HVPs reward activating units early, but don't get left outmanoeuvred and unable to bring your passive fire to bear.",
 };

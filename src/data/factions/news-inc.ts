@@ -1,5 +1,8 @@
 import type { Faction } from "../../types.ts";
 import { w } from "../_helpers.ts";
+// Rule and HVP wording follows Planet Smasher's "ABS2E Factions Quick Reference"
+// (planetsmashergames.com/abs-factions) word for word, December 2026: it is newer
+// than the rulebook, and Jet's condition for using it is that it is used verbatim.
 
 // News Inc., Hypergrowth faction (rules p.146-147).
 export const NEWS_INC: Faction = {
@@ -36,13 +39,13 @@ export const NEWS_INC: Faction = {
     { id: "beloved-entertainer", name: "Beloved Entertainer",
       rule: "If this unit has yet to activate this round, enemies count this unit as Silhouette 2 when rolling to hit." },
     { id: "celebrity-host", name: "Celebrity Host",
-      rule: "While this unit is carrying an enemy HVP, you can benefit from the power of that enemy HVP, as if it were friendly." },
+      rule: "While this unit is carrying an enemy HVP, you may benefit from the power of that enemy HVP, as if it was friendly." },
     { id: "documentary-crew", name: "Documentary Crew",
       rule: "Enemy units within 12\" double the CMD token costs of their commands." },
     { id: "hard-hitting-interviewer", name: "Hard-Hitting Interviewer",
       rule: "At the start of the round, your opponent(s) must give you one of their CMD tokens for each of their HVPs you are carrying." },
     { id: "miss-universe", name: "Miss Universe",
-      rule: "Enemy units within 6\" of this unit cannot declare the Scan action unless they spend 1 CMD. (Only 1 CMD is needed for the whole unit.)" },
+      rule: "Enemy units within 6\" of this unit cannot declare the Scan action unless they spend 1 CMD. (Only 1 CMD is needed for the whole unit)." },
     { id: "viral-creator", name: "Viral Creator",
       rule: "Scan an unactivated enemy unit: if their controller does not activate this unit when they next have an opportunity to activate units, it gains Easy Target and you gain a CMD token." },
     { id: "war-correspondent", name: "War Correspondent",

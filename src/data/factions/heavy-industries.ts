@@ -1,5 +1,8 @@
 import type { Faction } from "../../types.ts";
 import { w } from "../_helpers.ts";
+// Rule and HVP wording follows Planet Smasher's "ABS2E Factions Quick Reference"
+// (planetsmashergames.com/abs-factions) word for word, December 2026: it is newer
+// than the rulebook, and Jet's condition for using it is that it is used verbatim.
 
 // Heavy Industries, Hypergrowth faction (rules p.142-143).
 export const HEAVY_INDUSTRIES: Faction = {
@@ -38,13 +41,13 @@ export const HEAVY_INDUSTRIES: Faction = {
     { id: "demolition-chief", name: "Demolition Chief",
       rule: "After damaging an enemy unit or object with this unit, give the target an Easy Target token." },
     { id: "hyperspatial-gravimetrics-research-fellow", name: "Hyperspatial Gravimetrics Research Fellow",
-      rule: "This unit may target Jump Points with attacks. Once per salvo, if you score at least one hit, discard all the hits and move the target Jump Point 3\" in any direction." },
+      rule: "This unit may target jump points with attacks. Once per salvo, if you score at least one hit, discard all the hits and move the target jump point 3\" in any direction." },
     { id: "mining-guild-representative", name: "Mining Guild Representative",
       rule: "Ships in this unit blockade objectives within 9\"." },
     { id: "operational-risk-assessor", name: "Operational Risk Assessor",
-      rule: "Units within 12\" of this HVP gain the following: When this unit uses Power to Shields, rolls of a 1 cancel two hits, not one." },
+      rule: "Units within 12\" of this HVP gain the following: When this unit uses Power To Shields, rolls of a 1 cancel two hits, not one." },
     { id: "penal-crew-overseer", name: "Penal Crew Overseer",
-      rule: "Friendly units within 12\" of this unit gain the following rule: Once per activation, this unit can suffer 1 damage to use a Command for 0 CMD tokens." },
+      rule: "Friendly units within 12\" of this unit gain the following rule: Once per activation, this unit may suffer 1 damage to use a Command for 0 CMD tokens." },
     { id: "survey-director", name: "Survey Director",
       rule: "Ships in this fleet increase the range of their Scan action to 9\"." },
   ],

@@ -1,5 +1,8 @@
 import type { Faction } from "../types.ts";
 import { w } from "./_helpers.ts";
+// Rule and HVP wording follows Planet Smasher's "ABS2E Factions Quick Reference"
+// (planetsmashergames.com/abs-factions) word for word, December 2026: it is newer
+// than the rulebook, and Jet's condition for using it is that it is used verbatim.
 
 // The Training Fleet, Basic Training p.60-61. Used by the Combat Simulator
 // (p.62) and Management Training (p.65) tutorial scenarios.
@@ -16,7 +19,7 @@ export const TRAINING_FLEET: Faction = {
   cmdTokens: "7",
   rule: {
     name: "Training Fleet",
-    text: "No faction rule. The Training Fleet is the pre-set fleet used for the Basic Training tutorial scenarios (p.60): a smaller fleet than you'd normally field, so you can learn the rules with fewer units to worry about.",
+    text: "No special rules.",
   },
   // Ship stats table, p.61. Reconstruction note: in the extract the Primary
   // Weapons column was shifted upward relative to the ship rows; primaries

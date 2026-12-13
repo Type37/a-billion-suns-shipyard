@@ -60,6 +60,7 @@ export type Route =
   | { view: "solo" }
   | { view: "solo-outfit"; outfitId: string }
   | { view: "ships" }
+  | { view: "spaceships" }
   | { view: "play"; listId: string }
   | { view: "learn"; tab?: string }
   | { view: "rules"; tab?: string; sub?: string }
@@ -119,6 +120,7 @@ export function parseRoute(hash: string): Route {
   if (parts[0] === "foundry") return parts[1] ? { view: "foundry", factionId: parts[1] } : { view: "foundry" };
   if (parts[0] === "solo") return parts[1] ? { view: "solo-outfit", outfitId: parts[1] } : { view: "solo" };
   if (parts[0] === "ships") return { view: "ships" };
+  if (parts[0] === "spaceships") return { view: "spaceships" };
   if (parts[0] === "play" && parts[1]) return { view: "play", listId: parts[1] };
   if (parts[0] === "rules") {
     const tab = RULES_TAB_IDS.find((t) => t === parts[1]);
@@ -186,6 +188,8 @@ export function routeHash(route: Route): string {
       return `#/solo/${route.outfitId}`;
     case "ships":
       return "#/ships";
+    case "spaceships":
+      return "#/spaceships";
     case "play":
       return `#/play/${route.listId}`;
     case "learn":

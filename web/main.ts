@@ -83,6 +83,7 @@ const VIEW_TITLE: Record<string, string> = {
   solo: "Solo",
   "solo-outfit": "Outfit",
   ships: "Ship Compendium",
+  spaceships: "Where to Get Spaceships",
   play: "Play Mode",
   learn: "Learn to Play",
   rules: "The rules",

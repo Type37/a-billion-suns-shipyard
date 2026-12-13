@@ -675,7 +675,6 @@ const MINI_SOURCES: { group: string; items: MiniSource[] }[] = [
  * hosts should not load for a reader who never opens it.
  */
 function sourceList(): string {
-  const groups = MINI_SOURCES.filter((g) => g.items.length);
   return `
   <details class="ltp-src-acc">
     <summary class="ltp-src-summary">
@@ -686,12 +685,26 @@ function sourceList(): string {
             answer to something. */ ""}
       ${icon("chevronDown", 18, "ltp-src-chev")}
     </summary>
-    <div class="ltp-src-acc-body">
-      ${groups
-        .map(
-          (g) => `
+    <div class="ltp-src-acc-body">${spaceshipGroups("h4")}</div>
+  </details>`;
+}
+
+/**
+ * The tile groups themselves, shared by the closed accordion above and the
+ * standalone "Where to Get Spaceships" page (`#/spaceships`, a row on the home
+ * menu after Custom Rules since December 2026 - Jet: "put this spaceships page
+ * on the front as a new entry"). One list, two doors: the End Phase page keeps
+ * it folded for the reader who is mid-walkthrough, the home row opens it flat
+ * for the one who came to shop. `level` is the heading tag, because the groups
+ * sit under an h3 in the walkthrough and directly under the page's h1 on their
+ * own page.
+ */
+export function spaceshipGroups(level: "h2" | "h4"): string {
+  return MINI_SOURCES.filter((g) => g.items.length)
+    .map(
+      (g) => `
         <div class="ltp-src-group">
-          <h4 class="ltp-h4">${g.group}</h4>
+          <${level} class="ltp-h4">${g.group}</${level}>
           <ul class="ltp-src-grid">
             ${g.items
               .map(
@@ -711,10 +724,8 @@ function sourceList(): string {
               .join("")}
           </ul>
         </div>`,
-        )
-        .join("")}
-    </div>
-  </details>`;
+    )
+    .join("");
 }
 
 /**

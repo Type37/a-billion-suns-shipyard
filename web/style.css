@@ -6132,6 +6132,7 @@ main.play-body .roster-section::before { content: none; }
 #app > .solo-main { max-width: 760px; }
 #app > .foundry-main { max-width: 1100px; margin-left: auto; margin-right: auto; }
 #app > .compendium { max-width: 1320px; margin-left: auto; margin-right: auto; }
+#app > .spaceships-main { max-width: 1100px; margin-left: auto; margin-right: auto; }
 #app > .builder { max-width: 1280px; margin-left: auto; margin-right: auto; }
 /* The Hypergrowth shipyard is a single reading column, so it is capped much
    narrower than the two-column builder. Needs the #app id to beat #app > *. */
@@ -7712,6 +7713,12 @@ main.play-body .roster-section::before { content: none; }
   color: var(--blue); overflow-wrap: anywhere;
 }
 @media (prefers-reduced-motion: reduce) { .ltp-tile { transition: none; } }
+/* The same tiles on their own page (#/spaceships). The 1100px page and 40px
+   sides every screen uses; group headings a step bigger than inside the
+   accordion, because here they are the page's sections. */
+.spaceships-main { padding: clamp(24px, 4vw, 48px) clamp(16px, 4vw, 40px) 48px; }
+.spaceships-main .ltp-h4 { font-size: 20px; margin: 32px 0 12px; }
+.spaceships-main .ltp-src-group:first-of-type .ltp-h4 { margin-top: 8px; }
 
 /* -------------------------------------------------------------- the tables */
 .ltp-fig { margin: 0 0 16px; }

@@ -59,7 +59,7 @@ import type { PlayState, SavedList, UnitPosition } from "./storage.ts";
 import { storageBytes } from "./storage.ts";
 import { FleetSync } from "./fleet-sync.ts";
 import { soloListView, soloOutfitView, newOutfitModal, logGameModal } from "./solo.ts";
-import { learnView, isLearnLanding, BUY_URL } from "./learn.ts";
+import { learnView, isLearnLanding, BUY_URL, spaceshipGroups } from "./learn.ts";
 
 // The whole app renders from state into #app. Interactive elements carry
 // data-action attributes; actions.ts owns all event handling.
@@ -581,6 +581,7 @@ function homeView(state: AppState): string {
               alongside the route split and read as a second, separate feature
               when it is the back half of the one above it. */ ""}
         ${row("#/foundry", "Custom Rules")}
+        ${row("#/spaceships", "Where to Get Spaceships")}
       </nav>
     </div>
     ${/* The rulebook link with the cover in it (Jet, December 2026: first
@@ -5001,6 +5002,10 @@ export function render(state: AppState): string {
         return `${topbar()}${soloOutfitView(state)}${toast(state)}${footer()}`;
       case "ships":
         return shipsView(state);
+      // The miniature shops, flat on a page of their own. The same tiles sit
+      // folded on the End Phase page; spaceshipGroups() in learn.ts is both.
+      case "spaceships":
+        return `${topbar()}<main class="spaceships-main"><h1 class="page-title">Where to Get Spaceships</h1>${spaceshipGroups("h2")}</main>${toast(state)}${footer()}`;
       case "play":
         return playView(state);
       // Two routes, one view: #/learn is the front of the game, #/rules is the

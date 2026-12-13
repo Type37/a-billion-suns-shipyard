@@ -523,8 +523,11 @@ function sectionEras(): string {
 interface MiniSource {
   name: string;
   url: string;
-  /** A picture of the ships, loaded from the seller's own site. */
+  /** A picture of the ships, loaded from the seller's own site, or for a
+   *  creator a cropped screenshot of their store kept in web/public/creators. */
   img?: string;
+  /** What it is made of or how it is sold, and its print status. */
+  tags?: string[];
 }
 
 /**
@@ -602,6 +605,20 @@ interface MiniSource {
  * Cults3D "Bases and Pegs" page by Brander Roullett is gone (Cults3D shows
  * "Gone"); his MyMiniFactory copy is the one listed.
  *
+ * Fourth pass, same month (Jet): groups are now Official, STLs, Creators,
+ * Bases and Flight Stands, Mats and Terrain, Miniatures For Sale. The
+ * publisher's free downloads, "What size spaceships?", the SPACE FIGHT!
+ * counters, Dashlands' cards, Laserforge's stands and Brander Roullett's named
+ * bases were cut. Creators are designers with a whole store of ships; their
+ * tile shows a cropped screenshot of that store (web/public/creators, WebP 95)
+ * so the tile says "lots here", except Grand Fleet Admiral, which keeps its
+ * hotlinked fleet cover. Tags give material and status, checked per shop that
+ * week: Ravenstar's Cold Navy pages all read "Unavailable", Armada was ended by
+ * Atomic Mass Games in 2024, Firestorm's old range is end-of-life, Strato's
+ * Stratoyager is out of stock, Taiga's fleet is a Kickstarter for March 2027.
+ * em4 gives no material on its pages, so its tile has no tag. Litko, Aotrs
+ * Shipyards and a mat thread came from the A Billion Suns Facebook group.
+ *
  * An "Ask somebody" group (the Full Thrust list, BoardGameGeek, the Discord)
  * was cut too - a place to ask is not a place to buy spaceships, and this list
  * answers one question. The Discord moved to the site footer, where a link to
@@ -613,99 +630,96 @@ interface MiniSource {
 const OFFICIAL_MINIS_URL = "https://taigacreativestudios.com/a-billion-suns-2/";
 const MINI_SOURCES: { group: string; items: MiniSource[] }[] = [
   {
-    group: "Official Miniatures",
+    group: "Official",
     items: [
-      { name: "Taiga Creative Studios", url: OFFICIAL_MINIS_URL, img: "https://i0.wp.com/taigacreativestudios.com/wp-content/uploads/2026/11/stl-sostav_0-1600x1600.png?resize=480%2C480&ssl=1" },
-    ],
-  },
-  {
-    group: "From the Publisher",
-    items: [
-      { name: "Planet Smasher Games: free downloads", url: "https://planetsmashergames.com/a-billion-suns/downloads/", img: "https://i0.wp.com/planetsmashergames.com/wp-content/uploads/2026/11/ABS2E-1394-scaled.jpg?fit=600%2C450&ssl=1" },
+      { name: "Taiga Creative Studios", url: OFFICIAL_MINIS_URL, img: "https://i0.wp.com/taigacreativestudios.com/wp-content/uploads/2026/11/stl-sostav_0-1600x1600.png?resize=480%2C480&ssl=1", tags: ["STL Files", "3D Printed", "Kickstarter March 2027"] },
       { name: "Planet Smasher: spaceship miniatures directory", url: "https://planetsmashergames.com/a-billion-suns-blog/spaceship-miniatures/", img: "https://i0.wp.com/planetsmashergames.com/wp-content/uploads/2026/11/ABS2E-02-003-landscape-s.jpg?resize=688%2C439&ssl=1" },
-      { name: "What size spaceships?", url: "https://planetsmashergames.com/a-billion-suns-blog/what-size-spaceships/", img: "https://i0.wp.com/planetsmashergames.com/wp-content/uploads/2021/02/Ship-Scales-Photo-1024x729.jpg?resize=600%2C427&ssl=1" },
     ],
   },
   {
-    group: "Spaceship Miniature Ranges",
+    group: "STLs",
     items: [
-      { name: "Brigade Models", url: "https://brigademodels.co.uk/product-category/spaceships/", img: "https://i0.wp.com/brigademodels.co.uk/wp-content/uploads/2022/03/GroupShot.jpg?resize=480%2C360&ssl=1" },
-      { name: "Ground Zero Games: Full Thrust", url: "https://shop.groundzerogames.co.uk/full-thrust-starships.html", img: "https://shop.groundzerogames.co.uk/images/cache/FT/UNSC/ft-1113.200.jpg" },
-      { name: "em4 Miniatures", url: "https://em4miniatures.com/collections/a-billion-suns", img: "https://em4miniatures.com/cdn/shop/products/spacecraft.jpg?v=1543927052&width=533" },
-      { name: "Scourge Scenics", url: "https://www.scourgescenics.co.uk/shop/product-category/gothic-space-combat-miniatures-and-battlefleets", img: "https://www.scourgescenics.co.uk/wp-content/uploads/Greater-Good-Ships-400x400.jpg" },
-      { name: "Vanguard Miniatures: Battlegroup Helios", url: "https://vanguardminiatures.co.uk/product-category/battlegroup-helios/", img: "https://vanguardminiatures.co.uk/wp-content/uploads/2024/07/000003a-600x305.jpg" },
-      { name: "TTCombat: Dropfleet Commander", url: "https://ttcombat.com/collections/dropfleet-commander", img: "https://ttcombat.com/cdn/shop/files/uv20mf4iok3_720x.jpg?v=1757402389" },
-      { name: "Kallistra: Space Dreadnought 3000", url: "https://www.kallistra.co.uk/index.php?page=22", img: "https://www.kallistra.co.uk/images/products/13/1337114764-earthempirefleet600.jpg" },
-      { name: "Studio Bergstrom", url: "https://studiobergstrom.com/", img: "https://studiobergstrom.com/image/cache/catalog/Card%20Hessians/Cardy-fleet-1140x380.jpg" },
-      { name: "Laserforge: Grand Fleet Admiral", url: "https://www.laserforgeminiatures.com/collections/grand-fleet-admiral", img: "https://www.laserforgeminiatures.com/cdn/shop/collections/CoB_Fleet_01_20bb749b-cb98-4813-88e6-4984d7d0c6cd.png?v=1747993020&width=600" },
-      { name: "Ravenstar Studios: Cold Navy", url: "https://www.ravenstarstudio.com/store/c4/Cold_Navy.html", img: "https://www.ravenstarstudio.com/uploads/3/1/7/5/31754667/s261311583133381350_c36_i2_w400.jpeg" },
-      { name: "Dream Pod 9: Jovian Wars", url: "https://store.dp9.com/index.php?route=product/category&path=127", img: "https://store.dp9.com/image/cache/catalog/dp9-jw/Jovian%20Wars%20CEGA%20Starter%20Force%202-270x300.jpg" },
-      { name: "Acheson Creations: Stars Reach", url: "https://achesoncreations.com/index.php/products/starsreach", img: "https://achesoncreations.com/images/stories/virtuemart/product/civfb1-fleet-packx800.jpg" },
-      { name: "Iron Wind Metals: Wolf Star Shipyard", url: "https://ironwindmetals.com/index.php/categories/cat-iwm/cat-wolf-star-shipyard", img: "https://ironwindmetals.com/images/com_hikashop/upload/thumbnails/200x200c000000/wolfstar/Charybdis-Greyscale-Final.jpg" },
-      { name: "Valiant Enterprises: StarDate 3000", url: "https://www.veltd.net/collections/stardate-3000-space-ships", img: "https://www.veltd.net/cdn/shop/products/1_78c7a34e-80b5-4bcd-aeea-10dfee3a7549_large.jpg?v=1478791838" },
-      { name: "Agents of Gaming: Babylon 5 Wars", url: "https://agents-of-gaming.myshopify.com/collections/babylon-5-wars-miniatures-sets-and-package-deals", img: "https://agents-of-gaming.myshopify.com/cdn/shop/products/41dTJn95mXL_large.jpeg?v=1462040773" },
-      { name: "Strato Minis: Stratoyager", url: "https://stratominis.com/product-category/stratoyager/", img: "https://stratominis.com/wp-content/uploads/2018/04/Agressor_53_f2-300x300.jpg" },
-      { name: "Little Metal Spaceships", url: "https://littlemetalspaceships.com/", img: "https://littlemetalspaceships.com/cdn/shop/files/brightened-spaceship-photo-on-white-background_360x.png?v=1796871697" },
-      { name: "Krakon Games", url: "https://krakongames.com/product-category/affiliated-games/a-billion-suns/", img: "https://krakongames.com/wp-content/uploads/2021/04/vespid-queen.jpg" },
-      { name: "WizKids: Star Trek Attack Wing", url: "https://wizkids.com/attackwing/star-trek-attack-wing/", img: "https://wizkids.com/attackwing/wp-content/uploads/sites/4/2014/12/71120_Star_Trek_Attack_Wing_02.jpg" },
-      { name: "Star Wars: Armada (out of print, secondhand only)", url: "https://boardgamegeek.com/boardgame/163745/star-wars-armada", img: "https://cdn.svc.asmodee.net/production-amgcom/uploads/image-converter/2022/07/swm24.webp" },
-      { name: "Firestorm Armada (Warcradle, mid-rewrite)", url: "https://blog.warcradle.com/firestorm-armada-news", img: "https://www.warcradle.com/assets/global/og-images/Firestorm-Armada-OG.jpg" },
+      { name: "Hardware Studios: Consortium Spacefleet", url: "https://hardwarestudios.co/product/consortium-spacefleet/", img: "https://i0.wp.com/hardwarestudios.co/wp-content/uploads/2021/05/Fleet-shot.png?resize=480%2C360&ssl=1", tags: ["STL Files"] },
+      { name: "Skull Forge Studios: Sanhalran Fleet", url: "https://skullforgestudios.gumroad.com/l/sanhalran", img: "https://public-files.gumroad.com/jgc1z5aa1cikeb1e5lb3kchyrtam", tags: ["STL Files"] },
+      { name: "Martian Models", url: "https://martianmodels.com/", img: "https://martianmodels.com/wp-content/uploads/2023/05/Fleet-Megapack-Feature-Image-600x600.jpeg", tags: ["STL Files"] },
+      { name: "OnePageRules: Warfleets fleets", url: "https://www.myminifactory.com/object/3d-print-gf-warfleets-fleets-collection-212040", img: "https://assets.myminifactory.com/object-images/621cd00d979c3/images/ftl-all-fleets-render-1b.jpg", tags: ["STL Files"] },
+      { name: "Massicotte Creative: Core Combat Fleet", url: "https://www.myminifactory.com/object/3d-print-core-combat-fleet-798199", img: "https://assets.myminifactory.com/object-images/69f9026b4d32a9.77807902/images/720X720-CoreFleet_Refit.jpg", tags: ["STL Files"] },
+      { name: "Blitz Gaming: Zephyrian Fleet", url: "https://www.myminifactory.com/object/3d-print-zephyrian-fleet-12-starships-for-brave-sun-and-other-space-games-369983", img: "https://assets.myminifactory.com/object-images/66087570d7fec0.15514551/images/720X720-Zephyrian%20Fleet%20MyMiniFactory%20Listing%203.png", tags: ["STL Files"] },
+      { name: "Red Nebular: Lunar Coalition Space Fleet", url: "https://www.myminifactory.com/object/3d-print-lunar-coalition-space-fleet-721717", img: "https://assets.myminifactory.com/object-images/6931d26abdb6e3.99983452/images/720X720-fleet_scene.jpg", tags: ["STL Files"] },
+      { name: "Zierzo Miniaturas: Space Mercs Fleet", url: "https://www.myminifactory.com/object/3d-print-space-mercs-complete-fleet-837964", img: "https://assets.myminifactory.com/object-images/6a8ecde92a3e26.87127657/images/720X720-Space_Mercs_All_1.jpg", tags: ["STL Files"] },
+      { name: "Kad: Kyvrosen Fleet of the First Sector", url: "https://www.myminifactory.com/object/3d-print-kyvrosen-fleet-of-the-first-sector-modular-starship-fleet-personal-license-793412", img: "https://assets.myminifactory.com/object-images/69eb76d66d1350.27877989/images/720X720-kyvrosen%20tmp%20cover1.1.png", tags: ["STL Files"] },
+      { name: "Cults3D: Mass Effect Alliance capital ships", url: "https://cults3d.com/en/3d-model/game/mass-effect-systems-alliance-capital-ships-1-10000", img: "https://images.cults3d.com/FWhu_eXXeWdVDM2SPglcbQM53VM=/516x516/filters:no_upscale()/https://fbi.cults3d.com/uploaders/15139839/illustration-file/4871a066-1a7b-4db2-86b7-5dd8d4c4a774/all.jpg", tags: ["STL Files", "Free"] },
+      { name: "Tinnut&rsquo;s free A Billion Suns fleets", url: "https://www.thingiverse.com/thing:4772886", img: "https://resize.thingiverse.com/?url=https://cdn.thingiverse.com/assets/9c/4a/79/93/0a/render.png&w=628&h=472&fit=contain&cbg=white&n=-1", tags: ["STL Files", "Free"] },
+      { name: "Thingiverse: the A Billion Suns tag", url: "https://www.thingiverse.com/tag:a_billion_suns", img: "https://resize.thingiverse.com/?url=https://cdn.thingiverse.com/assets/aa/68/e7/ae/fe/1011201358_HDR.jpg&w=628&h=472&fit=contain&cbg=white&n=-1", tags: ["STL Files", "Free"] },
+      { name: "Cults3D: the A Billion Suns tag", url: "https://cults3d.com/en/tags/a+billion+suns", img: "https://resize.thingiverse.com/?url=https://cdn.thingiverse.com/assets/ad/a4/76/6f/c1/ships2_render_small.png&w=628&h=472&fit=contain&cbg=white&n=-1", tags: ["STL Files"] },
+      { name: "OnePageRules: Warfleets paper minis", url: "https://www.onepagerules.com/games/grimdark-future-warfleets", img: "https://cdn.prod.website-files.com/636c3b6dcdb4eb2dce722889/66f554d541b7a4405ae5dd03_gfw-bg-tablet.avif", tags: ["Paper", "Print at Home"] },
     ],
   },
   {
-    group: "STLs and 3D Printing",
+    group: "Creators",
     items: [
-      { name: "Hardware Studios: Consortium Spacefleet", url: "https://hardwarestudios.co/product/consortium-spacefleet/", img: "https://i0.wp.com/hardwarestudios.co/wp-content/uploads/2021/05/Fleet-shot.png?resize=480%2C360&ssl=1" },
-      { name: "Skull Forge Studios: Sanhalran Fleet", url: "https://skullforgestudios.gumroad.com/l/sanhalran", img: "https://public-files.gumroad.com/jgc1z5aa1cikeb1e5lb3kchyrtam" },
-      { name: "Martian Models", url: "https://martianmodels.com/", img: "https://martianmodels.com/wp-content/uploads/2023/05/Fleet-Megapack-Feature-Image-600x600.jpeg" },
-      { name: "Brander Roullett on MyMiniFactory", url: "https://www.myminifactory.com/users/sablebadger", img: "https://assets.myminifactory.com/object-images/609eedaf20bea/images/720X720-kiriian-collective-fleet-printed.jpg" },
-      { name: "Michael Crossman: A Billion Suns Fleet One", url: "https://www.myminifactory.com/users/creepyhero", img: "https://assets.myminifactory.com/object-images/647dff75a542e3.10538387/images/720X720-frigate.jpg" },
-      { name: "OnePageRules: Warfleets fleets", url: "https://www.myminifactory.com/object/3d-print-gf-warfleets-fleets-collection-212040", img: "https://assets.myminifactory.com/object-images/621cd00d979c3/images/ftl-all-fleets-render-1b.jpg" },
-      { name: "Grand Fleet Admiral: fleet packs", url: "https://www.myminifactory.com/profile/Grand-Fleet-Admiral-Tabletop/store", img: "https://assets.myminifactory.com/object-images/64a91eecd969d0.36772757/images/720X720-new-fleet-cover-cover.jpg" },
-      { name: "Blitz Gaming: Brave Sun starships", url: "https://www.myminifactory.com/users/BlitzGaming", img: "https://assets.myminifactory.com/object-images/6a80e184cdc4b1.64506408/images/720X720-Brave%20Sun%20Starship%20Miniatures%20Game%20Attack%20on%20the%20Homeworlds%20Bundle%20of%20Starships%20STLs_1.png" },
-      { name: "Massicotte Creative: Core Combat Fleet", url: "https://www.myminifactory.com/object/3d-print-core-combat-fleet-798199", img: "https://assets.myminifactory.com/object-images/69f9026b4d32a9.77807902/images/720X720-CoreFleet_Refit.jpg" },
-      { name: "Blitz Gaming: Zephyrian Fleet", url: "https://www.myminifactory.com/object/3d-print-zephyrian-fleet-12-starships-for-brave-sun-and-other-space-games-369983", img: "https://assets.myminifactory.com/object-images/66087570d7fec0.15514551/images/720X720-Zephyrian%20Fleet%20MyMiniFactory%20Listing%203.png" },
-      { name: "Red Nebular: Lunar Coalition Space Fleet", url: "https://www.myminifactory.com/object/3d-print-lunar-coalition-space-fleet-721717", img: "https://assets.myminifactory.com/object-images/6931d26abdb6e3.99983452/images/720X720-fleet_scene.jpg" },
-      { name: "Zierzo Miniaturas: Space Mercs Fleet", url: "https://www.myminifactory.com/object/3d-print-space-mercs-complete-fleet-837964", img: "https://assets.myminifactory.com/object-images/6a8ecde92a3e26.87127657/images/720X720-Space_Mercs_All_1.jpg" },
-      { name: "Kad: Kyvrosen Fleet of the First Sector", url: "https://www.myminifactory.com/object/3d-print-kyvrosen-fleet-of-the-first-sector-modular-starship-fleet-personal-license-793412", img: "https://assets.myminifactory.com/object-images/69eb76d66d1350.27877989/images/720X720-kyvrosen%20tmp%20cover1.1.png" },
-      { name: "SoulForge Studio", url: "https://www.myminifactory.com/profile/SoulForgeStudio/store", img: "https://assets.myminifactory.com/object-images/681bde607c45d4.66712065/images/720X720-Adversary%20Batteship%20A.jpg" },
-      { name: "Thousand Worlds: Lee McColl", url: "https://www.myminifactory.com/users/ThousandWorlds", img: "https://assets.myminifactory.com/object-images/6ac6156d354c02.35210338/images/720X720-Gothic%20Space%20Merchant%20Fleet.jpg" },
-      { name: "IVAN Creator: flagships and fleets", url: "https://www.myminifactory.com/users/IVAN%20creator", img: "https://dl2.myminifactory.com/object-assets/62d422e3d1135/images/star-flagships.jpg" },
-      { name: "EC3D Design on MyMiniFactory", url: "https://www.myminifactory.com/profile/EC3D-Design/store?categories=272", img: "https://assets.myminifactory.com/object-images/61de2f4bd6fba/images/720X720-mmf-renders.jpg" },
-      { name: "Cults3D: Mass Effect Alliance capital ships", url: "https://cults3d.com/en/3d-model/game/mass-effect-systems-alliance-capital-ships-1-10000", img: "https://images.cults3d.com/FWhu_eXXeWdVDM2SPglcbQM53VM=/516x516/filters:no_upscale()/https://fbi.cults3d.com/uploaders/15139839/illustration-file/4871a066-1a7b-4db2-86b7-5dd8d4c4a774/all.jpg" },
-      { name: "Cults3D: Onil Creations", url: "https://cults3d.com/en/users/OnilCreations/3d-models", img: "https://fbi.cults3d.com/uploaders/22037633/illustration-file/a13cf9ae-4f4d-4952-8c62-fbca12d04c42/72d8c0b0-8449-4f05-b5cb-90e2a9c12939.png" },
-      { name: "Cults3D: Armada Legacy", url: "https://cults3d.com/en/users/Armada_Legacy/3d-models", img: "https://fbi.cults3d.com/uploaders/35273221/illustration-file/6ad82ce8-474d-445b-a77f-0e6f28519a49/j4yaod82qzzd1.jpg" },
-      { name: "Cults3D: Yakudami&rsquo;s BattleTech BattleSpace", url: "https://cults3d.com/en/design-collections/Yakudami/battletech-battlespace", img: "https://fbi.cults3d.com/uploaders/26217122/illustration-file/f540f31d-d8ae-4ee4-a8da-e35fc889ce4b/1f.png" },
-      { name: "Cults3D: tyrellohr", url: "https://cults3d.com/en/users/tyrellohr/3d-models", img: "https://fbi.cults3d.com/uploaders/28136838/illustration-file/4231ef77-a631-4143-b4be-ab8000ea608f/ea-shadowomega.png" },
-      { name: "XP Forge: printed spaceships", url: "https://www.etsy.com/shop/XPForge?section_id=27345430", img: "https://i.etsystatic.com/16715097/r/il/7efb85/2738279435/il_340x270.2738279435_7317.jpg" },
-    ],
-  },
-  {
-    group: "Free, and Free to Print at Home",
-    items: [
-      { name: "Thingiverse: the A Billion Suns tag", url: "https://www.thingiverse.com/tag:a_billion_suns", img: "https://resize.thingiverse.com/?url=https://cdn.thingiverse.com/assets/aa/68/e7/ae/fe/1011201358_HDR.jpg&w=628&h=472&fit=contain&cbg=white&n=-1" },
-      { name: "Tinnut&rsquo;s free A Billion Suns fleets", url: "https://www.thingiverse.com/thing:4772886", img: "https://resize.thingiverse.com/?url=https://cdn.thingiverse.com/assets/9c/4a/79/93/0a/render.png&w=628&h=472&fit=contain&cbg=white&n=-1" },
-      { name: "Cults3D: the A Billion Suns tag", url: "https://cults3d.com/en/tags/a+billion+suns", img: "https://resize.thingiverse.com/?url=https://cdn.thingiverse.com/assets/ad/a4/76/6f/c1/ships2_render_small.png&w=628&h=472&fit=contain&cbg=white&n=-1" },
-      { name: "OnePageRules: Warfleets paper minis", url: "https://www.onepagerules.com/games/grimdark-future-warfleets", img: "https://cdn.prod.website-files.com/636c3b6dcdb4eb2dce722889/66f554d541b7a4405ae5dd03_gfw-bg-tablet.avif" },
-      { name: "EN Publishing: SPACE FIGHT! counter pack", url: "https://www.drivethrurpg.com/en/product/63636/space-fight-counter-pack", img: "https://d1vzi28wh99zvq.cloudfront.net/images/87/63636.webp" },
+      { name: "Brander Roullett", url: "https://www.myminifactory.com/users/sablebadger", img: "creators/brander-roullett.webp", tags: ["STL Files"] },
+      { name: "Michael Crossman", url: "https://www.myminifactory.com/users/creepyhero", img: "creators/michael-crossman.webp", tags: ["STL Files"] },
+      { name: "Grand Fleet Admiral", url: "https://www.myminifactory.com/profile/Grand-Fleet-Admiral-Tabletop/store", img: "https://assets.myminifactory.com/object-images/64a91eecd969d0.36772757/images/720X720-new-fleet-cover-cover.jpg", tags: ["STL Files"] },
+      { name: "Blitz Gaming", url: "https://www.myminifactory.com/users/BlitzGaming", img: "creators/blitz-gaming.webp", tags: ["STL Files"] },
+      { name: "SoulForge Studio", url: "https://www.myminifactory.com/profile/SoulForgeStudio/store", img: "creators/soulforge-studio.webp", tags: ["STL Files"] },
+      { name: "Thousand Worlds", url: "https://www.myminifactory.com/users/ThousandWorlds", img: "creators/thousand-worlds.webp", tags: ["STL Files"] },
+      { name: "EC3D Design", url: "https://www.myminifactory.com/profile/EC3D-Design/store?categories=272", img: "creators/ec3d-design.webp", tags: ["STL Files"] },
+      { name: "Aotrs Shipyards", url: "https://www.myminifactory.com/users/AotrsShipyards", img: "creators/aotrs-shipyards.webp", tags: ["STL Files"] },
+      { name: "IVAN Creator", url: "https://www.myminifactory.com/users/IVAN%20creator", img: "creators/ivan-creator.webp", tags: ["STL Files"] },
+      { name: "Onil Creations", url: "https://cults3d.com/en/users/OnilCreations/3d-models", img: "creators/onil-creations.webp", tags: ["STL Files"] },
+      { name: "Armada Legacy", url: "https://cults3d.com/en/users/Armada_Legacy/3d-models", img: "creators/armada-legacy.webp", tags: ["STL Files", "Free"] },
+      { name: "tyrellohr", url: "https://cults3d.com/en/users/tyrellohr/3d-models", img: "creators/tyrellohr.webp", tags: ["STL Files"] },
+      { name: "Yakudami: BattleTech BattleSpace", url: "https://cults3d.com/en/design-collections/Yakudami/battletech-battlespace", img: "creators/yakudami.webp", tags: ["STL Files"] },
     ],
   },
   {
     group: "Bases and Flight Stands",
     items: [
-      { name: "Brander Roullett: Named Flight Bases and Pegs", url: "https://www.myminifactory.com/object/3d-print-a-billion-suns-named-flight-bases-and-pegs-184639", img: "https://assets.myminifactory.com/object-images/6137c3353d70f/images/720X720-abs-flghtstandbases-render.jpg" },
-      { name: "Brander Roullett: Bases and Pegs (free)", url: "https://www.myminifactory.com/object/3d-print-a-billion-suns-bases-and-pegs-161854", img: "https://assets.myminifactory.com/object-images/6054e506e683f/images/720X720-pases-and-pegs-promo.jpg" },
-      { name: "T1ckL35: Bases Set for A Billion Suns (free)", url: "https://www.thingiverse.com/thing:4772940", img: "https://resize.thingiverse.com/?url=https://cdn.thingiverse.com/assets/c6/a8/e3/35/e3/IMG_8239.jpg&w=628&h=472&fit=contain&cbg=white&n=-1" },
-      { name: "Laserforge: GFA Flight Stands and Bases", url: "https://www.laserforgeminiatures.com/products/gfa-ship-bases", img: "https://www.laserforgeminiatures.com/cdn/shop/files/GFA-Ship-Flight-Stands-_-Bases-Grand-Fleet-Admiral-89475681.png?width=600" },
+      { name: "Brander Roullett: Bases and Pegs", url: "https://www.myminifactory.com/object/3d-print-a-billion-suns-bases-and-pegs-161854", img: "https://assets.myminifactory.com/object-images/6054e506e683f/images/720X720-pases-and-pegs-promo.jpg", tags: ["STL Files", "Free"] },
+      { name: "T1ckL35: Bases Set for A Billion Suns", url: "https://www.thingiverse.com/thing:4772940", img: "https://resize.thingiverse.com/?url=https://cdn.thingiverse.com/assets/c6/a8/e3/35/e3/IMG_8239.jpg&w=628&h=472&fit=contain&cbg=white&n=-1", tags: ["STL Files", "Free"] },
+      { name: "Flight Stands With Ship Class Markers", url: "https://www.myminifactory.com/object/3d-print-collection-of-flight-stands-for-the-game-a-billion-suns-with-ship-class-markers-153722", img: "https://assets.myminifactory.com/object-images/6024397d31cf2/images/720X720-07c60008-ccc0-4560-9ad8-220655b575c6.jpg", tags: ["STL Files"] },
+      { name: "Aotrs Shipyards: Hex Flight Stand Set", url: "https://www.myminifactory.com/object/3d-print-hex-flight-stand-set-326969", img: "https://assets.myminifactory.com/object-images/651590aeaf7cb7.76492960/images/720X720-flightstand-cover01.jpg", tags: ["STL Files", "Free"] },
+      { name: "Litko: Flight Stands", url: "https://www.litko.net/collections/flight-stands", img: "https://litko.net/cdn/shop/products/AFS064-sample3_512x482.jpg", tags: ["Acrylic"] },
     ],
   },
   {
-    group: "Mats, Terrain and Cards",
+    group: "Mats and Terrain",
     items: [
       { name: "Deep-Cut Studio: Deep Space mat", url: "https://www.deepcutstudio.com/product/game-mat-deep-space/", img: "https://www.deepcutstudio.com/wp-content/uploads/2016/01/x-wing-miniatures-play-mat-deep-space-4x6.jpg" },
-      { name: "Tabletop Turf", url: "https://tabletopturf.com/product-tag/a-billion-suns/", img: "https://i0.wp.com/tabletopturf.com/wp-content/uploads/2020/11/turf-tiles-space-stars36-1-e1683867168791.png?resize=450%2C288&ssl=1" },
-      { name: "Zierzo Miniaturas: Space Terrain Pack", url: "https://www.myminifactory.com/object/3d-print-space-terrain-pack-826644", img: "https://assets.myminifactory.com/object-images/6a67794472f0b6.42989781/images/720X720-Scenery_All.jpg" },
-      { name: "Dashlands: Core Systems contract cards", url: "https://www.dashlands.com/billion-suns-contracts", img: "https://www.dashlands.com/img/all-contracts-composite.png" },
+      { name: "Frontline Gaming: Space 3 mat", url: "https://store.frontlinegaming.org/products/6174441275557-flg-mats-space-3", img: "https://store.frontlinegaming.org/cdn/shop/files/space-3-gaming-mat-hero-wargaming-tabletop-battle-mat-flg-mats.png?width=600" },
+      { name: "Tablewar: Star Field F.A.T. Mat", url: "https://tablewar.com/products/3x3starfield", img: "https://tablewar.com/cdn/shop/products/3x3_Star_Field_FATmat_Battle_Gaming_Mat_1200x1200.jpg?width=600" },
+      { name: "Playmats.eu: Deep Space mat", url: "https://playmats.eu/products/deep-space-36-x36-91-5x91-5-cm-mat-for-wargames", img: "https://playmats.eu/cdn/shop/files/A032-deep-space-battle-mat_bird-view_e62bcf45-1bb6-45d0-a701-49b08555c8ca.jpg?width=600" },
+      { name: "Urban Matz: Space mat", url: "https://www.urbanmatz.com/p/263/space-3x3", img: "https://www.urbanmatz.com/resize/e/1200/630/files/1-new-gaming-mats-pictures-s-bielym-pozadim/space-3x3-new.png" },
+      { name: "Tabletop Turf (print your own)", url: "https://tabletopturf.com/product-tag/a-billion-suns/", img: "https://i0.wp.com/tabletopturf.com/wp-content/uploads/2020/11/turf-tiles-space-stars36-1-e1683867168791.png?resize=450%2C288&ssl=1", tags: ["Print at Home"] },
+      { name: "Zierzo Miniaturas: Space Terrain Pack", url: "https://www.myminifactory.com/object/3d-print-space-terrain-pack-826644", img: "https://assets.myminifactory.com/object-images/6a67794472f0b6.42989781/images/720X720-Scenery_All.jpg", tags: ["STL Files"] },
+    ],
+  },
+  {
+    group: "Miniatures For Sale",
+    items: [
+      { name: "Brigade Models", url: "https://brigademodels.co.uk/product-category/spaceships/", img: "https://i0.wp.com/brigademodels.co.uk/wp-content/uploads/2022/03/GroupShot.jpg?resize=480%2C360&ssl=1", tags: ["Metal", "Resin"] },
+      { name: "Ground Zero Games: Full Thrust", url: "https://shop.groundzerogames.co.uk/full-thrust-starships.html", img: "https://shop.groundzerogames.co.uk/images/cache/FT/UNSC/ft-1113.200.jpg", tags: ["Metal"] },
+      { name: "em4 Miniatures", url: "https://em4miniatures.com/collections/a-billion-suns", img: "https://em4miniatures.com/cdn/shop/products/spacecraft.jpg?v=1543927052&width=533" },
+      { name: "Scourge Scenics", url: "https://www.scourgescenics.co.uk/shop/product-category/gothic-space-combat-miniatures-and-battlefleets", img: "https://www.scourgescenics.co.uk/wp-content/uploads/Greater-Good-Ships-400x400.jpg", tags: ["3D Printed"] },
+      { name: "Vanguard Miniatures: Battlegroup Helios", url: "https://vanguardminiatures.co.uk/product-category/battlegroup-helios/", img: "https://vanguardminiatures.co.uk/wp-content/uploads/2024/07/000003a-600x305.jpg", tags: ["Resin"] },
+      { name: "TTCombat: Dropfleet Commander", url: "https://ttcombat.com/collections/dropfleet-commander", img: "https://ttcombat.com/cdn/shop/files/uv20mf4iok3_720x.jpg?v=1757402389", tags: ["Plastic", "Resin"] },
+      { name: "Kallistra: Space Dreadnought 3000", url: "https://www.kallistra.co.uk/index.php?page=22", img: "https://www.kallistra.co.uk/images/products/13/1337114764-earthempirefleet600.jpg", tags: ["Metal"] },
+      { name: "Studio Bergstrom", url: "https://studiobergstrom.com/", img: "https://studiobergstrom.com/image/cache/catalog/Card%20Hessians/Cardy-fleet-1140x380.jpg", tags: ["Metal", "Resin"] },
+      { name: "Laserforge: Grand Fleet Admiral", url: "https://www.laserforgeminiatures.com/collections/grand-fleet-admiral", img: "https://www.laserforgeminiatures.com/cdn/shop/collections/CoB_Fleet_01_20bb749b-cb98-4813-88e6-4984d7d0c6cd.png?v=1747993020&width=600", tags: ["3D Printed"] },
+      { name: "Dream Pod 9: Jovian Wars", url: "https://store.dp9.com/index.php?route=product/category&path=127", img: "https://store.dp9.com/image/cache/catalog/dp9-jw/Jovian%20Wars%20CEGA%20Starter%20Force%202-270x300.jpg", tags: ["Resin", "Metal"] },
+      { name: "Acheson Creations: Stars Reach", url: "https://achesoncreations.com/index.php/products/starsreach", img: "https://achesoncreations.com/images/stories/virtuemart/product/civfb1-fleet-packx800.jpg", tags: ["Metal"] },
+      { name: "Iron Wind Metals: Wolf Star Shipyard", url: "https://ironwindmetals.com/index.php/categories/cat-iwm/cat-wolf-star-shipyard", img: "https://ironwindmetals.com/images/com_hikashop/upload/thumbnails/200x200c000000/wolfstar/Charybdis-Greyscale-Final.jpg", tags: ["Metal"] },
+      { name: "Valiant Enterprises: StarDate 3000", url: "https://www.veltd.net/collections/stardate-3000-space-ships", img: "https://www.veltd.net/cdn/shop/products/1_78c7a34e-80b5-4bcd-aeea-10dfee3a7549_large.jpg?v=1478791838", tags: ["Metal"] },
+      { name: "Agents of Gaming: Babylon 5 Wars", url: "https://agents-of-gaming.myshopify.com/collections/babylon-5-wars-miniatures-sets-and-package-deals", img: "https://agents-of-gaming.myshopify.com/cdn/shop/products/41dTJn95mXL_large.jpeg?v=1462040773", tags: ["Metal"] },
+      { name: "Little Metal Spaceships", url: "https://littlemetalspaceships.com/", img: "https://littlemetalspaceships.com/cdn/shop/files/brightened-spaceship-photo-on-white-background_360x.png?v=1796871697", tags: ["3D Printed"] },
+      { name: "Krakon Games", url: "https://krakongames.com/product-category/affiliated-games/a-billion-suns/", img: "https://krakongames.com/wp-content/uploads/2021/04/vespid-queen.jpg", tags: ["Resin"] },
+      { name: "XP Forge", url: "https://www.etsy.com/shop/XPForge?section_id=27345430", img: "https://i.etsystatic.com/16715097/r/il/7efb85/2738279435/il_340x270.2738279435_7317.jpg", tags: ["3D Printed"] },
+      { name: "WizKids: Star Trek Attack Wing", url: "https://wizkids.com/attackwing/star-trek-attack-wing/", img: "https://wizkids.com/attackwing/wp-content/uploads/sites/4/2014/12/71120_Star_Trek_Attack_Wing_02.jpg", tags: ["Plastic", "Prepainted"] },
+      { name: "Strato Minis: Stratoyager", url: "https://stratominis.com/product-category/stratoyager/", img: "https://stratominis.com/wp-content/uploads/2018/04/Agressor_53_f2-300x300.jpg", tags: ["Resin", "Out of Stock"] },
+      { name: "Ravenstar Studios: Cold Navy", url: "https://www.ravenstarstudio.com/store/c4/Cold_Navy.html", img: "https://www.ravenstarstudio.com/uploads/3/1/7/5/31754667/s261311583133381350_c36_i2_w400.jpeg", tags: ["Out of Print"] },
+      { name: "Star Wars: Armada", url: "https://boardgamegeek.com/boardgame/163745/star-wars-armada", img: "https://cdn.svc.asmodee.net/production-amgcom/uploads/image-converter/2022/07/swm24.webp", tags: ["Plastic", "Prepainted", "Out of Print"] },
+      { name: "Firestorm Armada", url: "https://blog.warcradle.com/firestorm-armada-news", img: "https://www.warcradle.com/assets/global/og-images/Firestorm-Armada-OG.jpg", tags: ["Resin", "Out of Print"] },
     ],
   },
 ];
@@ -771,7 +785,15 @@ export function spaceshipGroups(level: "h2" | "h4"): string {
                       ? `<img src="${escapeHtml(s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`
                       : ""
                   }</span>
-                  <span class="ltp-tile-name">${s.name}</span>
+                  <span class="ltp-tile-body">
+                    <span class="ltp-tile-name">${s.name}</span>${
+                    s.tags?.length
+                      ? `<span class="ltp-tile-tags">${s.tags
+                          .map((t) => `<span class="ltp-tile-tag${/^Out of/.test(t) ? " is-out" : ""}">${t}</span>`)
+                          .join("")}</span>`
+                      : ""
+                  }
+                  </span>
                 </a></li>`,
               )
               .join("")}

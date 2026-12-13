@@ -7694,7 +7694,7 @@ main.play-body .roster-section::before { content: none; }
 }
 @media (hover: hover) {
   .ltp-tile:hover { border-color: var(--blue); }
-  .ltp-tile:hover .ltp-tile-name { background: var(--blue-wash); }
+  .ltp-tile:hover .ltp-tile-body { background: var(--blue-wash); }
 }
 .ltp-tile:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 /* The img is taken out of flow: an in-flow image's own height beats
@@ -7707,11 +7707,17 @@ main.play-body .roster-section::before { content: none; }
   position: absolute; inset: 0; display: block;
   width: 100%; height: 100%; object-fit: cover;
 }
+.ltp-tile-body { flex: 1 1 auto; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px 10px; }
 .ltp-tile-name {
-  flex: 1 1 auto; padding: 8px 10px 10px;
   font-family: var(--sans); font-weight: 700; font-size: 14px; line-height: 1.3;
   color: var(--blue); overflow-wrap: anywhere;
 }
+.ltp-tile-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; }
+.ltp-tile-tag {
+  font-family: var(--sans); font-size: 12px; font-weight: 600; line-height: 1.2;
+  padding: 2px 6px; background: var(--ground); color: var(--ink-2);
+}
+.ltp-tile-tag.is-out { background: var(--red-wash); color: var(--red-deep); }
 @media (prefers-reduced-motion: reduce) { .ltp-tile { transition: none; } }
 /* The same tiles on their own page (#/spaceships). The 1100px page and 40px
    sides every screen uses; group headings a step bigger than inside the

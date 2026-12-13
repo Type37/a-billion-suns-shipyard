@@ -624,8 +624,8 @@ interface MiniSource {
  * stands. Creator screenshots are retaken from the product grid, below the
  * store banner, filtered to ships where the store has a ships category (the
  * link carries the same filter); SoulForge's is Jet's own screenshot.
- * Titan Forge's sci-fi line is Hyperfront; its Confederation ships are the
- * spaceship releases (Titan Forge has no fleet-scale range). Free and STL
+ * Titan Forge's sci-fi line is Hyperfront: Jet's store search for it lists
+ * 22 designs, mostly starships, so it sits with the Creators. Free and STL
  * Files labels are coloured so a printer-owner can scan for them.
  *
  * An "Ask somebody" group (the Full Thrust list, BoardGameGeek, the Discord)
@@ -657,7 +657,6 @@ const MINI_SOURCES: { group: string; items: MiniSource[] }[] = [
       { name: "Red Nebular: Lunar Coalition Space Fleet", url: "https://www.myminifactory.com/object/3d-print-lunar-coalition-space-fleet-721717", img: "https://assets.myminifactory.com/object-images/6931d26abdb6e3.99983452/images/720X720-fleet_scene.jpg", tags: ["STL Files"] },
       { name: "Zierzo Miniaturas: Space Mercs Fleet", url: "https://www.myminifactory.com/object/3d-print-space-mercs-complete-fleet-837964", img: "https://assets.myminifactory.com/object-images/6a8ecde92a3e26.87127657/images/720X720-Space_Mercs_All_1.jpg", tags: ["STL Files"] },
       { name: "Kad: Kyvrosen Fleet of the First Sector", url: "https://www.myminifactory.com/object/3d-print-kyvrosen-fleet-of-the-first-sector-modular-starship-fleet-personal-license-793412", img: "https://assets.myminifactory.com/object-images/69eb76d66d1350.27877989/images/720X720-kyvrosen%20tmp%20cover1.1.png", tags: ["STL Files"] },
-      { name: "Titan Forge: Hyperfront Confederation Ships", url: "https://www.myminifactory.com/object/3d-print-hyperfront-confederation-css-galactica-sunfall-tales-cyber-forge-miniatures-february-2023-274512", img: "https://dl2.myminifactory.com/object-assets/63e2b7bb835fb/images/cyber-galactic.jpg", tags: ["STL Files"] },
       { name: "Game God Terrain: A Billion Suns Fleets", url: "https://cults3d.com/en/design-collections/gamegodterrain/a-billion-suns", img: "https://fbi.cults3d.com/uploaders/27153829/illustration-file/f384ac6c-76a7-45a4-8493-991ea15911a0/720X720-bundle.jpg", tags: ["STL Files"] },
       { name: "Cults3D: Mass Effect Alliance Capital Ships", url: "https://cults3d.com/en/3d-model/game/mass-effect-systems-alliance-capital-ships-1-10000", img: "https://images.cults3d.com/FWhu_eXXeWdVDM2SPglcbQM53VM=/516x516/filters:no_upscale()/https://fbi.cults3d.com/uploaders/15139839/illustration-file/4871a066-1a7b-4db2-86b7-5dd8d4c4a774/all.jpg", tags: ["STL Files", "Free"] },
       { name: "Tinnut: Free A Billion Suns Fleets", url: "https://www.thingiverse.com/thing:4772886", img: "https://resize.thingiverse.com/?url=https://cdn.thingiverse.com/assets/9c/4a/79/93/0a/render.png&w=628&h=472&fit=contain&cbg=white&n=-1", tags: ["STL Files", "Free"] },
@@ -674,6 +673,7 @@ const MINI_SOURCES: { group: string; items: MiniSource[] }[] = [
       { name: "Grand Fleet Admiral", url: "https://www.myminifactory.com/profile/Grand-Fleet-Admiral-Tabletop/store", img: "creators/grand-fleet-admiral.webp", tags: ["STL Files"] },
       { name: "Blitz Gaming", url: "https://www.myminifactory.com/users/BlitzGaming", img: "creators/blitz-gaming.webp", tags: ["STL Files"] },
       { name: "SoulForge Studio", url: "https://www.myminifactory.com/profile/SoulForgeStudio/store?categories=9890,9889", img: "creators/soulforge-studio.webp", tags: ["STL Files"] },
+      { name: "Titan Forge: Hyperfront", url: "https://www.myminifactory.com/profile/TitanForgeMiniatures/store?search=hyperfront", img: "creators/titan-forge.webp", tags: ["STL Files"] },
       { name: "Thousand Worlds", url: "https://www.myminifactory.com/users/ThousandWorlds", img: "creators/thousand-worlds.webp", tags: ["STL Files"] },
       { name: "EC3D Design", url: "https://www.myminifactory.com/profile/EC3D-Design/store?categories=272", img: "creators/ec3d-design.webp", tags: ["STL Files"] },
       { name: "Aotrs Shipyards", url: "https://www.myminifactory.com/profile/AotrsShipyards/store?categories=8596", img: "creators/aotrs-shipyards.webp", tags: ["STL Files"] },

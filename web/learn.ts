@@ -523,6 +523,8 @@ function sectionEras(): string {
 interface MiniSource {
   name: string;
   url: string;
+  /** A picture of the ships, loaded from the seller's own site. */
+  img?: string;
 }
 
 /**
@@ -532,21 +534,46 @@ interface MiniSource {
  * publisher's own partners, other companies' game ranges, STL files and free
  * paper. Grouped, not ranked.
  *
- * Names and links only. There used to be a line of description under each
- * entry - what the range is, what scale, how many fleets - and the whole lot
- * was cut in August 2026 for reading like marketing copy. A name and a link is
- * the entire useful content of a row; anything past that is guesswork about
- * stock that goes stale the week after it is written.
+ * A name, a link and a picture of the ships. There used to be a line of
+ * description under each entry - what the range is, what scale, how many
+ * fleets - and the whole lot was cut in August 2026 for reading like marketing
+ * copy; that still holds. The picture was added in December 2026 (Jet: "a list
+ * of tiles/SMALL cards that each has a PICTURE of the ships you can buy"),
+ * because a shopper is choosing a look, and a name does not show one.
  *
- * Every URL was checked in August 2026. Ranges go out of print and shops
- * close, so if one of these 404s, delete the row rather than guessing a
- * replacement URL. That audit removed ten rows: EC3D Design's MyMiniFactory
- * collection (hard 404), and nine that resolved but were not worth linking -
+ * The pictures are hotlinked from each seller's own shop, never copied into
+ * this repo: they are the seller's product photos, and a link that shows the
+ * seller's own picture of what they sell is what a link preview does. The
+ * price is that a shop can rename a file. `referrerpolicy="no-referrer"` gets
+ * past most hotlink blocks, and a picture that fails to load is dropped by the
+ * error handler in `sourceList()` and the tile keeps its name. Entries with no
+ * `img` are shops whose site has no product photo to point at (Vanguard's
+ * Helios pages show WooCommerce placeholders, Kallistra's photos open in a
+ * pop-up with no stable URL, Ad Astra shows rules screenshots), whose photos
+ * say not to use them elsewhere (Amarillo Design Bureau stamps "Not for use on
+ * other websites" on its Starline shots), or that sit behind a bot check
+ * (Printables, DriveThruRPG's OnePageRules page).
+ *
+ * Every URL was checked in August 2026, and again in December 2026 when the
+ * Planet Smasher "Spaceship Miniatures" directory was merged in. Ranges go out
+ * of print and shops close, so if one of these 404s, delete the row rather
+ * than guessing a replacement URL. The August audit removed ten rows: EC3D
+ * Design's MyMiniFactory collection (hard 404 then; their store page is back
+ * and back on the list), and nine that resolved but were not worth linking -
  * the generic marketplace searches (MyMiniFactory, Cults3D, Printables,
  * Thangs, Gambody), Game God Terrain, 3D Breed, the Zhodani counter generator
  * and the BoardGameGeek papercraft thread. Star Wars: Armada and Firestorm
  * Armada both stay, out of print or not, because people own them and they play
  * fine.
+ *
+ * Left out of the December merge on purpose: links on the directory that were
+ * dead (Iliada, B-3 Designs, Nightmare Landscapes, Hydra's War Rocket, Silent
+ * Death, Tin Soldier's page, Illusionary Terrain, Chimeric Designs, Shapeways'
+ * marketplace, the Xia modding page), Warped Mind Games and SchoonerLabs
+ * (one shop not taking orders, the other no longer listing anything for the
+ * game), Battleship Galaxies (Hasbro's link now lands on a store finder), the
+ * old Kickstarter, the Flickr LEGO photo, and Combatzone and Assault
+ * Publishing, which sell terrain and 15mm infantry rather than spaceships.
  *
  * An "Ask somebody" group (the Full Thrust list, BoardGameGeek, the Discord)
  * was cut too - a place to ask is not a place to buy spaceships, and this list
@@ -559,56 +586,73 @@ interface MiniSource {
 const OFFICIAL_MINIS_URL = "https://taigacreativestudios.com/a-billion-suns-2/";
 const MINI_SOURCES: { group: string; items: MiniSource[] }[] = [
   {
-    group: "Official miniatures",
+    group: "Official Miniatures",
     items: [
-      { name: "Taiga Creative Studios", url: OFFICIAL_MINIS_URL },
+      { name: "Taiga Creative Studios", url: OFFICIAL_MINIS_URL, img: "https://i0.wp.com/taigacreativestudios.com/wp-content/uploads/2026/11/stl-sostav_0-1600x1600.png?resize=480%2C480&ssl=1" },
     ],
   },
   {
-    group: "From the publisher",
+    group: "From the Publisher",
     items: [
-      { name: "Planet Smasher Games: free downloads", url: "https://planetsmashergames.com/a-billion-suns/downloads/" },
-      { name: "Planet Smasher: spaceship miniatures directory", url: "https://planetsmashergames.com/a-billion-suns-blog/spaceship-miniatures/" },
-      { name: "What size spaceships?", url: "https://planetsmashergames.com/a-billion-suns-blog/what-size-spaceships/" },
+      { name: "Planet Smasher Games: free downloads", url: "https://planetsmashergames.com/a-billion-suns/downloads/", img: "https://i0.wp.com/planetsmashergames.com/wp-content/uploads/2026/11/ABS2E-1394-scaled.jpg?fit=600%2C450&ssl=1" },
+      { name: "Planet Smasher: spaceship miniatures directory", url: "https://planetsmashergames.com/a-billion-suns-blog/spaceship-miniatures/", img: "https://i0.wp.com/planetsmashergames.com/wp-content/uploads/2026/11/ABS2E-02-003-landscape-s.jpg?resize=688%2C439&ssl=1" },
+      { name: "What size spaceships?", url: "https://planetsmashergames.com/a-billion-suns-blog/what-size-spaceships/", img: "https://i0.wp.com/planetsmashergames.com/wp-content/uploads/2021/02/Ship-Scales-Photo-1024x729.jpg?resize=600%2C427&ssl=1" },
     ],
   },
   {
-    group: "Spaceship miniature ranges",
+    group: "Spaceship Miniature Ranges",
     items: [
-      { name: "Brigade Models", url: "https://brigademodels.co.uk/product-category/spaceships/" },
-      { name: "Ground Zero Games: Full Thrust", url: "https://shop.groundzerogames.co.uk/full-thrust-starships.html" },
-      { name: "em4 Miniatures", url: "https://em4miniatures.com/collections/a-billion-suns" },
-      { name: "Scourge Scenics", url: "https://www.scourgescenics.co.uk/shop/product-category/gothic-space-combat-miniatures-and-battlefleets" },
+      { name: "Brigade Models", url: "https://brigademodels.co.uk/product-category/spaceships/", img: "https://i0.wp.com/brigademodels.co.uk/wp-content/uploads/2022/03/GroupShot.jpg?resize=480%2C360&ssl=1" },
+      { name: "Ground Zero Games: Full Thrust", url: "https://shop.groundzerogames.co.uk/full-thrust-starships.html", img: "https://shop.groundzerogames.co.uk/images/cache/FT/UNSC/ft-1113.200.jpg" },
+      { name: "em4 Miniatures", url: "https://em4miniatures.com/collections/a-billion-suns", img: "https://em4miniatures.com/cdn/shop/products/spacecraft.jpg?v=1543927052&width=533" },
+      { name: "Scourge Scenics", url: "https://www.scourgescenics.co.uk/shop/product-category/gothic-space-combat-miniatures-and-battlefleets", img: "https://www.scourgescenics.co.uk/wp-content/uploads/Greater-Good-Ships-400x400.jpg" },
       { name: "Vanguard Miniatures: Battlegroup Helios", url: "https://vanguardminiatures.co.uk/product-category/battlegroup-helios/" },
-      { name: "TTCombat: Dropfleet Commander", url: "https://ttcombat.com/collections/dropfleet-commander" },
+      { name: "TTCombat: Dropfleet Commander", url: "https://ttcombat.com/collections/dropfleet-commander", img: "https://ttcombat.com/cdn/shop/files/uv20mf4iok3_720x.jpg?v=1757402389" },
       { name: "Kallistra: Space Dreadnought 3000", url: "https://www.kallistra.co.uk/index.php?page=22" },
-      { name: "Studio Bergstrom", url: "https://studiobergstrom.com/" },
-      { name: "Laserforge: Grand Fleet Admiral", url: "https://www.laserforgeminiatures.com/collections/grand-fleet-admiral" },
-      { name: "Ravenstar Studios: Cold Navy", url: "https://www.ravenstarstudio.com/store/c4/Cold_Navy.html" },
-      { name: "Dream Pod 9: Jovian Wars", url: "https://store.dp9.com/index.php?route=product/category&path=127" },
-      { name: "Acheson Creations: Stars Reach", url: "https://achesoncreations.com/index.php/products/starsreach" },
+      { name: "Studio Bergstrom", url: "https://studiobergstrom.com/", img: "https://studiobergstrom.com/image/cache/catalog/Card%20Hessians/Cardy-fleet-1140x380.jpg" },
+      { name: "Laserforge: Grand Fleet Admiral", url: "https://www.laserforgeminiatures.com/collections/grand-fleet-admiral", img: "https://www.laserforgeminiatures.com/cdn/shop/collections/CoB_Fleet_01_20bb749b-cb98-4813-88e6-4984d7d0c6cd.png?v=1747993020&width=600" },
+      { name: "Ravenstar Studios: Cold Navy", url: "https://www.ravenstarstudio.com/store/c4/Cold_Navy.html", img: "https://www.ravenstarstudio.com/uploads/3/1/7/5/31754667/s261311583133381350_c36_i2_w400.jpeg" },
+      { name: "Dream Pod 9: Jovian Wars", url: "https://store.dp9.com/index.php?route=product/category&path=127", img: "https://store.dp9.com/image/cache/catalog/dp9-jw/Jovian%20Wars%20CEGA%20Starter%20Force%202-270x300.jpg" },
+      { name: "Acheson Creations: Stars Reach", url: "https://achesoncreations.com/index.php/products/starsreach", img: "https://achesoncreations.com/images/stories/virtuemart/product/civfb1-fleet-packx800.jpg" },
       { name: "Amarillo Design Bureau: Starline 2400", url: "https://www.starfleetstore.com/starline-2400-miniatures-c-12/" },
-      { name: "Little Metal Spaceships", url: "https://littlemetalspaceships.com/" },
-      { name: "Krakon Games", url: "https://krakongames.com/product-category/affiliated-games/a-billion-suns/" },
-      { name: "Star Wars: Armada (out of print, secondhand only)", url: "https://boardgamegeek.com/boardgame/163745/star-wars-armada" },
-      { name: "Firestorm Armada (Warcradle, mid-rewrite)", url: "https://blog.warcradle.com/firestorm-armada-news" },
+      { name: "Iron Wind Metals: Wolf Star Shipyard", url: "https://ironwindmetals.com/index.php/categories/cat-iwm/cat-wolf-star-shipyard", img: "https://ironwindmetals.com/images/com_hikashop/upload/thumbnails/200x200c000000/wolfstar/Charybdis-Greyscale-Final.jpg" },
+      { name: "Valiant Enterprises: StarDate 3000", url: "https://www.veltd.net/collections/stardate-3000-space-ships", img: "https://www.veltd.net/cdn/shop/products/1_78c7a34e-80b5-4bcd-aeea-10dfee3a7549_large.jpg?v=1478791838" },
+      { name: "Agents of Gaming: Babylon 5 Wars", url: "https://agents-of-gaming.myshopify.com/collections/babylon-5-wars-miniatures-sets-and-package-deals", img: "https://agents-of-gaming.myshopify.com/cdn/shop/products/41dTJn95mXL_large.jpeg?v=1462040773" },
+      { name: "Ad Astra Games", url: "https://www.adastragames.com/products?category=Miniatures" },
+      { name: "Strato Minis: Stratoyager", url: "https://stratominis.com/product-category/stratoyager/", img: "https://stratominis.com/wp-content/uploads/2018/04/Agressor_53_f2-300x300.jpg" },
+      { name: "Little Metal Spaceships", url: "https://littlemetalspaceships.com/", img: "https://littlemetalspaceships.com/cdn/shop/files/brightened-spaceship-photo-on-white-background_360x.png?v=1796871697" },
+      { name: "Krakon Games", url: "https://krakongames.com/product-category/affiliated-games/a-billion-suns/", img: "https://krakongames.com/wp-content/uploads/2021/04/vespid-queen.jpg" },
+      { name: "WizKids: Star Trek Attack Wing", url: "https://wizkids.com/attackwing/star-trek-attack-wing/", img: "https://wizkids.com/attackwing/wp-content/uploads/sites/4/2014/12/71120_Star_Trek_Attack_Wing_02.jpg" },
+      { name: "Star Wars: Armada (out of print, secondhand only)", url: "https://boardgamegeek.com/boardgame/163745/star-wars-armada", img: "https://cdn.svc.asmodee.net/production-amgcom/uploads/image-converter/2022/07/swm24.webp" },
+      { name: "Firestorm Armada (Warcradle, mid-rewrite)", url: "https://blog.warcradle.com/firestorm-armada-news", img: "https://www.warcradle.com/assets/global/og-images/Firestorm-Armada-OG.jpg" },
     ],
   },
   {
-    group: "STLs and 3D printing",
+    group: "STLs and 3D Printing",
     items: [
-      { name: "Hardware Studios: Consortium Spacefleet", url: "https://hardwarestudios.co/product/consortium-spacefleet/" },
-      { name: "Skull Forge Studios: Sanhalran Fleet", url: "https://skullforgestudios.gumroad.com/l/sanhalran" },
-      { name: "Martian Models", url: "https://martianmodels.com/" },
-      { name: "Brander Roullett on MyMiniFactory", url: "https://www.myminifactory.com/object/3d-print-a-billion-suns-the-kiriian-collective-fleet-of-spaceships-169957" },
+      { name: "Hardware Studios: Consortium Spacefleet", url: "https://hardwarestudios.co/product/consortium-spacefleet/", img: "https://i0.wp.com/hardwarestudios.co/wp-content/uploads/2021/05/Fleet-shot.png?resize=480%2C360&ssl=1" },
+      { name: "Skull Forge Studios: Sanhalran Fleet", url: "https://skullforgestudios.gumroad.com/l/sanhalran", img: "https://public-files.gumroad.com/jgc1z5aa1cikeb1e5lb3kchyrtam" },
+      { name: "Martian Models", url: "https://martianmodels.com/", img: "https://martianmodels.com/wp-content/uploads/2023/05/Fleet-Megapack-Feature-Image-600x600.jpeg" },
+      { name: "Brander Roullett on MyMiniFactory", url: "https://www.myminifactory.com/object/3d-print-a-billion-suns-the-kiriian-collective-fleet-of-spaceships-169957", img: "https://assets.myminifactory.com/object-images/609eedaf20bea/images/720X720-kiriian-collective-fleet-printed.jpg" },
+      { name: "EC3D Design on MyMiniFactory", url: "https://www.myminifactory.com/profile/EC3D-Design/store?categories=272", img: "https://assets.myminifactory.com/object-images/61de2f4bd6fba/images/720X720-mmf-renders.jpg" },
+      { name: "XP Forge: printed spaceships", url: "https://www.etsy.com/shop/XPForge?section_id=27345430", img: "https://i.etsystatic.com/16715097/r/il/7efb85/2738279435/il_340x270.2738279435_7317.jpg" },
     ],
   },
   {
-    group: "Free, and free to print at home",
+    group: "Free, and Free to Print at Home",
     items: [
-      { name: "Thingiverse: the A Billion Suns tag", url: "https://www.thingiverse.com/tag:a_billion_suns" },
+      { name: "Thingiverse: the A Billion Suns tag", url: "https://www.thingiverse.com/tag:a_billion_suns", img: "https://resize.thingiverse.com/?url=https://cdn.thingiverse.com/assets/aa/68/e7/ae/fe/1011201358_HDR.jpg&w=628&h=472&fit=contain&cbg=white&n=-1" },
       { name: "Tinnut&rsquo;s free A Billion Suns fleets", url: "https://www.printables.com/model/442285-space-ship-fleet-for-a-billion-suns" },
       { name: "OnePageRules: Warfleets paper minis", url: "https://www.drivethrurpg.com/browse/pub/16079/onepagerules" },
+      { name: "EN Publishing: SPACE FIGHT! counter pack", url: "https://www.drivethrurpg.com/en/product/63636/space-fight-counter-pack", img: "https://d1vzi28wh99zvq.cloudfront.net/images/87/63636.webp" },
+    ],
+  },
+  {
+    group: "Mats and Cards",
+    items: [
+      { name: "Deep-Cut Studio: Deep Space mat", url: "https://www.deepcutstudio.com/product/game-mat-deep-space/", img: "https://www.deepcutstudio.com/wp-content/uploads/2016/01/x-wing-miniatures-play-mat-deep-space-4x6.jpg" },
+      { name: "Tabletop Turf", url: "https://tabletopturf.com/product-tag/a-billion-suns/", img: "https://i0.wp.com/tabletopturf.com/wp-content/uploads/2020/11/turf-tiles-space-stars36-1-e1683867168791.png?resize=450%2C288&ssl=1" },
+      { name: "Dashlands: Core Systems contract cards", url: "https://www.dashlands.com/billion-suns-contracts", img: "https://www.dashlands.com/img/all-contracts-composite.png" },
     ],
   },
 ];
@@ -616,12 +660,19 @@ const MINI_SOURCES: { group: string; items: MiniSource[] }[] = [
 /*
  * Every source, behind one closed accordion.
  *
- * The list runs to thirty entries across five groups, which is the right
+ * The list runs to forty entries across six groups, which is the right
  * length for the question it answers and completely the wrong length to have
  * sitting open in the middle of "what you need to play". Somebody reading the
  * page wants one line about miniatures and to move on; somebody shopping wants
- * all thirty. One <details> serves both, and it is closed by default because
+ * all forty. One <details> serves both, and it is closed by default because
  * the reading case is the common one.
+ *
+ * Each source is a small tile: the seller's picture over the seller's name,
+ * the whole tile one link. The picture is cropped to a fixed 4:3 box so a row
+ * of tiles lines up whatever shape the shop's photo is; the name under it
+ * wraps to as many lines as it needs and is never cut. `loading="lazy"`
+ * because the accordion is closed on arrival and forty pictures from forty
+ * hosts should not load for a reader who never opens it.
  */
 function sourceList(): string {
   const groups = MINI_SOURCES.filter((g) => g.items.length);
@@ -629,7 +680,7 @@ function sourceList(): string {
   <details class="ltp-src-acc">
     <summary class="ltp-src-summary">
       ${icon("link", 15)}
-      <span class="ltp-src-summary-l">Where to get spaceships</span>
+      <span class="ltp-src-summary-l">Where to Get Spaceships</span>
       ${/* No "27 sources" count. Nobody chooses whether to open a shopping list
             on how many rows it has, and a number in a badge implies it is the
             answer to something. */ ""}
@@ -641,14 +692,20 @@ function sourceList(): string {
           (g) => `
         <div class="ltp-src-group">
           <h4 class="ltp-h4">${g.group}</h4>
-          <ul class="ltp-src-list">
+          <ul class="ltp-src-grid">
             ${g.items
               .map(
                 // name is an authored constant above and carries its own entities
                 // (curly quotes, dashes); only the URL is escaped, which is also
-                // what turns a query string's & into &amp;.
-                (s) => `<li><a class="ltp-src" href="${escapeHtml(s.url)}" target="_blank" rel="noopener">
-                  <span class="ltp-src-name">${icon("link", 13)} ${s.name}</span>
+                // what turns a query string's & into &amp;. alt is empty because
+                // the name is right under the picture and is the link's text.
+                (s) => `<li><a class="ltp-tile" href="${escapeHtml(s.url)}" target="_blank" rel="noopener">
+                  <span class="ltp-tile-pic">${
+                    s.img
+                      ? `<img src="${escapeHtml(s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`
+                      : ""
+                  }</span>
+                  <span class="ltp-tile-name">${s.name}</span>
                 </a></li>`,
               )
               .join("")}

@@ -7670,25 +7670,48 @@ main.play-body .roster-section::before { content: none; }
 .ltp-pager-name { font-family: var(--display); font-weight: 800; font-size: 16px; line-height: 1.2; }
 
 .ltp-src-group { margin-bottom: 16px; }
-/* Each row is a name and a link, nothing else. It used to carry a second line
-   describing the range, and all of that was cut - so the row is now a single
-   line and the list can be tighter than it was. */
-.ltp-src-list {
+/* Each source is a small tile: the seller's picture, the seller's name, one
+   link. No description line - that was cut in August 2026 and stays cut.
+   The tile is a card (an object you press), so it keeps its edge; the groups
+   between them are separated by space alone.
+   140px minimum puts two tiles across a phone (the grid gets ~300px there,
+   inside the accordion's padding; 160px made it one column) and five or six across
+   the 1100px desktop page. The picture box is a fixed 4:3 so a row lines up
+   whatever shape each shop's photo is; `cover` crops the photo rather than
+   letterboxing it, because these are pictures of ships, not text. The name
+   wraps and is never cut short. */
+.ltp-src-grid {
   list-style: none; margin: 0; padding: 0;
-  display: flex; flex-direction: column; gap: 1px;
-  background: var(--hair-soft); border: 1px solid var(--hair-soft);
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px;
 }
-.ltp-src {
-  display: flex; align-items: center;
-  padding: 8px 12px; background: var(--paper); text-decoration: none;
-  min-height: var(--tap);
+.ltp-src-grid > li { display: flex; }
+.ltp-tile {
+  flex: 1 1 auto; display: flex; flex-direction: column;
+  background: var(--paper); border: 1px solid var(--hair-soft);
+  text-decoration: none; color: inherit;
+  transition: border-color 140ms var(--ease);
 }
-@media (hover: hover) { .ltp-src:hover { background: var(--blue-wash); } }
-.ltp-src-name {
-  display: flex; align-items: center; gap: 8px;
-  font-family: var(--sans); font-weight: 700; font-size: 16px; color: var(--blue);
+@media (hover: hover) {
+  .ltp-tile:hover { border-color: var(--blue); }
+  .ltp-tile:hover .ltp-tile-name { background: var(--blue-wash); }
 }
-.ltp-src-name svg { flex: none; }
+.ltp-tile:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+/* The img is taken out of flow: an in-flow image's own height beats
+   aspect-ratio (a tall product shot made its tile taller than its row). */
+.ltp-tile-pic {
+  position: relative; display: block; aspect-ratio: 4 / 3; background: var(--ground);
+  overflow: hidden;
+}
+.ltp-tile-pic img {
+  position: absolute; inset: 0; display: block;
+  width: 100%; height: 100%; object-fit: cover;
+}
+.ltp-tile-name {
+  flex: 1 1 auto; padding: 8px 10px 10px;
+  font-family: var(--sans); font-weight: 700; font-size: 14px; line-height: 1.3;
+  color: var(--blue); overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: reduce) { .ltp-tile { transition: none; } }
 
 /* -------------------------------------------------------------- the tables */
 .ltp-fig { margin: 0 0 16px; }

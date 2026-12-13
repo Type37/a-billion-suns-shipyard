@@ -42,6 +42,7 @@
 // ruleText would escape both. See massGlyphs' own note on when each applies.
 import { escapeHtml, massGlyphs } from "./format.ts";
 import { icon } from "./icons.ts";
+import { appUrl } from "./page-path.ts";
 import { learnDiagram } from "./diagrams.ts";
 import type { AppState } from "./state.ts";
 
@@ -798,7 +799,7 @@ export function spaceshipGroups(level: "h2" | "h4"): string {
                 (s) => `<li><a class="ltp-tile" href="${escapeHtml(s.url)}" target="_blank" rel="noopener">
                   <span class="ltp-tile-pic">${
                     s.img
-                      ? `<img src="${escapeHtml(s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`
+                      ? `<img src="${escapeHtml(/^https?:/.test(s.img) ? s.img : appUrl(s.img))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`
                       : ""
                   }</span>
                   <span class="ltp-tile-body">
@@ -1682,7 +1683,7 @@ function sectionEnd(): string {
     ${h(3, "Get the rulebook")}
     <div class="ltp-cta">
       <a class="ltp-btn ltp-btn-buy" href="${BUY_URL}" target="_blank" rel="noopener">${icon("book", 18)} Buy A Billion Suns 2E</a>
-      <a class="ltp-btn ltp-btn-alt" href="./ABS-2E-Quick-Reference.pdf" target="_blank" rel="noopener">${icon("scroll", 17)} Quick Reference (PDF)</a>
+      <a class="ltp-btn ltp-btn-alt" href="${appUrl("ABS-2E-Quick-Reference.pdf")}" target="_blank" rel="noopener">${icon("scroll", 17)} Quick Reference (PDF)</a>
       <a class="ltp-btn ltp-btn-alt" href="#/fleets">${icon("fleets", 17)} Build a fleet</a>
     </div>
     <p class="ltp-p ltp-p-note">A Billion Suns is by Mike Hutchinson, published by Osprey Games. This app is an unofficial companion.</p>`;

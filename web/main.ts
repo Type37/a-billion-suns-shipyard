@@ -1,4 +1,5 @@
-import { activeList, parseRoute, store } from "./state.ts";
+import { activeList, parseRoute, routeHash, store } from "./state.ts";
+import { syncPagePath } from "./page-path.ts";
 import { placeHint } from "./hints.ts";
 import { syncLearnPager, isLearnLanding } from "./learn.ts";
 import { MODE_BUILDER_SHAPE } from "../src/types.ts";
@@ -447,6 +448,7 @@ function paint(): void {
   if (mainEl) mainEl.id = "main-content";
   holdAnchor();
   syncDocumentTitle();
+  syncPagePath();
   // The shared WarLore footer (index.html) lives outside #app, so the CSS that
   // hides it on work screens keys off the body, not off anything render() makes.
   document.body.dataset["view"] = store.getState().route.view;
@@ -1264,7 +1266,7 @@ document.addEventListener(
   true,
 );
 
-window.addEventListener("hashchange", () => {
+function followHash(): void {
   // Dismiss any open dialog on navigation. render() appends the modals after the
   // view regardless of route, so an emblem picker left open followed the player
   // from the builder into Play Mode and sat on top of it - and, once the dialog
@@ -1282,7 +1284,8 @@ window.addEventListener("hashchange", () => {
     (next.view === "learn" && store.getState().route.view === "learn");
   if (!keepsScroll) window.scrollTo(0, 0);
   store.setState((s) => ({ ...s, route: next, ui: { ...s.ui, modal: undefined } }));
-});
+}
+window.addEventListener("hashchange", followHash);
 
 wireActions(root);
 watchGlossPopovers();
@@ -1292,6 +1295,15 @@ store.subscribe(paint);
 // The app's state still thinks it is open until told, or the next render would
 // put it straight back.
 window.addEventListener("popstate", () => {
+  // Back or Forward to another page. The address bar sits on each page's own
+  // path (web/page-path.ts), so two pages' history entries differ in path as
+  // well as hash, and Chrome then fires only popstate, not hashchange: the
+  // address went back to /solo/#/solo and the screen stayed on Fleets. When
+  // both fire, the hashchange that follows finds the route already applied.
+  if (routeHash(parseRoute(location.hash)) !== routeHash(store.getState().route)) {
+    followHash();
+    return;
+  }
   if (store.getState().ui.modal) {
     lastModalKind = ""; // this Back already removed the dialog's entry
     store.setState((s) => ({ ...s, ui: { ...s.ui, modal: undefined } }));

@@ -58,6 +58,7 @@ import { activeList, activeOutfit, DEFAULT_PRINT, PAPER } from "./state.ts";
 import type { PlayState, SavedList, UnitPosition } from "./storage.ts";
 import { storageBytes } from "./storage.ts";
 import { FleetSync } from "./fleet-sync.ts";
+import { appUrl } from "./page-path.ts";
 import { soloListView, soloOutfitView, newOutfitModal, logGameModal } from "./solo.ts";
 import { learnView, isLearnLanding, BUY_URL, spaceshipGroups } from "./learn.ts";
 
@@ -505,7 +506,7 @@ function footer(): string {
     <div class="gif-inner">
       <span class="gif-title">A Billion Suns</span>
       <span>by <a href="https://planetsmashergames.com/a-billion-suns/" target="_blank" rel="noopener">Mike Hutchinson</a>, Osprey Games</span>
-      <a href="./ABS-2E-Quick-Reference.pdf" target="_blank" rel="noopener">${icon("scroll", 13)} Quick Reference</a>
+      <a href="${appUrl("ABS-2E-Quick-Reference.pdf")}" target="_blank" rel="noopener">${icon("scroll", 13)} Quick Reference</a>
       <!-- Planet Smasher's own free factions sheet: every faction's ships,
            rule and personnel, and the Training Fleet. Jet, 2026-12-11: "we
            should link to it too". -->
@@ -4732,7 +4733,7 @@ function learnClassicView(state: AppState): string {
   const nav = `
     <div class="learn-nav">
       <a class="learn-btn learn-btn-back" href="${backHref}">${backLabel}</a>
-      <a class="learn-btn learn-btn-ref" href="./ABS-2E-Quick-Reference.pdf" target="_blank" rel="noopener">${icon("scroll", 16)} Quick Reference (PDF)</a>
+      <a class="learn-btn learn-btn-ref" href="${appUrl("ABS-2E-Quick-Reference.pdf")}" target="_blank" rel="noopener">${icon("scroll", 16)} Quick Reference (PDF)</a>
       ${
         atEnd
           ? `<button class="learn-btn learn-btn-next" data-action="learn-launch">${icon("flag", 16)} Start the battle</button>`

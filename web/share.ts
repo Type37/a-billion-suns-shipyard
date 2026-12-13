@@ -1,6 +1,7 @@
 import type { AllianceSpecies, Faction, Fleet, GameMode } from "../src/types.ts";
 import type { SavedList } from "./storage.ts";
 import { newId } from "./storage.ts";
+import { APP_ROOT } from "./page-path.ts";
 
 // List <-> URL codec. JSON, trimmed keys, base64url in the location hash after
 // "#s=". No server: the link IS the list. When the list uses a Foundry-made
@@ -240,7 +241,11 @@ export async function decodeSharePayload(p: SharePayload): Promise<DecodedShare 
  * form is actually shorter (it usually is for anything but a tiny fleet).
  */
 export async function shareUrl(list: SavedList, customFaction?: Faction): Promise<string> {
-  const base = `${location.origin}${location.pathname}`;
+  // The app's root, not the current address: the address bar sits on a page's
+  // own path (web/page-path.ts), and a share link opened at fleets/ would
+  // unfurl as the Fleets screen rather than as a fleet. The root's card is a
+  // fleet open in the builder.
+  const base = APP_ROOT;
   const json = payloadJson(list, customFaction);
   const plain = toB64Url(json);
   if (CAN_COMPRESS) {

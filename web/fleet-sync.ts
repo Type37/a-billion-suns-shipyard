@@ -1,5 +1,6 @@
 import type { SavedList } from "./storage.ts";
 import { imageDataUrl, internDataUrl, isImageRef } from "./image-store.ts";
+import { APP_ROOT } from "./page-path.ts";
 import {
   loadLists,
   persistLists,
@@ -597,7 +598,10 @@ function discordSignIn(): void {
   crypto.getRandomValues(buf);
   const nonce = Array.from(buf, (b) => b.toString(16).padStart(2, "0")).join("");
   persistSyncDiscordState(nonce);
-  const ret = location.href.split("#")[0] ?? location.href;
+  // The app's root, not the address bar: that sits on the current page's own
+  // path (web/page-path.ts), and the Worker's allowedReturn() was set up for
+  // the root.
+  const ret = APP_ROOT;
   location.href = `${DISCORD_WORKER}/login?state=${nonce}&return=${encodeURIComponent(ret)}`;
 }
 

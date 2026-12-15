@@ -63,7 +63,7 @@ import {
 } from "../src/solo-game.ts";
 import { EXAMPLE_FACTIONS, EXAMPLE_FACTION_IDS } from "./example-factions.ts";
 import { renderMarkdown } from "./richtext.ts";
-import { LIB_PAGE, randomIconId } from "./emblems.ts";
+import { LIB_PAGE, randomIconId, randomIconIds } from "./emblems.ts";
 import { factionMark } from "./faction-marks.ts";
 import { randomCorpName } from "../src/corp-names.ts";
 import { creditsText } from "./format.ts";
@@ -710,6 +710,7 @@ export function dispatchAction(target: HTMLElement): void {
             kind: "emblem",
             target: emblemTarget,
             tab: "library",
+            libPicks: randomIconIds(3),
             ...(emblemTarget === "ship" && Number.isInteger(shipIdx) ? { ship: shipIdx } : {}),
           },
         },
@@ -804,6 +805,24 @@ export function dispatchAction(target: HTMLElement): void {
         },
         "image/jpeg",
         c.round ? 0.9 : 0.85,
+      );
+      break;
+    }
+    case "emblem-lib-three": {
+      // "3 More": three more random marks after the ones already out, never a
+      // repeat (randomIconIds skips them).
+      store.setState((s) => {
+        if (s.ui.modal?.kind !== "emblem") return s;
+        const picks = s.ui.modal.libPicks ?? [];
+        return { ...s, ui: { ...s.ui, modal: { ...s.ui.modal, libPicks: [...picks, ...randomIconIds(3, picks)] } } };
+      });
+      break;
+    }
+    case "emblem-lib-all": {
+      store.setState((s) =>
+        s.ui.modal?.kind === "emblem"
+          ? { ...s, ui: { ...s.ui, modal: { ...s.ui.modal, libAll: true, libShown: LIB_PAGE } } }
+          : s,
       );
       break;
     }

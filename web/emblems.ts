@@ -234,6 +234,57 @@ export function queryTerms(query?: string): string[] {
   return q ? q.split(/\s+/) : [];
 }
 
+/**
+ * `n` random library ids, none of them in `exclude`. The picker opens on three
+ * of these and "3 More" adds three at a time (see iconPickGrid). Drawn once, in
+ * the action that opens the dialog or asks for more, and kept in the modal
+ * state, so a repaint never reshuffles what is on screen.
+ */
+export function randomIconIds(n: number, exclude: readonly string[] = []): string[] {
+  const skip = new Set(exclude);
+  const pool = ICON_LIBRARY.filter((i) => !skip.has(i.id)).map((i) => i.id);
+  const out: string[] = [];
+  while (out.length < n && pool.length) {
+    out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]!);
+  }
+  return out;
+}
+
+/** How many marks the library holds, so "3 More" can go once all are out. */
+export const LIBRARY_SIZE = ICON_LIBRARY.length;
+
+// No caption under the tile. You pick a sigil by looking at it, and 253 raw
+// asset filenames printed under 253 thumbnails is what was actually making the
+// grid hard to read. The name is still carried on `title` and `aria-label`, so
+// it is there on hover, there for a screen reader, and still what the search
+// matches against - it just isn't set in type under every tile. Intrinsic
+// width/height plus lazy/async decoding keep the grid from reflowing as images
+// arrive.
+function libTile(i: LibraryIcon, actLib: string, currentLib: string | undefined, eager: boolean): string {
+  return `<button class="lib-icon ${currentLib === i.id ? "selected" : ""}" data-cat="${escapeHtml(i.category)}" data-action="${actLib}" data-lib="${escapeHtml(i.id)}" title="${escapeHtml(i.label)}" aria-pressed="${currentLib === i.id}" aria-label="${escapeHtml(i.label)}"><img loading="${eager ? "eager" : "lazy"}" decoding="async" width="64" height="64" src="${i.url}" alt="" /></button>`;
+}
+
+/**
+ * Progressive disclosure, the picker's opening state (Jet, December 2026:
+ * "it should show you 3 icons at random, with two buttons: one for '3 more'
+ * and one for 'show all'"). With 290 marks, the full grid opened as a wall to
+ * scroll through; three is a choice you can actually make at a glance. Search
+ * still reaches the whole library, and Show All drops into the full grid.
+ */
+export function iconPickGrid(actLib: string, currentLib: string | undefined, picks: readonly string[]): string {
+  const items = picks
+    .map((id) => BY_ID.get(id))
+    .filter((i): i is LibraryIcon => !!i)
+    .map((i) => libTile(i, actLib, currentLib, true))
+    .join("");
+  const more =
+    picks.length < LIBRARY_SIZE
+      ? `<cds-button kind="tertiary" size="lg" data-action="emblem-lib-three">3 More</cds-button>`
+      : "";
+  return `<div class="lib-grid lib-grid-blob">${items}</div>
+    <div class="lib-reveal">${more}<cds-button kind="tertiary" size="lg" data-action="emblem-lib-all">Show All</cds-button></div>`;
+}
+
 export function iconLibraryGrid(
   actLib: string,
   currentLib?: string,
@@ -255,17 +306,7 @@ export function iconLibraryGrid(
   const EAGER = 24;
   const items = matches
     .slice(0, shown)
-    .map(
-      // No caption under the tile. You pick a sigil by looking at it, and 253
-      // raw asset filenames printed under 253 thumbnails is what was actually
-      // making the grid hard to read. The name is still carried on `title` and
-      // `aria-label`, so it is there on hover, there for a screen reader, and
-      // still what the search matches against - it just isn't set in type under
-      // every tile. Intrinsic width/height plus lazy/async decoding keep the
-      // grid from reflowing as images arrive.
-      (i, n) =>
-        `<button class="lib-icon ${currentLib === i.id ? "selected" : ""}" data-cat="${escapeHtml(i.category)}" data-action="${actLib}" data-lib="${escapeHtml(i.id)}" title="${escapeHtml(i.label)}" aria-pressed="${currentLib === i.id}" aria-label="${escapeHtml(i.label)}"><img loading="${n < EAGER ? "eager" : "lazy"}" decoding="async" width="64" height="64" src="${i.url}" alt="" /></button>`,
-    )
+    .map((i, n) => libTile(i, actLib, currentLib, n < EAGER))
     .join("");
   // With no folder filter there is only one way to miss, so there is only one
   // thing left to say. The old copy named the folder it had searched and offered

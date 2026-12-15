@@ -1298,6 +1298,8 @@ button.fleet-card-name { background: none; border: 0; padding: 0; margin: 0; tex
 @media (hover: hover) { .ep-lib-close:hover { border-color: var(--hair); } }
 .ep-lib-scroll { overflow-y: auto; padding: 12px; }
 .lib-cat-title { font-family: var(--sans); font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px solid var(--hair-soft); }
+/* "3 More" and "Show All" under the three random marks (iconPickGrid). */
+.lib-reveal { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; align-items: stretch; }
 /* No checkerboard, and no box. The chequer existed so an all-white sigil was
    visible against a white tile; a round tile with a hairline ring says where the

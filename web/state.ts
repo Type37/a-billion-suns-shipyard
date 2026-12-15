@@ -354,6 +354,14 @@ export interface AppState {
            * reaches all of it.
            */
           libShown?: number;
+          /**
+           * The random marks the picker opens on, three to start and three more
+           * per "3 More" (iconPickGrid in emblems.ts). Drawn in the action, not
+           * the render, so a repaint never reshuffles them.
+           */
+          libPicks?: string[];
+          /** "Show All" was pressed: the full grid replaces the random picks. */
+          libAll?: boolean;
         }
       | { kind: "options" }
       /** A share link was opened: its fleet, waiting for Save or Not now. */

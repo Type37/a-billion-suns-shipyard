@@ -47,7 +47,9 @@ import {
 import {
   LIB_PAGE,
   iconLibraryGrid,
+  iconPickGrid,
   libraryUrl,
+  queryTerms,
 } from "./emblems.ts";
 import pkg from "../package.json";
 import { learnDiagram } from "./diagrams.ts";
@@ -4942,7 +4944,13 @@ function emblemModal(state: AppState): string {
          </div>`
       : `${fileInput(true)}
          <input id="emblem-lib-search" class="em-search" type="search" placeholder="Search sigils: try skull, wings, money" value="${escapeHtml(m.libQuery ?? "")}" data-action="emblem-lib-search" aria-label="Search sigils" />
-         <div class="em-scroll">${iconLibraryGrid(cfg.libA, cfg.currentLib, m.libQuery, m.libShown ?? LIB_PAGE)}</div>`;
+         <div class="em-scroll">${
+           // Typing searches the whole library; with no search the picker shows
+           // its three random marks until Show All is pressed.
+           m.libAll || queryTerms(m.libQuery).length
+             ? iconLibraryGrid(cfg.libA, cfg.currentLib, m.libQuery, m.libShown ?? LIB_PAGE)
+             : iconPickGrid(cfg.libA, cfg.currentLib, m.libPicks ?? [])
+         }</div>`;
 
   // A Carbon modal since October 2026: pinned Done, full screen on a phone,
   // Back and the X close it like every other dialog. Drag-and-drop still

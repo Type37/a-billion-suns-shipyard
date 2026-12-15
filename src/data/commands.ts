@@ -68,7 +68,9 @@ export const CORE_ACTIONS: CoreAction[] = [
   { name: "Scramble Squadrons (action)", text: "Select one Mass 0 unit carried by the unit and deploy it wholly within 6\". The scrambled unit takes one action and then receives an Activated token." },
   { name: "Jump Hop (action)", text: "If all the ships in this unit are within 6\" of a friendly Jump Point, remove all the ships in this unit from play and set them up within 6\" of a friendly Jump Point in another Sector." },
   { name: "Jump Out (action)", text: "If all the ships in this unit are within 6\" of a friendly Jump Point, remove all the ships in this unit from play and place them into your Reserves area." },
-  { name: "Resupply (action)", text: "*Utility Ships only*. Select a friendly Mass 1, 2 or 3 ship to resupply. Until the end of the round, the resupplied ship counts as +1 Mass for the purposes of Blockading, up to a maximum of +ⓜ (where ⓜ is the mass of the resupplied ship)." },
+  // "within 3\"": official errata, planetsmashergames.com/a-billion-suns/abs2e-faq/
+  // (2026-12-15). The book omits the range; the FAQ restores it.
+  { name: "Resupply (action)", text: "*Utility Ships only*. Select a friendly Mass 1, 2 or 3 ship within 3\" to resupply. Until the end of the round, the resupplied ship counts as +1 Mass for the purposes of Blockading, up to a maximum of +ⓜ (where ⓜ is the mass of the resupplied ship)." },
 ];
 
 /** Commands you spend CMD tokens on. VERBATIM from the Quick Reference. */

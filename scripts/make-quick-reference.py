@@ -162,7 +162,7 @@ ACTIONS = [
     ("Scramble Squadrons (action):", "Select one Mass 0 unit carried by the unit and deploy it wholly within 6\". The scrambled unit takes one action and then receives an Activated token."),
     ("Jump Hop (action):", "If all the ships in this unit are within 6\" of a friendly Jump Point, remove all the ships in this unit from play and set them up within 6\" of a friendly Jump Point in another Sector."),
     ("Jump Out (action):", "If all the ships in this unit are within 6\" of a friendly Jump Point, remove all the ships in this unit from play and place them into your Reserves area."),
-    ("Resupply (action):", "<i>Utility Ships only</i>. Select a friendly Mass 1, 2 or 3 ship to resupply. Until the end of the round, the resupplied ship counts as +1 Mass for the purposes of Blockading, up to a maximum of +\u24dc (where \u24dc is the mass of the resupplied ship)."),
+    ("Resupply (action):", "<i>Utility Ships only</i>. Select a friendly Mass 1, 2 or 3 ship within 3\" to resupply. Until the end of the round, the resupplied ship counts as +1 Mass for the purposes of Blockading, up to a maximum of +\u24dc (where \u24dc is the mass of the resupplied ship)."),
 ]
 
 COMMANDS = [
@@ -204,6 +204,18 @@ INITIATIVE = [
     "Roll a number of D6 equal to your faction's Initiative value. Each roll of a 2 or 3 counts as one success; each roll of a 1 counts as two successes.",
     "The player that rolls the most successes wins the Initiative Check and chooses which player has the Initiative for this round. If two or more players are tied, the tied players sum their dice values: the player with the lowest sum wins the Initiative Check. If still tied, the tied player clockwise from the last player to have Initiative wins the Initiative Check.",
     "The player(s) that didn't win the Initiative Check receive 1 additional CMD token each. Page 30.",
+]
+
+# From the official FAQ (planetsmashergames.com/a-billion-suns/abs2e-faq/,
+# 2026-12-15), "Can I Stack Commands?", verbatim. Set beside the Commands
+# heading. The FAQ's first sentence is kept: without it, "a single CMD token
+# during a given Salvo" reads as if Executive Oversight could only be used once
+# a Salvo, which the very next FAQ line says is wrong. The parenthetical after
+# "different dice" is left off; the sentence stands without it.
+COMMANDS_FAQ = [
+    'If a Command is worded as "spend 1 CMD" it means "spend exactly 1 CMD and not more".',
+    "This means you cannot stack multiple Power To Weapons or Power To Shields commands to gain additional bonuses to your attack or shield rolls. You can only spend a single CMD token during a given Salvo.",
+    "You can use Executive Oversight multiple times during the same salvo, to re-roll the same or different dice.",
 ]
 
 # The bold leads are the book's own headings for each passage.
@@ -285,6 +297,30 @@ def with_icons(paras, names, width, size=9.0):
         ]))
         out.append(t)
     return out
+
+
+faq_note = ParagraphStyle(
+    "faq", fontName="QR", fontSize=6.9, leading=8.3, textColor=INK2,
+    spaceAfter=2,
+)
+
+
+def commands_head(width):
+    """The Commands heading with the FAQ's stacking ruling to its right."""
+    note = [Paragraph(t, faq_note) for t in COMMANDS_FAQ]
+    note.append(Paragraph('<font color="#525252">FAQ, 15 December 2026</font>', faq_note))
+    head_w = 76
+    t = Table([[Paragraph("Commands", head), note]], colWidths=[head_w, width - head_w])
+    t.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+        ("TOPPADDING", (0, 0), (-1, -1), 0),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+        # Smaller type and the space beside the heading set it apart; no rule.
+        ("LEFTPADDING", (1, 0), (1, 0), 4),
+    ]))
+    return t
 
 
 def section(title: str):
@@ -417,7 +453,7 @@ def build():
     story.append(Spacer(0, 5))
     story += section("Combat") + listed(COMBAT)
     story.append(FrameBreak())
-    story.append(KeepTogether(section("Commands") + listed(COMMANDS)))
+    story.append(KeepTogether([commands_head(col_w)] + listed(COMMANDS)))
     story.append(Spacer(0, 5))
     forget = listed(FORGET)
     at = next(i for i, (name, _) in enumerate(FORGET) if name.startswith("Attack Dice Damage"))

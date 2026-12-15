@@ -21,6 +21,13 @@ Code identifiers and comments are outside the rule: `builderView`, `.builder`, `
 
 ---
 
+## Official FAQ and Errata (15 December 2026, v1.2.34)
+
+Source: planetsmashergames.com/a-billion-suns/abs2e-faq/ (all entries dated 2026-12-15).
+- **Errata, Resupply range:** "within 3"" added to Resupply in `src/data/commands.ts` and on the Quick Reference.
+- **FAQ, Can I Stack Commands?:** three sentences set verbatim beside the Commands heading on the sheet. The FAQ's "spend exactly 1 CMD" sentence is kept so "a single CMD token during a given Salvo" doesn't read as limiting Executive Oversight.
+- **Not yet in the app:** the stacking FAQ on the app's own Commands lists, and the Escorting Independent Ships FAQ (escorting doesn't let you activate the objective).
+
 ## Quick Reference Layout (15 December 2026, v1.2.33)
 
 Commands sits whole at the top of the right column (a FrameBreak pins it; Jet wants it never split). Left column runs the turn in order: Round Structure, Initiative Check, Activations, Actions, Combat. The damage table moved under the "Attack Dice Damage Values" line it illustrates. Round Structure carries the app's own phase-tab icons, copied into `scripts/qr-icons/` (see its README for why they are copies). Still one page.

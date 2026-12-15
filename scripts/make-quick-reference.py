@@ -191,29 +191,33 @@ FORGET = [
 ]
 
 # Not on the published Quick Reference page, kept from the rulebook because the
-# sheet is meant to answer these at the table.
+# sheet is meant to answer these at the table. VERBATIM, whole sentences from
+# the final book (December 2026), each with its page.
+#
+# These two sections used to be summaries written for the sheet in July 2026
+# ("Each 2 or 3 is one success...", "Critical: a natural 1 adds...") - six
+# lines that read like rules text but were nobody's words. Found by checking
+# every line of the sheet against the book's text; everything else on the
+# sheet was already word for word.
 INITIATIVE = [
-    "Roll a number of D6 equal to your faction's Initiative value.",
-    "Each 2 or 3 is one success; each 1 is two successes.",
-    "Most successes wins and chooses who holds Initiative this round. Ties: lowest dice sum wins, then clockwise from the last holder.",
-    "Every player who did not win gains +1 CMD token.",
+    "Roll a number of D6 equal to your faction's Initiative value. Each roll of a 2 or 3 counts as one success; each roll of a 1 counts as two successes.",
+    "The player that rolls the most successes wins the Initiative Check and chooses which player has the Initiative for this round. If two or more players are tied, the tied players sum their dice values: the player with the lowest sum wins the Initiative Check. If still tied, the tied player clockwise from the last player to have Initiative wins the Initiative Check.",
+    "The player(s) that didn't win the Initiative Check receive 1 additional CMD token each. Page 30.",
 ]
 
-# "natural or modified 1": the book (p.45) counts a 1 after Power to Weapons
-# as a Critical Hit too. The Dud line follows p.45 (attack duds are discarded
-# even if they would hit) and p.46 ("Duds do not deflect hits"); the old "is
-# never saved" read as if the hit could not be saved against.
+# The bold leads are the book's own headings for each passage.
 COMBAT = [
-    "Roll equal to or under Silhouette to hit. Target rolls Shield saves against the dice that hit.",
-    "Critical: a natural or modified 1 adds a bonus hit of the same die type. Dud: discard attack dice that rolled a dud (the maximum value possible on that die type), even if they would otherwise have hit. Duds do not deflect hits.",
-    "Saving throws use the same die type as the weapon; roll equal to or under Shields to deflect.",
+    ("Roll To Hit:", "Attack dice that roll equal to or under the target's Silhouette value are Hits. Page 45."),
+    ("Critical Hits:", "Any attack dice that results in a (natural or modified) 1 is a Critical Hit and adds a bonus hit from the same weapon system. Page 45."),
+    ("Duds:", "You discard attack dice that rolled a dud (which is a die that rolled the maximum value possible on that die type), even if that die would otherwise have scored a hit. Page 45."),
+    ("Saving Throws:", "Each saving throw must use the same type of dice as the weapon system that caused the hit (making it harder to deflect more powerful weapons). Any saving throw that rolls equal to or under the target's Shields value deflects one hit. Duds do not deflect hits. Page 46."),
 ]
 
 # ---------------------------------------------------------------------------
 # Styles
 # ---------------------------------------------------------------------------
 BODY_SIZE = 8.2
-LEAD = 9.9
+LEAD = 9.6
 
 body = ParagraphStyle(
     "body", fontName="QR", fontSize=BODY_SIZE, leading=LEAD, textColor=INK2,
@@ -307,7 +311,7 @@ def build():
     register_fonts()
     doc = BaseDocTemplate(
         str(OUT), pagesize=LETTER,
-        leftMargin=12 * mm, rightMargin=12 * mm, topMargin=12 * mm, bottomMargin=10 * mm,
+        leftMargin=12 * mm, rightMargin=12 * mm, topMargin=12 * mm, bottomMargin=8 * mm,
         title="A Billion Suns Second Edition - Quick Reference",
         author="A Billion Suns 2e Shipyard",
         subject="Quick Reference",
@@ -317,7 +321,7 @@ def build():
     page_w, page_h = LETTER
     BAND = 34        # the app's 64px teal bar, scaled to the page
     KEY = 2.5        # and its 3px pink keyline under it
-    frame_top = page_h - BAND - KEY - 40
+    frame_top = page_h - BAND - KEY - 37
     frame_h = frame_top - doc.bottomMargin
     frames = [
         Frame(doc.leftMargin, doc.bottomMargin, col_w, frame_h, id="l",
@@ -368,7 +372,7 @@ def build():
     story.append(Spacer(0, 6))
     story += section("Commands") + listed(COMMANDS)
     story.append(Spacer(0, 6))
-    story += section("Combat") + [KeepTogether(damage_table()), Spacer(0, 5)] + plain(COMBAT)
+    story += section("Combat") + [KeepTogether(damage_table()), Spacer(0, 5)] + listed(COMBAT)
     story.append(Spacer(0, 6))
     story += section("Rules You Might Forget") + listed(FORGET)
 

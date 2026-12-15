@@ -37,6 +37,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont as RLTTFont
+from reportlab.graphics import renderPDF
 from reportlab.platypus import (
     BaseDocTemplate,
     Frame,
@@ -54,13 +55,19 @@ FONT_DIR = ROOT / "web" / "fonts"
 OUT = ROOT / "web" / "public" / "ABS-2E-Quick-Reference.pdf"
 BUILD = ROOT / "build" / "fonts"
 
-# House palette, matching web/style.css.
-INK = colors.HexColor("#0a0e14")
-INK2 = colors.HexColor("#3a424f")
-INK3 = colors.HexColor("#5c6472")
-BLUE = colors.HexColor("#0b3d91")
-RED = colors.HexColor("#fc3d21")
-HAIR = colors.HexColor("#d3d8e0")
+# House palette, matching web/style.css, which takes these from the final
+# rulebook's own vector colours (December 2026): teal #28716A, pink #CF57A0 and
+# its dark corner shade #C7158D, body ink #231F20. The sheet used to carry the
+# app's retired NASA blue and red (#0b3d91, #fc3d21), so it no longer looked
+# like the app it ships with.
+INK = colors.HexColor("#231f20")
+INK2 = colors.HexColor("#393939")
+INK3 = colors.HexColor("#525252")
+TEAL = colors.HexColor("#28716a")
+PINK = colors.HexColor("#cf57a0")
+PINK_DEEP = colors.HexColor("#c7158d")
+HAIR = colors.HexColor("#c6c6c6")
+WORDMARK_SVG = ROOT / "web" / "brand" / "abs-wordmark.svg"
 
 # ---------------------------------------------------------------------------
 # Fonts. The site ships woff2; reportlab needs TTF, and fontTools will do the
@@ -214,38 +221,44 @@ body = ParagraphStyle(
 )
 entry = ParagraphStyle("entry", parent=body, leftIndent=8.5, firstLineIndent=-8.5, spaceAfter=3.1)
 bullet = ParagraphStyle("bullet", parent=body, leftIndent=8.5, firstLineIndent=-8.5, spaceAfter=3.1)
+# Headings as the app sets them: Archivo 800 in ink, Title Case, not
+# tracked-out blue capitals.
 head = ParagraphStyle(
-    "head", fontName="QR-Display", fontSize=9.4, leading=11, textColor=BLUE,
-    spaceBefore=0, spaceAfter=3.4,
+    "head", fontName="QR-Display", fontSize=11, leading=13, textColor=INK,
+    spaceBefore=0, spaceAfter=4,
 )
 
 
-class Rule(Spacer):
-    """A hairline under a section heading - the replacement for the black bar."""
-
-    def __init__(self, width=0, thickness=0.7, colour=BLUE, gap=3.0):
-        Spacer.__init__(self, width, thickness + gap)
-        self.thickness = thickness
-        self.colour = colour
-        self.gap = gap
-
-    def draw(self):
-        self.canv.setStrokeColor(self.colour)
-        self.canv.setLineWidth(self.thickness)
-        y = self.gap
-        self.canv.line(0, y, self.width, y)
+def load_wordmark(height: float):
+    """The wordmark SVG as a reportlab Drawing, in white, scaled to height."""
+    try:
+        from svglib.svglib import svg2rlg
+    except ImportError:
+        sys.exit("svglib is needed for the wordmark: add --with svglib")
+    import tempfile
+    svg = WORDMARK_SVG.read_text(encoding="utf-8").replace("currentColor", "#ffffff")
+    with tempfile.NamedTemporaryFile("w", suffix=".svg", delete=False, encoding="utf-8") as f:
+        f.write(svg)
+        tmp = f.name
+    d = svg2rlg(tmp)
+    Path(tmp).unlink()
+    k = height / d.height
+    d.scale(k, k)
+    d.width, d.height = d.width * k, d.height * k
+    return d
 
 
 def section(title: str):
-    return [Paragraph(title.upper(), head), Rule()]
+    # Spacing groups the sections; no rule under the heading.
+    return [Paragraph(title, head)]
 
 
 def numbered(rows):
     out = []
     for i, (name, text) in enumerate(rows, 1):
         out.append(Paragraph(
-            f'<font color="#fc3d21"><b>{i}</b></font>&nbsp;&nbsp;'
-            f'<b><font color="#0a0e14">{name}</font></b> {mass(text)}',
+            f'<font color="#28716a"><b>{i}</b></font>&nbsp;&nbsp;'
+            f'<b><font color="#231f20">{name}</font></b> {mass(text)}',
             entry,
         ))
     return out
@@ -256,8 +269,8 @@ def listed(rows):
     for name, text in rows:
         joiner = "" if text.startswith(":") else " "
         out.append(Paragraph(
-            f'<font color="#0b3d91">\u2013</font>&nbsp;&nbsp;'
-            f'<b><font color="#0a0e14">{name}</font></b>{joiner}{mass(text)}',
+            f'<font color="#cf57a0">\u2013</font>&nbsp;&nbsp;'
+            f'<b><font color="#231f20">{name}</font></b>{joiner}{mass(text)}',
             entry,
         ))
     return out
@@ -265,7 +278,7 @@ def listed(rows):
 
 def plain(items):
     return [
-        Paragraph(f'<font color="#0b3d91">\u2013</font>&nbsp;&nbsp;{mass(t)}', bullet)
+        Paragraph(f'<font color="#cf57a0">\u2013</font>&nbsp;&nbsp;{mass(t)}', bullet)
         for t in items
     ]
 
@@ -277,14 +290,15 @@ def damage_table():
         ("FONT", (0, 0), (-1, 0), "QR-Bold", 6.6),
         ("FONT", (0, 1), (0, 1), "QR-Bold", 6.6),
         ("FONT", (1, 1), (-1, 1), "QR-Display", 10),
-        ("TEXTCOLOR", (0, 0), (-1, 0), INK3),
+        # Header row in the app's teal band, white type (5.74:1).
+        ("BACKGROUND", (0, 0), (-1, 0), TEAL),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
         ("TEXTCOLOR", (0, 1), (0, 1), INK3),
         ("TEXTCOLOR", (1, 1), (-1, 1), INK),
         ("ALIGN", (0, 0), (-1, -1), "CENTER"),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
         # Hairlines only. This grid used to be drawn in full-strength ink.
         ("GRID", (0, 0), (-1, -1), 0.4, HAIR),
-        ("LINEBELOW", (0, 0), (-1, 0), 0.6, INK3),
     ]))
     return t
 
@@ -300,40 +314,43 @@ def build():
     )
     gutter = 7 * mm
     col_w = (doc.width - gutter) / 2
-    top = doc.bottomMargin + doc.height - 46
+    page_w, page_h = LETTER
+    BAND = 34        # the app's 64px teal bar, scaled to the page
+    KEY = 2.5        # and its 3px pink keyline under it
+    frame_top = page_h - BAND - KEY - 40
+    frame_h = frame_top - doc.bottomMargin
     frames = [
-        Frame(doc.leftMargin, doc.bottomMargin, col_w, doc.height - 46, id="l",
+        Frame(doc.leftMargin, doc.bottomMargin, col_w, frame_h, id="l",
               leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0),
-        Frame(doc.leftMargin + col_w + gutter, doc.bottomMargin, col_w, doc.height - 46, id="r",
+        Frame(doc.leftMargin + col_w + gutter, doc.bottomMargin, col_w, frame_h, id="r",
               leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0),
     ]
+    wordmark = load_wordmark(height=13)
 
     def masthead(canv, _doc):
+        # The app's top bar: a full-width teal band carrying the game's own
+        # wordmark (web/brand/abs-wordmark.svg, the vector paths from the
+        # official Quick Start), a pink keyline under it, then the page title
+        # in ink, as the app titles a page under its bar. The hand-drawn
+        # delta-A triangle that used to sit here is gone: the wordmark is the
+        # source's own mark.
         canv.saveState()
-        x, y = doc.leftMargin, doc.bottomMargin + doc.height
-        # The delta-A: a clean upright triangle, never slanted, no crossbar.
-        canv.setStrokeColor(BLUE)
-        canv.setLineWidth(2.0)
-        p = canv.beginPath()
-        p.moveTo(x + 11, y - 4)
-        p.lineTo(x + 22, y - 26)
-        p.lineTo(x, y - 26)
-        p.close()
-        canv.drawPath(p, stroke=1, fill=0)
-        canv.setFillColor(BLUE)
+        canv.setFillColor(TEAL)
+        canv.rect(0, page_h - BAND, page_w, BAND, stroke=0, fill=1)
+        canv.setFillColor(PINK)
+        canv.rect(0, page_h - BAND - KEY, page_w, KEY, stroke=0, fill=1)
+        if wordmark is not None:
+            renderPDF.draw(wordmark, canv, doc.leftMargin, page_h - BAND / 2 - wordmark.height / 2)
+        canv.setFillColor(colors.white)
         canv.setFont("QR-Bold", 7.2)
-        canv.drawString(x + 30, y - 10, "A BILLION SUNS, SECOND EDITION")
+        canv.drawRightString(doc.leftMargin + doc.width, page_h - BAND / 2 - 2.5, "Second Edition")
         canv.setFillColor(INK)
-        canv.setFont("QR-Display", 21)
-        canv.drawString(x + 29, y - 27, "QUICK REFERENCE")
-        # One hairline under the masthead, where a 3pt black bar used to sit.
-        canv.setStrokeColor(HAIR)
-        canv.setLineWidth(0.7)
-        canv.line(doc.leftMargin, y - 36, doc.leftMargin + doc.width, y - 36)
+        canv.setFont("QR-Display", 20)
+        canv.drawString(doc.leftMargin, page_h - BAND - KEY - 26, "Quick Reference")
         canv.setFillColor(INK3)
-        canv.setFont("QR", 6.4)
+        canv.setFont("QR", 6.6)
         canv.drawRightString(
-            doc.leftMargin + doc.width, y - 10,
+            doc.leftMargin + doc.width, page_h - BAND - KEY - 26,
             "type37.github.io/a-billion-suns-shipyard",
         )
         canv.restoreState()
@@ -355,6 +372,9 @@ def build():
     story.append(Spacer(0, 6))
     story += section("Rules You Might Forget") + listed(FORGET)
 
+    # Never split one rule across the two columns: Power to Shields broke
+    # after its first two lines once the headings grew to the app's size.
+    story = [KeepTogether([f]) if isinstance(f, Paragraph) else f for f in story]
     doc.build(story)
     print(f"wrote {OUT.relative_to(ROOT)}")
 

@@ -52,7 +52,7 @@
 :root {
   --paper: #ffffff;
   --ground: #f4f4f4;      /* used sparingly, only to seat white cards */
-  --ink: #000000;
+  --ink: #231f20;
   --ink-2: #393939;
   /* Carries most of the app's small labels. #6b7480 passed on white (4.74:1)
      but not on --blue-wash (4.14:1), where plenty of those labels actually sit:
@@ -103,11 +103,11 @@
      value, they do not bounce past it and come back - that bounce is the thing
      that reads as a consumer app rather than a control panel. */
   --ease: cubic-bezier(0.2, 0, 0, 1);
-  --blue: #27706b;
+  --blue: #28716a;
   --blue-deep: #1f5451;
   --blue-wash: #eaf1f0;
-  --red: #d25097;
-  --red-deep: #93386a;
+  --red: #cf57a0;
+  --red-deep: #c7158d;
   /* Damage is its own red, hotter than the NASA accent, so a damage figure is
      never mistaken for the "over budget" / error red. */
   --damage: #ff3131;
@@ -157,16 +157,16 @@
      action = primary/interactive, accent = attention/keyline, and the three
      feedback tokens are states. Everything else maps to ink/line/ground. */
   --color-ground: #ffffff;
-  --color-ink: #000000;
-  --color-action: #27706b;
+  --color-ink: #231f20;
+  --color-action: #28716a;
   --color-action-strong: #1f5451;
-  --color-accent: #d25097;
+  --color-accent: #cf57a0;
   --color-feedback-error: #a2191f;
   --color-feedback-warning: #b4520a;
   --color-feedback-ok: #198038;
   --color-line: #000000;
   /* Brand chrome, from the official Second Edition identity. */
-  --color-brand: #27706b;
+  --color-brand: #28716a;
   --color-brand-deep: #1f5451;
 
   --shell: 1340px;
@@ -227,7 +227,26 @@
      (color/tokens) and @carbon/themes, so Carbon's own controls and ours agree.
      Rebrand: change --blue, --blue-deep, --blue-wash and --red here and the
      --cds-* mapping below carries it into every Carbon component. */
-  /* The 2026 palette (Jet, 1 October): Pine Blue is the action colour
+  /* THE RULEBOOK'S OWN COLOURS (15 December 2026). Read straight out of the
+     final published book's vector fills and text colours with PyMuPDF, not
+     sampled off a render, so these are the values InDesign wrote:
+       #28716A  teal: core rules and Hypergrowth chrome, headings   -> --blue
+       #CF57A0  pink: the in-world fiction boxes (#C7158D corner)   -> --red, --red-deep
+       #133B58  navy: the author's notes boxes (#31C5F4 cyan corner) -> --grape
+       #231F20  body text                                           -> --ink
+       #F68B47  orange: rules callouts (#F37121 corner)
+       #DF534D  red: Armageddon and Factions chapter chrome
+       #939598  grey: Age of Unity and Missions chapter chrome
+       #6D5A7D  purple: Junkspace chapter chrome
+     The last four are not used as app tokens yet: white text fails AA on the
+     orange (2.41:1), the red (3.83:1) and the grey (3.00:1).
+     What changed: teal #27706B -> #28716A, pink #D25097 -> #CF57A0 (and its
+     text shade #93386A -> the book's #C7158D, 4.62:1 on --red-wash), ink
+     #000000 -> #231F20, and the secondary button's Vintage Grape #493548,
+     which is in neither the book nor the Quick Start, -> the book's navy.
+     The history below is kept for why the earlier values were chosen.
+
+     The 2026 palette (Jet, 1 October): Pine Blue is the action colour
      (--blue). December 2026: it and the ink now take the exact values from
      the official Second Edition Quick Start Rules, teal #27706B and pure
      black #000000, where they were #29706C and #161616 (white on the teal
@@ -237,7 +256,7 @@
      button, Tropical Mint #70F8BA the success wash (dark text only, 13.8:1 on
      its wash). Errors are NOT the accent any more: they keep Carbon's red in
      --error, and focus rings use --focus, so a pink edge never means "wrong". */
-  --grape: #493548;
+  --grape: #133b58;
   --mint: #70f8ba;
   --error: #da1e28;
   --error-deep: #a2191f;
@@ -270,8 +289,8 @@
   --cds-button-primary-hover: #235f5c;
   --cds-button-primary-active: #194341;
   --cds-button-secondary: var(--grape);
-  --cds-button-secondary-hover: #5f4d5e;
-  --cds-button-secondary-active: #776876;
+  --cds-button-secondary-hover: #1d4a6b;
+  --cds-button-secondary-active: #2a5a7e;
   --cds-button-tertiary: var(--blue);
   --cds-button-tertiary-hover: #235f5c;
   --cds-button-tertiary-active: #194341;
@@ -739,7 +758,9 @@ button { font-family: inherit; }
   position: fixed; top: 0; left: 0; z-index: 80; visibility: hidden;
   display: grid; grid-template-columns: 1fr auto; column-gap: 8px; row-gap: 16px;
   width: max-content; max-width: min(18rem, calc(100vw - 24px)); padding: 16px;
-  background: var(--red); color: #fff;
+  /* White text on the book's pink #CF57A0 is 3.80:1, under AA; on its dark
+     corner pink (--red-deep, #C7158D) it is 5.36:1. */
+  background: var(--red-deep); color: #fff;
   font-family: var(--display); font-weight: 600; font-size: 13px; line-height: 18px;
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.2));
 }
@@ -761,7 +782,7 @@ button { font-family: inherit; }
 .hint-close svg, .hint-go svg { fill: currentColor; }
 @media (hover: hover) { .hint-close:hover, .hint-go:hover { background: rgba(255, 255, 255, 0.16); } }
 .hint-close:focus-visible, .hint-go:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.hint-caret { position: absolute; top: -6px; width: 12px; height: 6px; background: var(--red); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.hint-caret { position: absolute; top: -6px; width: 12px; height: 6px; background: var(--red-deep); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .hint-pop[data-side="top"] .hint-caret { top: auto; bottom: -6px; clip-path: polygon(0 0, 100% 0, 50% 100%); }
 /* The coach indicator (Spectrum: "Coach indicators adopt the shape of the
    object they highlight. A 2 px space separates the indicator from the
@@ -5700,7 +5721,7 @@ a .icon,
 
 /* "Battle" is an action in the rail, not a page you walk to. */
 .learn-dot-go { border: none; background: none; cursor: pointer; font: inherit; }
-.learn-dot-go .learn-dot-n { background: var(--red); border-color: var(--red); color: #fff; }
+.learn-dot-go .learn-dot-n { background: var(--red-deep); border-color: var(--red-deep); color: #fff; }
 @media (hover: hover) { .learn-dot-go:hover .learn-dot-l { color: var(--red); } }
 
 /* A quieter third button: the reference sheet is an aside, not the way forward. */
@@ -6298,8 +6319,8 @@ main.play-body .roster-section::before { content: none; }
 /* The last press of the game says so. Same solid CTA, red rather than blue,
    because it is the one press here that cannot be undone by pressing it again
    (picking a phase is the way back, and the result block says so). */
-.cta-btn.play-next-final { background: var(--red); border-color: var(--red); }
-@media (hover: hover) { .cta-btn.play-next-final:hover { background: var(--red-deep); border-color: var(--red-deep); } }
+.cta-btn.play-next-final { background: var(--red-deep); border-color: var(--red-deep); }
+@media (hover: hover) { .cta-btn.play-next-final:hover { background: #a3106f; border-color: #a3106f; } }
 
 /* ------------------------------------------------- Play Mode on a phone
    Play Mode is used standing at a table with the phone in one hand, and the
@@ -9106,14 +9127,14 @@ cds-overflow-menu.glr-menu { border: none; }
    Taken from the vector fills of the Junkspace chapter, pp.194-213 (December
    2026, Jet: "using more color (BUT COLOR FROM THE BOOK OR MY DECISIONS)"):
      teal  #297069  your side: the Ship Classes table header (already --blue)
-     navy  #1e3e5a  every Hostile. Read from the chapter's fill counts at low
-                    resolution; which table wears it was never checked
-     pink  #d25097  the book's call-out boxes (already --red): the Alert Level
+     navy  #133b58  every Hostile. First read as #1e3e5a off a low-resolution
+                    render; the chapter's vector fills (pp.199-210) say #133B58
+     pink  #cf57a0  the book's call-out boxes (already --red): the Alert Level
    Destroyed uses the app's own --damage red, which was a decision already made
    for damage figures. */
-:root { --navy: #1e3e5a; --navy-wash: #e6ebf0; }
+:root { --navy: #133b58; --navy-wash: #e6ebf0; }
 .sg-alert-n { color: var(--red); }
-.sg-alert.is-hot .sg-alert-n { color: #fff; background: var(--red); }
+.sg-alert.is-hot .sg-alert-n { color: #fff; background: var(--red-deep); }
 .sg-round.is-over { color: var(--red-deep); font-weight: 700; }
 .sg-ship.is-destroyed { border-left-color: var(--damage); }
 .sg-pos-opt.on[data-to="destroyed"] { background: var(--damage); border-color: var(--damage); }

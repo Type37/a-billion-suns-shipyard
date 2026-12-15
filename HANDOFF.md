@@ -21,6 +21,11 @@ Code identifiers and comments are outside the rule: `builderView`, `.builder`, `
 
 ---
 
+## Rulebook Colours and Sheet Restyle (15 December 2026, v1.2.31)
+
+- **Palette is the book's own**, read from the final ebook's vector fills with PyMuPDF (the full map is in the comment above `--blue` in `web/style.css`): teal #28716A, pink #CF57A0, dark pink #C7158D (`--red-deep`, now used under white text, 5.36:1), navy #133B58 (secondary buttons and Hostiles), ink #231F20. The book's orange, chapter red, grey and Junkspace purple are recorded but not used, since white text fails AA on them.
+- **Quick Reference PDF restyled to the app:** teal band with the real wordmark SVG and pink keyline, Archivo headings in ink, Title Case. Still one page. The build now also needs `--with svglib`.
+
 ## Final Book Pass (15 December 2026, v1.2.30)
 
 The final published book (Osprey ebook, December 2026) was diffed against the Layouts 7 pre-release, and the app brought in line. Faction text follows Mike's site Factions Quick Reference, which Jet calls the final version, typos and all ("to and", "reduce the gain", "credits" stay as the site prints them).
@@ -30,7 +35,7 @@ The final published book (Osprey ebook, December 2026) was diffed against the La
 - **Pirate Cruiser Thrust is 6"**: the final book prints 6", so it overrides Jet's 1 October copy (3").
 - **Smartass stays on the Junker**: the final book still prints "Hauler", a typo (Haulers already have Tough).
 - **Quick Reference PDF:** every "Page XX" filled from the book's own sheet (pp.220-222; Mother's Wing is p48, the book's "Page 4" is a typo), "natural or modified 1", Dud line in the book's words, "2ⓜ"" with its inch mark, no middot in the masthead, and the Mass mark now set in MS Gothic (the book's glyph) instead of Segoe UI Symbol's speck.
-- **Building the PDF:** reportlab is not installed system-wide. Run `uv run --no-project --with reportlab --with fonttools --with brotli python scripts/make-quick-reference.py` (uv's cache is in AppData).
+- **Building the PDF:** reportlab is not installed system-wide. Run `uv run --no-project --with reportlab --with fonttools --with brotli --with svglib python scripts/make-quick-reference.py` (uv's cache is in AppData).
 - All 108 faction ships, Initiative and CMD values match both the final book and the site: no stat changes.
 
 ## Where things stand (1 October 2026, the Carbon pass)

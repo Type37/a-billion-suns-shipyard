@@ -39,6 +39,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont as RLTTFont
 from reportlab.graphics import renderPDF
 from reportlab.platypus import (
+    FrameBreak,
     BaseDocTemplate,
     Frame,
     KeepTogether,
@@ -217,14 +218,14 @@ COMBAT = [
 # Styles
 # ---------------------------------------------------------------------------
 BODY_SIZE = 8.2
-LEAD = 9.6
+LEAD = 9.4
 
 body = ParagraphStyle(
     "body", fontName="QR", fontSize=BODY_SIZE, leading=LEAD, textColor=INK2,
     alignment=TA_LEFT, spaceAfter=0,
 )
-entry = ParagraphStyle("entry", parent=body, leftIndent=8.5, firstLineIndent=-8.5, spaceAfter=3.1)
-bullet = ParagraphStyle("bullet", parent=body, leftIndent=8.5, firstLineIndent=-8.5, spaceAfter=3.1)
+entry = ParagraphStyle("entry", parent=body, leftIndent=8.5, firstLineIndent=-8.5, spaceAfter=2.6)
+bullet = ParagraphStyle("bullet", parent=body, leftIndent=8.5, firstLineIndent=-8.5, spaceAfter=2.6)
 # Headings as the app sets them: Archivo 800 in ink, Title Case, not
 # tracked-out blue capitals.
 head = ParagraphStyle(
@@ -250,6 +251,40 @@ def load_wordmark(height: float):
     d.scale(k, k)
     d.width, d.height = d.width * k, d.height * k
     return d
+
+
+ICON_DIR = Path(__file__).resolve().parent / "qr-icons"
+PHASE_ICONS = ["command", "jump", "tactical", "end"]
+
+
+def load_icon(name: str, size: float):
+    """One of the app's own phase-tab icons (see qr-icons/README.md)."""
+    from svglib.svglib import svg2rlg
+    d = svg2rlg(str(ICON_DIR / f"{name}.svg"))
+    k = size / d.height
+    d.scale(k, k)
+    d.width, d.height = d.width * k, d.height * k
+    return d
+
+
+def with_icons(paras, names, width, size=9.0):
+    """Each paragraph beside its icon, in the app's tab order: an icon column,
+    then the numbered line, so the icon marks the phase as the app's rules tabs
+    do."""
+    gap = size + 4
+    out = []
+    for para, name in zip(paras, names):
+        t = Table([[load_icon(name, size), para]], colWidths=[gap, width - gap])
+        t.setStyle(TableStyle([
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 0),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+            ("TOPPADDING", (0, 0), (0, 0), 0.4),
+            ("TOPPADDING", (1, 0), (1, 0), 0),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+        ]))
+        out.append(t)
+    return out
 
 
 def section(title: str):
@@ -311,12 +346,12 @@ def build():
     register_fonts()
     doc = BaseDocTemplate(
         str(OUT), pagesize=LETTER,
-        leftMargin=12 * mm, rightMargin=12 * mm, topMargin=12 * mm, bottomMargin=8 * mm,
+        leftMargin=10 * mm, rightMargin=10 * mm, topMargin=12 * mm, bottomMargin=8 * mm,
         title="A Billion Suns Second Edition - Quick Reference",
         author="A Billion Suns 2e Shipyard",
         subject="Quick Reference",
     )
-    gutter = 7 * mm
+    gutter = 6 * mm
     col_w = (doc.width - gutter) / 2
     page_w, page_h = LETTER
     BAND = 34        # the app's 64px teal bar, scaled to the page
@@ -362,19 +397,32 @@ def build():
     doc.addPageTemplates([PageTemplate(id="two", frames=frames, onPage=masthead)])
 
     story: list = []
-    story += section("Round Structure") + numbered(ROUND_STRUCTURE)
-    story.append(Spacer(0, 6))
+    # Column order is set so Commands never breaks across the gutter (Jet,
+    # December 2026). The left column runs the turn in order: the round,
+    # the Initiative Check the Command Phase calls for, the activation steps,
+    # the actions, then combat, which is what Open Fire leads into. The right
+    # column holds Commands whole, then the reminders. The FrameBreak pins
+    # Commands to the top of the right column.
+    #
+    # The damage table sits under "Attack Dice Damage Values", the book's own
+    # line it illustrates, rather than at the head of Combat: there it pushed
+    # the left column over by a line.
+    story += section("Round Structure") + with_icons(numbered(ROUND_STRUCTURE), PHASE_ICONS, col_w)
+    story.append(Spacer(0, 5))
     story += section("Initiative Check") + plain(INITIATIVE)
-    story.append(Spacer(0, 6))
+    story.append(Spacer(0, 5))
     story += section("Activations") + numbered(ACTIVATIONS)
-    story.append(Spacer(0, 6))
+    story.append(Spacer(0, 5))
     story += section("Actions") + listed(ACTIONS)
-    story.append(Spacer(0, 6))
-    story += section("Commands") + listed(COMMANDS)
-    story.append(Spacer(0, 6))
-    story += section("Combat") + [KeepTogether(damage_table()), Spacer(0, 5)] + listed(COMBAT)
-    story.append(Spacer(0, 6))
-    story += section("Rules You Might Forget") + listed(FORGET)
+    story.append(Spacer(0, 5))
+    story += section("Combat") + listed(COMBAT)
+    story.append(FrameBreak())
+    story.append(KeepTogether(section("Commands") + listed(COMMANDS)))
+    story.append(Spacer(0, 5))
+    forget = listed(FORGET)
+    at = next(i for i, (name, _) in enumerate(FORGET) if name.startswith("Attack Dice Damage"))
+    forget[at + 1:at + 1] = [KeepTogether([damage_table(), Spacer(0, 4)])]
+    story += section("Rules You Might Forget") + forget
 
     # Never split one rule across the two columns: Power to Shields broke
     # after its first two lines once the headings grew to the app's size.

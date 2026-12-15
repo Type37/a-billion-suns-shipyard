@@ -21,6 +21,10 @@ Code identifiers and comments are outside the rule: `builderView`, `.builder`, `
 
 ---
 
+## Quick Reference Layout (15 December 2026, v1.2.33)
+
+Commands sits whole at the top of the right column (a FrameBreak pins it; Jet wants it never split). Left column runs the turn in order: Round Structure, Initiative Check, Activations, Actions, Combat. The damage table moved under the "Attack Dice Damage Values" line it illustrates. Round Structure carries the app's own phase-tab icons, copied into `scripts/qr-icons/` (see its README for why they are copies). Still one page.
+
 ## Quick Reference Is Word for Word (15 December 2026, v1.2.32)
 
 Every line of the sheet was checked against the final book's text. Six lines under Initiative Check and Combat were summaries written for the sheet in July 2026 (they read like rules text but were nobody's words). They are now whole sentences from the book, with pages (30, 45, 46). The only line that differs from the book is Mother's Wing, where "Page 4" is corrected to 48. Still one page.

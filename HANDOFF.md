@@ -25,7 +25,7 @@ Code identifiers and comments are outside the rule: `builderView`, `.builder`, `
 
 Source: planetsmashergames.com/a-billion-suns/abs2e-faq/ (all entries dated 2026-12-15).
 - **Errata, Resupply range:** "within 3"" added to Resupply in `src/data/commands.ts` and on the Quick Reference.
-- **FAQ, Can I Stack Commands?:** three sentences set verbatim beside the Commands heading on the sheet. The FAQ's "spend exactly 1 CMD" sentence is kept so "a single CMD token during a given Salvo" doesn't read as limiting Executive Oversight.
+- **FAQ rulings on the sheet (v1.2.35):** each is an italic "FAQ:" tail on the rule it is about, verbatim: Executive Oversight (multiple times a salvo), Power to Weapons and Power to Shields (a single CMD token a Salvo), and Escort under Rules You Might Forget (escorting doesn't let you activate the objective). A block beside the Commands heading was tried in v1.2.34 and read badly.
 - **Not yet in the app:** the stacking FAQ on the app's own Commands lists, and the Escorting Independent Ships FAQ (escorting doesn't let you activate the objective).
 
 ## Quick Reference Layout (15 December 2026, v1.2.33)

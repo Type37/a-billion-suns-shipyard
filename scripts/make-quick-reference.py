@@ -207,16 +207,20 @@ INITIATIVE = [
 ]
 
 # From the official FAQ (planetsmashergames.com/a-billion-suns/abs2e-faq/,
-# 2026-12-15), "Can I Stack Commands?", verbatim. Set beside the Commands
-# heading. The FAQ's first sentence is kept: without it, "a single CMD token
-# during a given Salvo" reads as if Executive Oversight could only be used once
-# a Salvo, which the very next FAQ line says is wrong. The parenthetical after
-# "different dice" is left off; the sentence stands without it.
-COMMANDS_FAQ = [
-    'If a Command is worded as "spend 1 CMD" it means "spend exactly 1 CMD and not more".',
-    "This means you cannot stack multiple Power To Weapons or Power To Shields commands to gain additional bonuses to your attack or shield rolls. You can only spend a single CMD token during a given Salvo.",
-    "You can use Executive Oversight multiple times during the same salvo, to re-roll the same or different dice.",
-]
+# 2026-12-15), verbatim. Each ruling is tacked onto the rule it is about, so
+# it is read where it is used. A block of all three beside the Commands
+# heading was tried first and read as a brick (Jet: "so awkward to read").
+FAQ_TAILS = {
+    "Executive Oversight (1 CMD):": "You can use Executive Oversight multiple times during the same salvo, to re-roll the same or different dice.",
+    "Power to Weapons (1 CMD):": "You can only spend a single CMD token during a given Salvo.",
+    "Power to Shields (1 CMD):": "You can only spend a single CMD token during a given Salvo.",
+    "Escort:": "Escorting and blockading are just two mechanics for objective control (see p23), they don't allow you to activate the objective.",
+}
+
+
+def with_faq(rows):
+    return [(n, t + f' <i><font color="#28716a">FAQ:</font> {FAQ_TAILS[n]}</i>' if n in FAQ_TAILS else t) for n, t in rows]
+
 
 # The bold leads are the book's own headings for each passage.
 COMBAT = [
@@ -297,30 +301,6 @@ def with_icons(paras, names, width, size=9.0):
         ]))
         out.append(t)
     return out
-
-
-faq_note = ParagraphStyle(
-    "faq", fontName="QR", fontSize=6.9, leading=8.3, textColor=INK2,
-    spaceAfter=2,
-)
-
-
-def commands_head(width):
-    """The Commands heading with the FAQ's stacking ruling to its right."""
-    note = [Paragraph(t, faq_note) for t in COMMANDS_FAQ]
-    note.append(Paragraph('<font color="#525252">FAQ, 15 December 2026</font>', faq_note))
-    head_w = 76
-    t = Table([[Paragraph("Commands", head), note]], colWidths=[head_w, width - head_w])
-    t.setStyle(TableStyle([
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("LEFTPADDING", (0, 0), (-1, -1), 0),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
-        ("TOPPADDING", (0, 0), (-1, -1), 0),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
-        # Smaller type and the space beside the heading set it apart; no rule.
-        ("LEFTPADDING", (1, 0), (1, 0), 4),
-    ]))
-    return t
 
 
 def section(title: str):
@@ -453,9 +433,9 @@ def build():
     story.append(Spacer(0, 5))
     story += section("Combat") + listed(COMBAT)
     story.append(FrameBreak())
-    story.append(KeepTogether([commands_head(col_w)] + listed(COMMANDS)))
+    story.append(KeepTogether(section("Commands") + listed(with_faq(COMMANDS))))
     story.append(Spacer(0, 5))
-    forget = listed(FORGET)
+    forget = listed(with_faq(FORGET))
     at = next(i for i, (name, _) in enumerate(FORGET) if name.startswith("Attack Dice Damage"))
     forget[at + 1:at + 1] = [KeepTogether([damage_table(), Spacer(0, 4)])]
     story += section("Rules You Might Forget") + forget

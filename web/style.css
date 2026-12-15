@@ -1028,6 +1028,9 @@ button { font-family: inherit; }
   font-family: var(--display); font-weight: 800; font-size: 18px; line-height: 1.15; letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
+/* The Basic Training cards start their game rather than link to a saved list
+   (see fleetsView), so their name is a button wearing the link's look. */
+button.fleet-card-name { background: none; border: 0; padding: 0; margin: 0; text-align: left; cursor: pointer; }
 /* The whole card is the tap target for opening the fleet. */
 .fleet-card-name::after { content: ""; position: absolute; inset: 0; }
 @media (hover: hover) { .fleet-card-name:hover { color: var(--blue); text-decoration: none; } }

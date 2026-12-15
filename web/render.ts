@@ -54,9 +54,9 @@ import { learnDiagram } from "./diagrams.ts";
 import { imageSrc } from "./image-store.ts";
 import { FACTION_LORE } from "./faction-lore.ts";
 import type { AppState } from "./state.ts";
-import { activeList, activeOutfit, DEFAULT_PRINT, PAPER } from "./state.ts";
+import { activeList, activeOutfit, createTrainingList, DEFAULT_PRINT, PAPER } from "./state.ts";
 import type { PlayState, SavedList, UnitPosition } from "./storage.ts";
-import { storageBytes } from "./storage.ts";
+import { isTrainingMode, storageBytes } from "./storage.ts";
 import { FleetSync } from "./fleet-sync.ts";
 import { appUrl } from "./page-path.ts";
 import { soloListView, soloOutfitView, newOutfitModal, logGameModal } from "./solo.ts";
@@ -655,6 +655,37 @@ function fleetsView(state: AppState): string {
     })
     .join("");
 
+  // The two Basic Training scenarios (rules p.60-68), on the Fleets page as
+  // well as at the end of the rules. Jet, December 2026: "can we get the
+  // training pre-made fleets on there?". They are NOT seeded into the saved
+  // lists like the starter fleets: a training game lives on its own storage key,
+  // one at a time, and persistLists drops it from the registry (storage.ts), so
+  // a seeded copy would vanish on the next save and a second copy would exist
+  // beside the one Learn to Play makes. Instead each card runs the same action
+  // as its Learn to Play button, or reopens the game already under way for that
+  // scenario. Starting the other scenario replaces it, exactly as it does from
+  // Learn to Play.
+  const trainingGame = state.lists.find((l) => isTrainingMode(l.mode));
+  const trainingCard = (mode: "combat-simulator" | "management-training") => {
+    const game = trainingGame?.mode === mode ? trainingGame : undefined;
+    const shown = game ?? createTrainingList(mode);
+    const name = escapeHtml(MODE_LABEL[mode]);
+    // Combat Simulator launches straight into Play Mode, like the end of Learn
+    // to Play; Management Training opens on its Shipyard and setup brief.
+    const open = game
+      ? `<a class="fleet-card-name" href="${game.play ? `#/play/${game.id}` : `#/list/${game.id}`}">${name}</a>`
+      : mode === "combat-simulator"
+        ? `<button type="button" class="fleet-card-name" data-action="learn-launch">${name}</button>`
+        : `<button type="button" class="fleet-card-name" data-action="new-training" data-mode="management-training">${name}</button>`;
+    return `
+      <article class="fleet-card">
+        <span class="fleet-card-emblem">${listEmblem(shown, 40)}</span>
+        ${open}
+        <span class="fleet-card-faction">Training Fleet</span>
+        <span class="fleet-card-mode">Basic Training</span>
+      </article>`;
+  };
+
   return `
   ${topbar()}
   <main class="fleets-main">
@@ -662,6 +693,8 @@ function fleetsView(state: AppState): string {
       <h1 class="page-title">Fleets</h1>
       <cds-button has-main-content kind="primary" size="lg" class="btn create-cta" data-action="open-new-fleet">New fleet${icon("plus", 18).replace("<svg ", '<svg slot="icon" ')}</cds-button>
     </div>
+
+    <div class="fleet-cards fleet-cards-training">${trainingCard("combat-simulator")}${trainingCard("management-training")}</div>
 
     ${
       lists.length === 0

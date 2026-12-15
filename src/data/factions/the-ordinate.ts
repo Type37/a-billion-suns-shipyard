@@ -13,7 +13,7 @@ export const THE_ORDINATE: Faction = {
   cmdTokens: "5",
   rule: {
     name: "Predictive Algorithms",
-    text: "(1 CMD): At the start of any player's battlegroup activation, spend 1 CMD token to reorder the activation steps to be Passive Attacks Step, Move Step, Action Step for this battlegroup's activation only.",
+    text: "(1 CMD): At the start of any player's battlegroup activation, spend 1 CMD token to reorder the activation steps to be Passive Attacks Step, Move Step, Action Step for this battlegroup activation only.",
   },
   ships: [
     { id: "light-fighter-wing", name: "Light Fighter Wing", mass: 0, thrust: 8, silhouette: 2, shields: 0,

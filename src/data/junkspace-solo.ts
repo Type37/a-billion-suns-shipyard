@@ -62,7 +62,7 @@ export const SOLO_PHASES: { name: string; text: string }[] = [
   },
   {
     name: "Tactical Phase",
-    text: "The Tactical Phase works as normal, alternating the activation of battlegroups, starting with the Hostiles. You are free to form battlegroups as normal, but the Hostiles don't form battlegroups, activating one ship at a time. When it is the Hostiles' turn to activate, you activate the unactivated Hostile ship with the largest Silhouette. If there are multiple ships that match these criteria, pick the one closest to your ships. If still tied, randomise between them. During their activations, you control the Hostiles, but you follow their Behaviour rules (see page XX). During games of Junkspace, you have access to a new command: Seize Initiative (1 CMD): Junkspace only. At the start of the Tactical Phase, spend 1 CMD token to activate the first battlegroup, before the Hostiles get a chance to activate a unit.",
+    text: "The Tactical Phase works as normal, alternating the activation of battlegroups, starting with the Hostiles. You are free to form battlegroups as normal, but the Hostiles don't form battlegroups, activating one ship at a time. When it is the Hostiles' turn to activate, you activate the unactivated Hostile ship with the largest Silhouette. If there are multiple ships that match these criteria, pick the one closest to your ships. If still tied, randomise between them. During their activations, you control the Hostiles, but you follow their Behaviour rules (see page 199). During games of Junkspace, you have access to a new command: Seize Initiative (1 CMD): Junkspace only. At the start of the Tactical Phase, spend 1 CMD token to activate the first battlegroup, before the Hostiles get a chance to activate a unit.",
   },
   {
     name: "End Phase",
@@ -118,13 +118,14 @@ export const SOLO_ALERT_RULES = [
 // with auxiliary weapons" - so under the old data the two biggest pirates in
 // the game could never make a passive attack and never used their own faction
 // rule. The Starfighter really does have no primary weapon.
-// The Cruiser's Thrust is 3" in Jet's copy of p.211 (1 October 2026); the
-// Layouts 7 PDF has 6". Jet's copy wins.
+// The Cruiser's Thrust was 3" in Jet's copy of p.211 (1 October 2026) and 6" in
+// the Layouts 7 PDF. The final published book (December 2026) prints 6", so
+// 6" it is: the final book outranks both earlier copies.
 export const JUNKSPACE_PIRATES: Aggressor[] = [
   { blip: "1-4", name: "Pirate Starfighter", mass: 0, thrust: 6, silhouette: 3, shields: 0, primary: "", auxiliary: "Stub Blasters [2D6, 0-3\"]" },
   { blip: "5-6", name: "Pirate Gunship", mass: 1, thrust: 6, silhouette: 4, shields: 1, primary: "Blasters [2D6, 0-6\"]", auxiliary: "Stub Blasters [2D6, 0-3\"]" },
   { blip: "7", name: "Pirate Frigate", mass: 2, thrust: 6, silhouette: 6, shields: 2, primary: "Light Railguns [2D8, 9-18\"]", auxiliary: "Shred Cannons [3D6, 0-5\"]" },
-  { blip: "8", name: "Pirate Cruiser", mass: 3, thrust: 3, silhouette: 8, shields: 4, primary: "Plasma Torpedoes [2D10, 6-12\"]", auxiliary: "Shred Cannons [3D6, 0-5\"]" },
+  { blip: "8", name: "Pirate Cruiser", mass: 3, thrust: 6, silhouette: 8, shields: 4, primary: "Plasma Torpedoes [2D10, 6-12\"]", auxiliary: "Shred Cannons [3D6, 0-5\"]" },
 ];
 
 /**

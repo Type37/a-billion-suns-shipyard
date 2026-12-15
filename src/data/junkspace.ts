@@ -61,7 +61,9 @@ export const PILOT_PERKS: PilotPerk[] = [
   { class: "Hauler", perkName: "Tough",
     text: "A ship with a Hauler as a pilot ignores the first damage received from each salvo." },
   // "Junker". The Layouts 7 PDF in Documents/ prints "Hauler" here, a typo the
-  // app used to keep; Jet's copy of p.202 (1 October 2026) reads "Junker".
+  // app used to keep; Jet's copy of p.202 (1 October 2026) reads "Junker". The
+  // final book (December 2026) still prints "Hauler", but this is the Junker's
+  // own starting perk (Haulers already have Tough), so "Junker" stays.
   { class: "Junker", perkName: "Smartass",
     text: "A ship with a Junker as a pilot rolls two extra dice when making an Initiative Check as part of a Scan action." },
 ];

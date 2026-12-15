@@ -94,12 +94,21 @@ def register_fonts() -> None:
 # published sheet prints the symbol, so we substitute a font that has it when
 # the machine offers one and fall back to the word otherwise - a fallback that
 # is still correct English, never a missing-glyph box.
+#
+# MS Gothic comes first because it IS the book's mark: the layout's Akzidenz has
+# no U+24DC, so InDesign fell back to MS Gothic, and web/icons.ts's MASS_MARK is
+# that same glyph outline. Segoe UI Symbol (the old first choice) draws a much
+# smaller, thinner circle that printed as an illegible speck at 8.4pt.
 MASS_FONT = None
-for candidate in ("C:/Windows/Fonts/seguisym.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"):
+for candidate in (
+    "C:/Windows/Fonts/msgothic.ttc",
+    "C:/Windows/Fonts/seguisym.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+):
     if Path(candidate).exists():
         try:
             if 0x24DC in TTFont(candidate, fontNumber=0).getBestCmap():
-                pdfmetrics.registerFont(RLTTFont("QR-Sym", candidate))
+                pdfmetrics.registerFont(RLTTFont("QR-Sym", candidate, subfontIndex=0))
                 MASS_FONT = "QR-Sym"
                 break
         except Exception:
@@ -109,6 +118,9 @@ for candidate in ("C:/Windows/Fonts/seguisym.ttf", "/usr/share/fonts/truetype/de
 def mass(text: str) -> str:
     """Render the circled-m Mass mark, or spell it out if no font has the glyph."""
     if MASS_FONT:
+        # A no-break space before the mark keeps "the ship's ⓜ" together: left
+        # to wrap, the mark started a line on its own and read as a stray dot.
+        text = text.replace(" \u24dc", "&nbsp;\u24dc")
         return text.replace("\u24dc", f'<font face="{MASS_FONT}">\u24dc</font>')
     return text.replace("\u24dc", "Mass")
 
@@ -125,14 +137,18 @@ ROUND_STRUCTURE = [
     ("End Phase:", "Clear Activated tokens. Discard unused CMD tokens."),
 ]
 
+# Page numbers and "Assign" (the pre-release printed "Assigned" and "Page XX")
+# are taken from the final book's own Quick Reference, pp.220-222 (December
+# 2026). One exception: the book prints "Page 4" for Mother's Wing, a typo for
+# page 48, where the rule actually is.
 ACTIVATIONS = [
-    ("Movement Step:", "Pivot any amount, then move ahead up to Thrust value. Page XX."),
-    ("Passive Attacks Step:", "Suffer Passive Attacks. Page XX."),
-    ("Action Step:", "Take one Action. Page XX."),
+    ("Movement Step:", "Pivot any amount, then move ahead up to Thrust value. Page 36."),
+    ("Passive Attacks Step:", "Suffer Passive Attacks. Page 38."),
+    ("Action Step:", "Take one Action. Page 38."),
 ]
 
 ACTIONS = [
-    ("Open Fire (action):", "Attack with all weapon systems. Roll equal or under Silhouette to hit. Target makes shield saves on the dice that hit. Assigned unsaved hits to damaged ships first. Page XX."),
+    ("Open Fire (action):", "Attack with all weapon systems. Roll equal or under Silhouette to hit. Target makes shield saves on the dice that hit. Assign unsaved hits to damaged ships first. Page 46."),
     # The published sheet sets Scan's colon outside the bold; reproduced as printed.
     ("Scan (action)", ": Scan a single object or ship within 3\" or collect any/all Free-floating asset tokens within 3\"."),
     ("Scramble Squadrons (action):", "Select one Mass 0 unit carried by the unit and deploy it wholly within 6\". The scrambled unit takes one action and then receives an Activated token."),
@@ -152,18 +168,18 @@ COMMANDS = [
 ]
 
 FORGET = [
-    ("Unit Coherence:", "Ships have to stay within 6\" of all other ships in their unit. Page XX."),
-    ("Drag To Select a Battlegroup:", "Select an unactivated unit as lead. Select unactivated units within 6\" of the lead unit, with a combined Mass of 10 or less. Page XX."),
-    ("Squadron Capacity", ": A unit can carry a number of Squadrons up to twice its Combined Mass. Page XX."),
+    ("Unit Coherence:", "Ships have to stay within 6\" of all other ships in their unit. Page 28."),
+    ("Drag To Select a Battlegroup:", "Select an unactivated unit as lead. Select unactivated units within 6\" of the lead unit, with a combined Mass of 10 or less. Page 35."),
+    ("Squadron Capacity", ": A unit can carry a number of Squadrons up to twice its Combined Mass. Page 28."),
     ("Attack Dice Damage Values:", "D6 is 1, D8 is 2, D10 is 3, and D12 is 5."),
-    ("Primary Arc:", "45° arc of fire to front. Auxiliary Arc: 180° arc of fire to front. Page XX."),
+    ("Primary Arc:", "45° arc of fire to front. Auxiliary Arc: 180° arc of fire to front. Page 42."),
     ("Facilities:", "360° arc of fire. Will Passive attack every unit in range."),
-    ("Explosion Check:", "Roll a D6. If you roll equal to or under the ship's \u24dc, it Explodes and all units within 3\" suffers a \u24dcD6 attack, causing 1 damage per hit. Page XX."),
-    ("Easy Target:", "If a unit moved less than 3\" and didn't Jump, it is an 'Easy Target': enemy units may re-roll attack dice. Page XX."),
-    ("Inertial Strain:", "If any single pivot is more than 90 degrees, ship cannot make Primary attacks. Page XX."),
-    ("Mother's Wing:", "radius is 2\u24dc. Can protect Objectives. Page XX."),
-    ("Escort:", "Most ships within 6\". Tie-break on greatest Combined Mass within 6\". Page XX."),
-    ("Blockade:", "Greatest Combined Mass within 6\". Tie-break on most ships within 6\". Page XX."),
+    ("Explosion Check:", "Roll a D6. If you roll equal to or under the ship's \u24dc, it Explodes and all units within 3\" suffers a \u24dcD6 attack, causing 1 damage per hit. Page 47."),
+    ("Easy Target:", "If a unit moved less than 3\" and didn't Jump, it is an 'Easy Target': enemy units may re-roll attack dice. Page 37."),
+    ("Inertial Strain:", "If any single pivot is more than 90 degrees, ship cannot make Primary attacks. Page 36."),
+    ("Mother's Wing:", "radius is 2\u24dc\". Can protect Objectives. Page 48."),
+    ("Escort:", "Most ships within 6\". Tie-break on greatest Combined Mass within 6\". Page 23."),
+    ("Blockade:", "Greatest Combined Mass within 6\". Tie-break on most ships within 6\". Page 23."),
     ("Gravity Well:", "Jump Points cannot be placed within 9\" of a Planetoid. Units cannot jump within 9\" of a Planetoid."),
 ]
 
@@ -176,9 +192,13 @@ INITIATIVE = [
     "Every player who did not win gains +1 CMD token.",
 ]
 
+# "natural or modified 1": the book (p.45) counts a 1 after Power to Weapons
+# as a Critical Hit too. The Dud line follows p.45 (attack duds are discarded
+# even if they would hit) and p.46 ("Duds do not deflect hits"); the old "is
+# never saved" read as if the hit could not be saved against.
 COMBAT = [
     "Roll equal to or under Silhouette to hit. Target rolls Shield saves against the dice that hit.",
-    "Critical: a natural 1 adds a bonus hit of the same die type. Dud: a die at its max value always misses and is never saved.",
+    "Critical: a natural or modified 1 adds a bonus hit of the same die type. Dud: discard attack dice that rolled a dud (the maximum value possible on that die type), even if they would otherwise have hit. Duds do not deflect hits.",
     "Saving throws use the same die type as the weapon; roll equal to or under Shields to deflect.",
 ]
 
@@ -302,7 +322,7 @@ def build():
         canv.drawPath(p, stroke=1, fill=0)
         canv.setFillColor(BLUE)
         canv.setFont("QR-Bold", 7.2)
-        canv.drawString(x + 30, y - 10, "A BILLION SUNS  ·  SECOND EDITION")
+        canv.drawString(x + 30, y - 10, "A BILLION SUNS, SECOND EDITION")
         canv.setFillColor(INK)
         canv.setFont("QR-Display", 21)
         canv.drawString(x + 29, y - 27, "QUICK REFERENCE")

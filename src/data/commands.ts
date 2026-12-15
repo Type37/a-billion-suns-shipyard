@@ -60,8 +60,10 @@ export interface CoreCommand {
  * The trailing "(action)" is part of the printed name. Asterisks mark the
  * italics the Quick Reference uses to scope a rule (see ruleText).
  */
+// Page numbers and "Assign" (the pre-release printed "Assigned" and "Page XX")
+// are from the final book's own Quick Reference, pp.220-222 (December 2026).
 export const CORE_ACTIONS: CoreAction[] = [
-  { name: "Open Fire (action)", text: "Attack with all weapon systems. Roll equal or under Silhouette to hit. Target makes shield saves on the dice that hit. Assigned unsaved hits to damaged ships first. Page XX." },
+  { name: "Open Fire (action)", text: "Attack with all weapon systems. Roll equal or under Silhouette to hit. Target makes shield saves on the dice that hit. Assign unsaved hits to damaged ships first. Page 46." },
   { name: "Scan (action)", text: "Scan a single object or ship within 3\" or collect any/all Free-floating asset tokens within 3\"." },
   { name: "Scramble Squadrons (action)", text: "Select one Mass 0 unit carried by the unit and deploy it wholly within 6\". The scrambled unit takes one action and then receives an Activated token." },
   { name: "Jump Hop (action)", text: "If all the ships in this unit are within 6\" of a friendly Jump Point, remove all the ships in this unit from play and set them up within 6\" of a friendly Jump Point in another Sector." },
@@ -115,9 +117,9 @@ export const ROUND_PHASES: RoundPhase[] = [
 
 /** The three steps every unit works through when it activates. Quick Reference. */
 export const ACTIVATION_STEPS: RoundPhase[] = [
-  { name: "Movement Step", text: "Pivot any amount, then move ahead up to Thrust value. Page XX." },
-  { name: "Passive Attacks Step", text: "Suffer Passive Attacks. Page XX." },
-  { name: "Action Step", text: "Take one Action. Page XX." },
+  { name: "Movement Step", text: "Pivot any amount, then move ahead up to Thrust value. Page 36." },
+  { name: "Passive Attacks Step", text: "Suffer Passive Attacks. Page 38." },
+  { name: "Action Step", text: "Take one Action. Page 38." },
 ];
 
 // "Rules You Might Forget" lives only on the Quick Reference sheet, so its text

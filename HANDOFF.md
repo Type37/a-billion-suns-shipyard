@@ -21,6 +21,18 @@ Code identifiers and comments are outside the rule: `builderView`, `.builder`, `
 
 ---
 
+## Final Book Pass (15 December 2026, v1.2.30)
+
+The final published book (Osprey ebook, December 2026) was diffed against the Layouts 7 pre-release, and the app brought in line. Faction text follows Mike's site Factions Quick Reference, which Jet calls the final version, typos and all ("to and", "reduce the gain", "credits" stay as the site prints them).
+
+- **Rules text:** Open Fire "Assign unsaved hits" and real page numbers (36, 38, 38, 46) in `commands.ts`; Red Alert "regains 1HP"; three Corvettes carry 12 Squadrons; Requisition "turn to Jump In a unit"; Junkspace "(see page 199)".
+- **Ordinate:** Predictive Algorithms reads "battlegroup activation only", as the site prints it.
+- **Pirate Cruiser Thrust is 6"**: the final book prints 6", so it overrides Jet's 1 October copy (3").
+- **Smartass stays on the Junker**: the final book still prints "Hauler", a typo (Haulers already have Tough).
+- **Quick Reference PDF:** every "Page XX" filled from the book's own sheet (pp.220-222; Mother's Wing is p48, the book's "Page 4" is a typo), "natural or modified 1", Dud line in the book's words, "2ⓜ"" with its inch mark, no middot in the masthead, and the Mass mark now set in MS Gothic (the book's glyph) instead of Segoe UI Symbol's speck.
+- **Building the PDF:** reportlab is not installed system-wide. Run `uv run --no-project --with reportlab --with fonttools --with brotli python scripts/make-quick-reference.py` (uv's cache is in AppData).
+- All 108 faction ships, Initiative and CMD values match both the final book and the site: no stat changes.
+
 ## Where things stand (1 October 2026, the Carbon pass)
 
 Read `CLAUDE.md` first. Its "Jet's rules for this app" section came out of a mobile review in October 2026 and overrides anything older in this file, including the "Design system" section further down where the two disagree.

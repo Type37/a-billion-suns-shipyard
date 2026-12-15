@@ -4,10 +4,11 @@
 // on the Solo Play tab so a game can be run from the app without the book open
 // at these pages. Jobs are deliberately NOT here: Jet plays them from cards.
 //
-// Where Jet's copy and the Layouts 7 PDF in Documents/ differ, Jet's copy wins
-// (the Pirate Cruiser's Thrust is 3" in it, 6" in the PDF).
+// Where Jet's copy and the Layouts 7 PDF in Documents/ differ, Jet's copy wins,
+// unless the final published book (December 2026) settles it: that is how the
+// Pirate Cruiser's Thrust went back to 6" (see junkspace-solo.ts).
 //
-// "(see page XX)" is the book's own unfinished cross-reference, kept as printed.
+// The pre-release printed "(see page XX)"; the final book fills it in as page 199.
 
 export interface RuleEntry {
   /** Bold lead-in, printed before the text. */
@@ -123,7 +124,7 @@ export const ROUTINES: RuleEntry[] = [
 export const HOSTILES_NOTE = "Note: Hostile Ships suffer from Inertial Strain and Easy Target as normal.";
 
 export const ACTIVATING_HOSTILES =
-  "When it is the Hostiles’ turn to activate, you activate the unactivated Hostile ship with the largest Silhouette. If there are multiple ships that match these criteria, pick the one closest to your ships. If still tied, randomise between them. During their activations, you control the Hostiles, but you follow their Behaviour rules (see page XX).";
+  "When it is the Hostiles’ turn to activate, you activate the unactivated Hostile ship with the largest Silhouette. If there are multiple ships that match these criteria, pick the one closest to your ships. If still tied, randomise between them. During their activations, you control the Hostiles, but you follow their Behaviour rules (see page 199).";
 
 export const HOSTILE_PASSIVE_ATTACKS =
   "Hostiles always make passive attacks if they can. If they have multiple passive targets, they attack the Strongest Enemy.";

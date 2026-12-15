@@ -84,7 +84,7 @@ const FOLDER_KEYWORDS: Record<string, string[]> = {
   authoritarian: ["authority", "regime", "empire", "fascist", "state", "control", "order"],
   corpo: ["corporate", "company", "business", "brand", "megacorp", "industry"],
   "eclipse-phase": ["eclipse phase", "transhuman", "hypercorp", "faction", "corporate", "megacorp", "posthuman"],
-  warframe: ["warframe", "faction", "sigil", "space ninja", "corpus", "grineer", "orokin", "sentient", "tenno", "zariman"],
+  warframe: ["warframe", "faction", "sigil", "space ninja", "corpus", "grineer", "orokin", "sentient", "tenno", "zariman", "infested", "kuva", "entrati", "syndicate"],
   faith: ["religion", "religious", "church", "cross", "holy", "sacred", "cult", "temple"],
   glitch: ["glitch", "hack", "cyber", "netrun", "digital", "corrupt", "static", "data"],
   hexagons: ["hexagon", "hex", "geometric", "tech", "grid", "network"],
@@ -100,6 +100,10 @@ const FOLDER_KEYWORDS: Record<string, string[]> = {
 // Matched against the raw filename, so artist naming and franchise prefixes both
 // work as hooks. Keep these about what the mark LOOKS like.
 const KEYWORD_RULES: Array<[RegExp, string[]]> = [
+  // Cut one per file from Warframe's GasDecalIconSheetA (December 2026): the
+  // Corpus Gas City wall stencils. The sheet's Corpus-script captions were
+  // left off; the marks are the glyphs alone.
+  [/gas.?city/i, ["corpus", "gas city", "stencil", "letter", "industrial"]],
   [/skull|ghoulie|jolly.?roger|nightmare|reaper|bone/i, ["skull", "death", "bone", "pirate"]],
   [/jolly.?roger|pirate|pmc|raider|corsair/i, ["pirate", "outlaw", "raider", "mercenary"]],
   [/phoenix|firebird/i, ["phoenix", "bird", "fire", "wings", "rebirth"]],
